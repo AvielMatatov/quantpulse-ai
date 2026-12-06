@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f17">
+<title>QuantPulse AI — סוכן אוטונומי לניתוח שוק ההון האמריקאי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  body {
+    font-family: 'IBM Plex Sans Hebrew', system-ui, -apple-system, sans-serif;
+    background-color: #0b0f17;
+    color: #e2e8f0;
+  }
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg text-white truncate">QuantPulse AI</span>
+            <span id="data-mode-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span id="data-mode-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="data-mode-text">נתוני דמו לתצוגה</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate hidden md:block">
+            TradeStation MarketData (Read-Only) · ללא חיבור למסחר · סוכן דו־שכבתי
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800" id="desktop-nav">
+        <button data-tab="overview" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition bg-blue-600 text-white">מניות ותחזיות</button>
+        <button data-tab="macro" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">שוק ומאקרו</button>
+        <button data-tab="scheduler" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">מנוע חסכוני</button>
+        <button data-tab="backtest" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">דיוק ולמידה</button>
+      </nav>
+
+      <!-- Actions: Simulate Cycle + In-App Notifications Bell -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-run-cycle" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          הרץ סריקה כמותית
+        </button>
+        <button id="btn-alerts-toggle" class="relative p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition" aria-label="התראות מערכת">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="alerts-badge" class="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center mono">4</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden flex border-t border-slate-800 bg-slate-950 px-2 py-1.5 gap-1 overflow-x-auto" id="mobile-nav">
+      <button data-tab="overview" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap bg-blue-600 text-white">מניות</button>
+      <button data-tab="macro" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">שוק ומאקרו</button>
+      <button data-tab="scheduler" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">תזמון וטוקנים</button>
+      <button data-tab="backtest" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">דיוק ולמידה</button>
+    </div>
+  </header>
+
+  <!-- In-App Notifications Drawer -->
+  <aside id="alerts-drawer" class="fixed inset-y-0 left-0 z-50 w-full max-w-md bg-slate-950 border-r border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bell-ring" class="w-5 h-5 text-blue-400"></i>
+        <h2 class="font-bold text-white text-base">התראות אוטומטיות באפליקציה</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-mark-all-read" class="text-xs text-blue-400 hover:text-blue-300 px-2 py-1">סמן הכל כנקרא</button>
+        <button id="btn-close-alerts" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <div class="px-4 py-2.5 border-b border-slate-800 flex gap-1.5 overflow-x-auto" id="alert-filters">
+      <button data-filter="all" class="alert-filter px-2.5 py-1 rounded-md text-xs font-medium bg-blue-600 text-white">הכל</button>
+      <button data-filter="breakout" class="alert-filter px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900 text-slate-300 hover:text-white">פריצות</button>
+      <button data-filter="options" class="alert-filter px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900 text-slate-300 hover:text-white">אופציות</button>
+      <button data-filter="news" class="alert-filter px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900 text-slate-300 hover:text-white">חדשות/SEC</button>
+    </div>
+    <div id="alerts-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+  </aside>
+  <div id="alerts-backdrop" class="fixed inset-0 z-40 bg-black/60 hidden"></div>
+
+  <!-- Toast Banner for Live In-App Alerts -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- TAB 1: OVERVIEW (Watchlist + Stock Detail) -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- Top Market Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>S&amp;P 500 (SPY)</span>
+            <span id="mkt-spy-chg" class="mono text-emerald-400">+0.68%</span>
+          </div>
+          <div id="mkt-spy-px" class="text-lg font-bold text-white mono mt-1">$604.25</div>
+          <div class="text-xs text-slate-400 mt-0.5">מדד שוק רחב</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>נאסד"ק 100 (QQQ)</span>
+            <span id="mkt-qqq-chg" class="mono text-emerald-400">+1.12%</span>
+          </div>
+          <div id="mkt-qqq-px" class="text-lg font-bold text-white mono mt-1">$521.80</div>
+          <div class="text-xs text-slate-400 mt-0.5">מדד טכנולוגיה</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>מדד הפחד (VIX)</span>
+            <span id="mkt-vix-chg" class="mono text-emerald-400">-4.20%</span>
+          </div>
+          <div id="mkt-vix-px" class="text-lg font-bold text-white mono mt-1">13.85</div>
+          <div id="mkt-vix-note" class="text-xs text-slate-400 mt-0.5">מדד תנודתיות</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>מצב סשן ותזמון</span>
+            <span id="session-pill" class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[11px]">מסחר רגיל</span>
+          </div>
+          <div id="session-cadence-display" class="text-sm font-semibold text-white mt-1.5">כמותי: 5 דק' · AI: 15 דק'</div>
+          <div class="text-xs text-slate-400 mt-0.5">עדכון: <span class="mono" id="last-sync-time">19:20:00</span> · טוקנים היום: <span class="mono text-blue-300" id="daily-tokens">0</span></div>
+        </div>
+      </div>
+
+      <!-- Watchlist + Detail Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left/Right Watchlist Column -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold text-white text-base">רשימת מעקב (Watchlist)</h2>
+              <span class="text-xs text-slate-400" id="watchlist-count">5 מניות</span>
+            </div>
+            <form id="add-ticker-form" class="flex gap-2 mb-3">
+              <input id="new-ticker-input" type="text" maxlength="6" placeholder="הוסף סימול (למשל META)" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 uppercase">
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition">הוסף</button>
+            </form>
+            <div id="watchlist-items" class="space-y-2"></div>
+          </div>
+
+          <!-- Import Real JSON Snapshot -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-slate-200">טעינת פלט JSON מהסוכן שלך</span>
+              <i data-lucide="upload" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <p class="text-xs text-slate-400 mb-2.5">כשתריץ את סקריפט ה־Python עם מפתחות ה־API שלך, תוכל לייבא לכאן את קובץ המצב.</p>
+            <label class="block w-full text-center px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition">
+              בחר קובץ JSON
+              <input id="json-upload" type="file" accept=".json" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <!-- Detailed Stock Analysis Column -->
+        <div class="lg:col-span-8 space-y-5" id="stock-detail-panel">
+          <!-- Header & 5-Category Forecast Banner -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <h1 id="detail-symbol" class="text-2xl font-bold text-white mono">NVDA</h1>
+                  <span id="detail-name" class="text-sm text-slate-400">NVIDIA Corporation</span>
+                  <span id="detail-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">עלייה</span>
+                  <span id="detail-locked-since" class="text-[11px] text-slate-400"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-400">
+                  <span>מחיר: <strong id="detail-price" class="text-white mono text-sm">$142.60</strong></span>
+                  <span>מוקדם/מאוחר: <strong id="detail-ext" class="text-emerald-400 mono">+1.45% ($144.67)</strong></span>
+                  <span>יחס נפח: <strong id="detail-vol-ratio" class="text-blue-300 mono">1.85x</strong></span>
+                  <span>רמת ביטחון: <strong id="detail-confidence" class="text-white mono">78%</strong></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800" id="timeframe-switcher">
+                <button data-tf="5m" class="tf-btn px-2.5 py-1 rounded text-xs font-medium bg-blue-600 text-white mono">5m</button>
+                <button data-tf="1h" class="tf-btn px-2.5 py-1 rounded text-xs font-medium text-slate-400 hover:text-white mono">1h</button>
+                <button data-tf="1D" class="tf-btn px-2.5 py-1 rounded text-xs font-medium text-slate-400 hover:text-white mono">1D</button>
+              </div>
+            </div>
+
+            <!-- Interactive Chart Container -->
+            <div class="mt-4 relative h-64 sm:h-72">
+              <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- Technical Levels Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-800 text-xs">
+              <div>
+                <span class="text-slate-400 block">תמיכה קרובה</span>
+                <span id="detail-support" class="text-emerald-400 font-semibold mono text-sm">$138.20</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">התנגדות קרובה</span>
+                <span id="detail-resistance" class="text-rose-400 font-semibold mono text-sm">$145.00</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">יעד מחיר (בסיס / שורי)</span>
+                <span id="detail-target" class="text-blue-300 font-semibold mono text-sm">$148.50 / $154.00</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">RSI (14) / EMA20</span>
+                <span id="detail-rsi-ema" class="text-slate-200 font-semibold mono text-sm">61.4 / $139.80</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Category Probability Distribution + Options Analysis -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                <i data-lucide="compass" class="w-4 h-4 text-blue-400"></i>
+                התפלגות הסתברויות (5 קטגוריות)
+              </h3>
+              <div id="prob-bars" class="space-y-2.5"></div>
+              <p id="detail-reasoning" class="text-xs text-slate-300 leading-relaxed mt-4 pt-3 border-t border-slate-800"></p>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-teal-400"></i>
+                ניתוח שוק האופציות (TradeStation Chain)
+              </h3>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <span class="text-slate-400 block">יחס Put / Call</span>
+                  <span id="opt-pc" class="text-base font-bold text-white mono">0.62</span>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <span class="text-slate-400 block">תנודתיות גלומה (IV)</span>
+                  <span id="opt-iv" class="text-base font-bold text-amber-300 mono">44.2%</span>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <span class="text-slate-400 block">טווח תנועה משתמע</span>
+                  <span id="opt-implied" class="text-base font-bold text-blue-300 mono">±4.8%</span>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                  <span class="text-slate-400 block">Max Pain / חריגות</span>
+                  <span id="opt-maxpain" class="text-base font-bold text-emerald-300 mono">$140 · Call Sweep</span>
+                </div>
+              </div>
+              <div id="opt-summary" class="text-xs text-slate-300 mt-3 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Expiration Horizon Forecast Card -->
+          <div class="bg-slate-900/80 border border-blue-500/30 rounded-xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-400"></i>
+                תחזית כיוון עד הפקיעה הקרובה (<span id="exp-date" class="mono text-blue-300">קרובה</span>)
+              </h3>
+              <div class="flex items-center gap-2">
+                <span id="exp-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-slate-700/60 text-slate-300 border-slate-600">דשדוש</span>
+                <span class="text-xs text-slate-400">ביטחון: <strong id="exp-conf" class="text-white mono">60%</strong></span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300 mb-3">
+              <span>טווח צפוי עד הפקיעה: <strong id="exp-range" class="text-blue-300 mono">$138 – $150</strong></span>
+            </div>
+            <p id="exp-reasoning" class="text-xs text-slate-200 leading-relaxed mb-3"></p>
+            <div id="exp-catalysts" class="flex flex-wrap gap-2 mb-3"></div>
+            <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 mb-3"></div>
+
+            <!-- Breakeven / Spread Probability Calculator -->
+            <div class="mt-3 pt-3 border-t border-slate-800">
+              <div class="text-xs font-semibold text-slate-200 mb-2">מחשבון הסתברות לנקודת רווח (Spread Breakeven)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                <select id="be-direction" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                  <option value="below">מתחת לנקודת רווח (Bear Call / Put)</option>
+                  <option value="above">מעל נקודת רווח (Bull Put / Call)</option>
+                </select>
+                <input id="be-price" type="number" step="0.01" placeholder="נקודת רווח ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+                <select id="be-exp" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono"></select>
+                <button id="btn-calc-be" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium">חשב סיכוי</button>
+              </div>
+              <div id="be-result" class="mt-2 text-xs text-slate-300"></div>
+            </div>
+          </div>
+
+          <!-- Verified Facts vs Model Forecast -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                עובדות מאומתות ומקורות (נפרד מהתחזית)
+              </h3>
+              <span class="text-[11px] text-slate-400">כולל חותמת זמן וקישור למקור</span>
+            </div>
+            <div id="verified-facts-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MACRO & SECTORS -->
+    <section id="tab-macro" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-lg font-bold text-white mb-1">מצב השוק הכללי ונתוני מאקרו (FRED + ETFs)</h2>
+        <p class="text-xs text-slate-400 mb-4">מעקב אוטומטי אחר ריבית, אינפלציה, תעסוקה וזרימת כספים בין סקטורים מובילים.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">מדד המחירים (CPIAUCSL)</span>
+            <div id="macro-cpi" class="text-xl font-bold text-white mono mt-1">2.6%</div>
+            <span id="macro-cpi-sub" class="text-xs text-slate-400">מקור: FRED (CPIAUCSL)</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">ריבית הפד (FEDFUNDS)</span>
+            <div id="macro-fed" class="text-xl font-bold text-white mono mt-1">3.75%–4.00%</div>
+            <span id="macro-fed-sub" class="text-xs text-blue-300">החלטה קרובה: 09.12.2026</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">שיעור אבטלה (UNRATE)</span>
+            <div id="macro-unrate" class="text-xl font-bold text-white mono mt-1">4.0%</div>
+            <span id="macro-unrate-sub" class="text-xs text-slate-400">מקור: FRED (UNRATE)</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">תשואת אג"ח 10 שנים (DGS10)</span>
+            <div id="macro-dgs10" class="text-xl font-bold text-white mono mt-1">4.18%</div>
+            <span id="macro-dgs10-sub" class="text-xs text-slate-400">מקור: FRED (DGS10)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+        <h3 class="font-bold text-white text-sm mb-3">חוזקה יחסית של סקטורים מובילים</h3>
+        <div class="relative h-64">
+          <canvas id="sectorChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ADAPTIVE SCHEDULER & TOKEN BUDGET -->
+    <section id="tab-scheduler" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">מנוע תזמון אדפטיבי וחיסכון בטוקנים</h2>
+            <p class="text-xs text-slate-400">בחן כיצד המערכת מתאימה את תדירות הסריקה וה־AI לפי שעות המסחר בארה"ב כדי לא לשרוף טוקנים לשווא.</p>
+          </div>
+          <div class="flex gap-1.5" id="sim-session-buttons">
+            <button data-session="regular" class="sim-sess-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white">מסחר רגיל (09:30–16:00)</button>
+            <button data-session="extended" class="sim-sess-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">מוקדם/מאוחר</button>
+            <button data-session="overnight" class="sim-sess-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">לילה וסופ"ש</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">תדירות בדיקה כמותית (Python)</span>
+            <div id="sched-quant" class="text-xl font-bold text-emerald-400 mono mt-1">כל 5 דקות ($0)</div>
+            <p class="text-xs text-slate-400 mt-1">חישוב EMA, RSI, פריצות וחריגות נפח</p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">תדירות סינתזת AI (LLM)</span>
+            <div id="sched-llm" class="text-xl font-bold text-blue-400 mono mt-1">כל 15 דקות / טריגר</div>
+            <p class="text-xs text-slate-400 mt-1">מדלג אוטומטית אם מצב המניה לא השתנה (Hash Guard)</p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+            <span class="text-xs text-slate-400">צריכת טוקנים יומית משוערת</span>
+            <div id="sched-tokens" class="text-xl font-bold text-white mono mt-1">~110K טוקנים (~$0.06)</div>
+            <p class="text-xs text-slate-400 mt-1">עבור 10 מניות ב־DeepSeek / Gemini Flash</p>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-4">
+          <h3 class="text-sm font-semibold text-white mb-2">יומן החלטות סינון אחרונות (Cooldown &amp; Delta Guard)</h3>
+          <div id="scheduler-log" class="space-y-2 text-xs font-mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKTESTING & CALIBRATION -->
+    <section id="tab-backtest" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+          <span class="text-xs text-slate-400">דיוק כיווני (30 יום אחרונים)</span>
+          <div id="bt-accuracy" class="text-2xl font-bold text-emerald-400 mono mt-1">68.4%</div>
+          <span id="bt-count" class="text-xs text-slate-400">מתוך 76 תחזיות שנבדקו מול סגירה בפועל</span>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+          <span class="text-xs text-slate-400">ציון כיול הסתברויות (Brier Score)</span>
+          <div id="bt-brier" class="text-2xl font-bold text-blue-400 mono mt-1">0.184</div>
+          <span class="text-xs text-slate-400">נמוך יותר = כיול מדויק יותר (0.25 = אקראי)</span>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+          <span class="text-xs text-slate-400">דיוק בטווח תנועה משתמע (אופציות)</span>
+          <div class="text-2xl font-bold text-white mono mt-1">74.0%</div>
+          <span class="text-xs text-slate-400">בדיקת יחס תנועה בפועל מול Implied Move</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 overflow-x-auto">
+        <h3 class="font-bold text-white text-sm mb-3">השוואת תחזיות עבר מול תוצאות בפועל</h3>
+        <table class="w-full text-right text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2.5 px-2">תאריך</th>
+              <th class="py-2.5 px-2">מניה</th>
+              <th class="py-2.5 px-2">תחזית הסוכן</th>
+              <th class="py-2.5 px-2">הסתברות / ביטחון</th>
+              <th class="py-2.5 px-2">תוצאה בפועל (3 ימים)</th>
+              <th class="py-2.5 px-2">סטטוס</th>
+            </tr>
+          </thead>
+          <tbody id="backtest-table-body" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+const DEMO_STATE = {
+  stocks: [
+    {
+      symbol: "NVDA",
+      name: "NVIDIA Corporation",
+      price: 142.60,
+      changePct: 2.35,
+      extPct: 1.45,
+      extPrice: 144.67,
+      volRatio: "1.85x",
+      category: "עלייה",
+      confidence: 78,
+      support: 138.20,
+      resistance: 145.00,
+      target: "$148.50 / $154.00",
+      rsi: 61.4,
+      ema20: 139.80,
+      probs: { "עלייה": 58, "עלייה ודשדוש": 24, "דשדוש": 11, "ירידה ודשדוש": 5, "ירידה": 2 },
+      reasoning: "מומנטום חיובי מעל EMA20 עם גידול של 85% במחזור המסחר וזרימת קולים חריגה לסטרייק $145. פריצה יציבה מעל $145.00 תפתח יעד ל־$154.00; שבירה מתחת ל־$138.20 מבטלת את התרחיש.",
+      options: { pc: "0.62", iv: "44.2%", implied: "±4.8%", maxPain: "$140 · Call Sweep", summary: "יחס Put/Call נמוך המעיד על נטייה שורית מוסדית. תנודתיות גלומה מתונה יחסית לרבעון." },
+      facts: [
+        { fact: "דיווח 8-K אחרון: עדכון הסכם אספקת שבבים לרבעון Q4.", source: "SEC EDGAR", url: "https://www.sec.gov/edgar/searchedgar/companysearch", time: "לפני שעתיים" },
+        { fact: "נפח קנייה נטו גבוה ב־42% מהממוצע ב־20 נרות של 5 דקות.", source: "TradeStation MarketData", url: "https://api.tradestation.com/docs/specification/", time: "19:15 UTC" }
+      ],
+      series: {
+        "5m": [139.4, 139.8, 140.1, 140.6, 140.3, 141.0, 141.5, 141.2, 141.9, 142.3, 142.6],
+        "1h": [135.2, 136.8, 137.4, 138.1, 137.9, 139.2, 140.0, 140.8, 141.5, 142.1, 142.6],
+        "1D": [126.0, 128.5, 131.0, 129.8, 133.4, 135.0, 137.2, 138.9, 140.4, 141.8, 142.6]
+      }
+    },
+    {
+      symbol: "AAPL",
+      name: "Apple Inc.",
+      price: 237.40,
+      changePct: 0.42,
+      extPct: 0.15,
+      extPrice: 237.76,
+      volRatio: "0.94x",
+      category: "עלייה ודשדוש",
+      confidence: 71,
+      support: 233.50,
+      resistance: 240.00,
+      target: "$241.00 / $244.50",
+      rsi: 54.8,
+      ema20: 235.90,
+      probs: { "עלייה": 30, "עלייה ודשדוש": 44, "דשדוש": 18, "ירידה ודשדוש": 6, "ירידה": 2 },
+      reasoning: "המניה נסחרת בתעלה עולה מתונה ללא חריגות נפח. צפי להמשך התבססות בין $235 ל־$240 לפני ניסיון פריצה נוסף.",
+      options: { pc: "0.84", iv: "21.5%", implied: "±2.1%", maxPain: "$235 · מאוזן", summary: "תנודתיות גלומה נמוכה ושוק אופציות מאוזן התואם תרחיש דשדוש עם הטיה קלה מעלה." },
+      facts: [
+        { fact: "פרסום נתוני משלוחים רבעוניים בשוק האסייתי תואם תחזיות.", source: "Finnhub News", url: "https://finnhub.io", time: "לפני 4 שעות" }
+      ],
+      series: {
+        "5m": [236.5, 236.7, 236.6, 236.9, 237.0, 236.8, 237.1, 237.2, 237.0, 237.3, 237.4],
+        "1h": [233.0, 233.8, 234.2, 234.5, 235.0, 235.6, 236.1, 236.4, 236.9, 237.2, 237.4],
+        "1D": [224.0, 226.5, 228.0, 229.4, 231.0, 232.2, 233.8, 235.1, 236.0, 236.8, 237.4]
+      }
+    },
+    {
+      symbol: "TSLA",
+      name: "Tesla, Inc.",
+      price: 348.10,
+      changePct: -1.85,
+      extPct: -0.60,
+      extPrice: 346.01,
+      volRatio: "1.62x",
+      category: "ירידה ודשדוש",
+      confidence: 66,
+      support: 340.00,
+      resistance: 358.50,
+      target: "$341.00 / $332.00",
+      rsi: 42.1,
+      ema20: 353.40,
+      probs: { "עלייה": 8, "עלייה ודשדוש": 14, "דשדוש": 26, "ירידה ודשדוש": 36, "ירידה": 16 },
+      reasoning: "דחייה מאזור ההתנגדות $358.50 וירידה מתחת ל־EMA20. אם התמיכה ב־$340 תישבר בנפח גבוה, צפוי המשך לחץ לכיוון $332.",
+      options: { pc: "1.18", iv: "58.4%", implied: "±6.3%", maxPain: "$345 · Put Volume", summary: "עלייה בביקוש לאופציות Put להגנה בטווח השבועי." },
+      facts: [
+        { fact: "נרשמה עלייה של 28% בחוזי Put לפקיעת יום שישי.", source: "TradeStation Options", url: "https://api.tradestation.com/docs/specification/", time: "18:45 UTC" }
+      ],
+      series: {
+        "5m": [354.2, 353.5, 352.8, 353.0, 351.9, 350.5, 351.0, 349.8, 349.2, 348.6, 348.1],
+        "1h": [360.0, 358.5, 357.2, 356.0, 355.4, 354.0, 352.5, 351.1, 349.8, 348.9, 348.1],
+        "1D": [318.0, 326.0, 334.0, 345.0, 358.0, 356.0, 354.5, 352.0, 350.4, 349.0, 348.1]
+      }
+    },
+    {
+      symbol: "MSFT",
+      name: "Microsoft Corp.",
+      price: 428.90,
+      changePct: 0.12,
+      extPct: 0.05,
+      extPrice: 429.11,
+      volRatio: "0.88x",
+      category: "דשדוש",
+      confidence: 74,
+      support: 424.00,
+      resistance: 433.50,
+      target: "$430.00",
+      rsi: 50.2,
+      ema20: 428.50,
+      probs: { "עלייה": 16, "עלייה ודשדוש": 22, "דשדוש": 44, "ירידה ודשדוש": 12, "ירידה": 6 },
+      reasoning: "תנועה צידית הדוקה סביב ממוצע 20 ללא טריגר כמותי או חדשותי מהותי — הסוכן דילג על קריאות AI מיותרות.",
+      options: { pc: "0.79", iv: "19.8%", implied: "±1.9%", maxPain: "$430 · דשדוש", summary: "תנודתיות גלומה נמוכה; מוכרי אופציות שולטים בטווח $425–$432." },
+      facts: [
+        { fact: "אין דיווחי SEC או חדשות מהותיות ב־24 השעות האחרונות.", source: "SEC EDGAR & Finnhub", url: "https://edgartools.readthedocs.io/", time: "19:00 UTC" }
+      ],
+      series: {
+        "5m": [428.4, 428.6, 428.8, 428.5, 428.7, 429.0, 428.9, 428.7, 428.8, 429.0, 428.9],
+        "1h": [426.5, 427.0, 427.8, 428.2, 428.5, 428.4, 428.9, 429.1, 428.7, 428.8, 428.9],
+        "1D": [418.0, 420.5, 422.0, 424.5, 426.0, 427.5, 428.0, 429.2, 428.5, 428.7, 428.9]
+      }
+    },
+    {
+      symbol: "AMD",
+      name: "Advanced Micro Devices",
+      price: 146.30,
+      changePct: 3.10,
+      extPct: 0.90,
+      extPrice: 147.62,
+      volRatio: "2.15x",
+      category: "עלייה",
+      confidence: 75,
+      support: 141.00,
+      resistance: 149.50,
+      target: "$151.00 / $156.00",
+      rsi: 64.5,
+      ema20: 141.20,
+      probs: { "עלייה": 54, "עלייה ודשדוש": 26, "דשדוש": 12, "ירידה ודשדוש": 5, "ירידה": 3 },
+      reasoning: "פריצת התנגדות ב־$144.80 מלווה בנפח כפול מהממוצע ותמיכה סקטוריאלית חזקה (SMH/XLK).",
+      options: { pc: "0.55", iv: "49.1%", implied: "±5.4%", maxPain: "$145 · Call Flow", summary: "פעילות קולים אגרסיבית לשבועיים הקרובים." },
+      facts: [
+        { fact: "פריצה מעל שיא 20 נרות אחרונים ($144.80) בנפח 2.15x.", source: "Quant Trigger Engine", url: "https://api.tradestation.com/docs/specification/", time: "19:10 UTC" }
+      ],
+      series: {
+        "5m": [141.8, 142.3, 142.9, 143.5, 144.1, 144.8, 145.3, 145.6, 145.9, 146.1, 146.3],
+        "1h": [138.0, 139.2, 140.1, 141.0, 141.5, 142.8, 143.6, 144.4, 145.2, 145.8, 146.3],
+        "1D": [132.0, 134.5, 136.0, 135.2, 138.0, 139.8, 141.5, 143.0, 144.2, 145.1, 146.3]
+      }
+    }
+  ],
+  alerts: [
+    { id: "a1", symbol: "AMD", type: "breakout", severity: "high", title: "פריצת התנגדות + נפח כפול", detail: "AMD פרצה $144.80 בנפח 2.15x. הופעל ניתוח AI מעמיק.", time: "לפני 5 דקות", read: false },
+    { id: "a2", symbol: "NVDA", type: "options", severity: "high", title: "פעילות אופציות חריגה (Call Sweep)", detail: "זרימת קולים משמעותית לסטרייק $145, יחס P/C ירד ל־0.62.", time: "לפני 18 דקות", read: false },
+    { id: "a3", symbol: "NVDA", type: "news", severity: "medium", title: "דיווח SEC 8-K חדש", detail: "הסוכן חילץ את סעיפי המפתח וצירף קישור למקור הרשמי.", time: "לפני שעתיים", read: false },
+    { id: "a4", symbol: "TSLA", type: "options", severity: "medium", title: "עלייה בביקוש להגנות Put", detail: "יחס Put/Call עלה ל־1.18 סביב בדיקת התמיכה ב־$340.", time: "לפני 3 שעות", read: false }
+  ],
+  backtest: [
+    { date: "2026-11-28", symbol: "NVDA", pred: "עלייה", prob: "62% / ביטחון 79%", actual: "+3.4%", hit: true },
+    { date: "2026-11-27", symbol: "AAPL", pred: "עלייה ודשדוש", prob: "48% / ביטחון 72%", actual: "+1.1%", hit: true },
+    { date: "2026-11-25", symbol: "TSLA", pred: "דשדוש", prob: "41% / ביטחון 64%", actual: "-2.9%", hit: false },
+    { date: "2026-11-24", symbol: "AMD", pred: "עלייה", prob: "55% / ביטחון 74%", actual: "+2.8%", hit: true }
+  ],
+  schedulerLogs: [
+    "[19:20 ET] MSFT: בדיקה כמותית (5 דק') -> אין שינוי מהותי (Hash זהה) -> דילוג על LLM ($0)",
+    "[19:15 ET] NVDA: תזמון 15 דק' + Call Sweep -> הפעלת DeepSeek Flash (1,840 טוקנים)",
+    "[19:10 ET] AMD: טריגר פריצת $144.80 + נפח 2.15x -> הפעלת סינתזת AI + התראה באפליקציה",
+    "[19:05 ET] AAPL: בדיקה כמותית (5 דק') -> בתוך טווח דשדוש -> ממתין לתזמון 15 דק'"
+  ]
+};
+
+let appState = {
+  selectedSymbol: "NVDA",
+  timeframe: "5m",
+  alertFilter: "all",
+  activeTab: "overview",
+  stocks: JSON.parse(JSON.stringify(DEMO_STATE.stocks)),
+  alerts: JSON.parse(JSON.stringify(DEMO_STATE.alerts)),
+  backtest: JSON.parse(JSON.stringify(DEMO_STATE.backtest)),
+  schedulerLogs: JSON.parse(JSON.stringify(DEMO_STATE.schedulerLogs))
+};
+
+let priceChartInstance = null;
+let sectorChartInstance = null;
+
+
+function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
+  if (Array.isArray(parsed.stocks) && parsed.stocks.length) {
+    appState.stocks = parsed.stocks;
+    if (!appState.stocks.some((x) => x.symbol === appState.selectedSymbol)) {
+      appState.selectedSymbol = parsed.stocks[0].symbol;
+    }
+  }
+  if (Array.isArray(parsed.alerts)) appState.alerts = parsed.alerts;
+  const badge = document.getElementById("data-mode-badge");
+  const dot = document.getElementById("data-mode-dot");
+  const text = document.getElementById("data-mode-text");
+  if (badge && dot && text) {
+    badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+    dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+    text.textContent = labelText;
+  }
+  if (parsed.generated_at_utc) {
+    const dt = new Date(parsed.generated_at_utc);
+    const syncEl = document.getElementById("last-sync-time");
+    if (syncEl && !isNaN(dt)) syncEl.textContent = dt.toLocaleTimeString("he-IL", { hour12: false });
+  }
+  if (parsed.token_usage && typeof parsed.token_usage.total_tokens === "number") {
+    const tokEl = document.getElementById("daily-tokens");
+    if (tokEl) tokEl.textContent = parsed.token_usage.total_tokens.toLocaleString("en-US");
+  }
+  if (parsed.session_policy) {
+    const pill = document.getElementById("session-pill");
+    const labels = {
+      regular: "מסחר רגיל",
+      pre_market: "מסחר מוקדם",
+      after_hours: "מסחר מאוחר",
+      overnight_closed: "שוק סגור"
+    };
+    if (pill) pill.textContent = labels[parsed.session_policy] || parsed.session_policy;
+  }
+  if (parsed.market_context) {
+    const mc = parsed.market_context;
+    const updMkt = (key, pxId, chgId, prefix = "$") => {
+      if (!mc[key]) return;
+      const pxEl = document.getElementById(pxId);
+      const chgEl = document.getElementById(chgId);
+      if (pxEl) pxEl.textContent = `${prefix}${Number(mc[key].price).toFixed(2)}`;
+      if (chgEl) {
+        const c = Number(mc[key].changePct);
+        chgEl.textContent = `${c >= 0 ? "+" : ""}${c.toFixed(2)}%`;
+        chgEl.className = `mono ${c >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      }
+    };
+    updMkt("SPY", "mkt-spy-px", "mkt-spy-chg", "$");
+    updMkt("QQQ", "mkt-qqq-px", "mkt-qqq-chg", "$");
+    updMkt("VIX", "mkt-vix-px", "mkt-vix-chg", "");
+  }
+  if (parsed.sector_performance) {
+    const sp = parsed.sector_performance;
+    appState.sectorData = [sp.XLK ?? 0, sp.SMH ?? 0, sp.XLF ?? 0, sp.XLE ?? 0, sp.XLV ?? 0];
+    if (sectorChartInstance) {
+      sectorChartInstance.data.datasets[0].data = appState.sectorData;
+      sectorChartInstance.update();
+    }
+  }
+  if (Array.isArray(parsed.scheduler_logs) && parsed.scheduler_logs.length) {
+    appState.schedulerLogs = parsed.scheduler_logs;
+  }
+  if (Array.isArray(parsed.macro)) {
+    const byId = Object.fromEntries(parsed.macro.map((m) => [m.series_id, m]));
+    if (byId.CPIAUCSL && byId.CPIAUCSL.value !== undefined) {
+      document.getElementById("macro-cpi").textContent = `${byId.CPIAUCSL.value}`;
+      document.getElementById("macro-cpi-sub").textContent = `מדד FRED נכון ל־${byId.CPIAUCSL.date}`;
+    }
+    if (byId.FEDFUNDS && byId.FEDFUNDS.value !== undefined) {
+      document.getElementById("macro-fed").textContent = `${byId.FEDFUNDS.value}%`;
+    }
+    if (byId.UNRATE && byId.UNRATE.value !== undefined) {
+      document.getElementById("macro-unrate").textContent = `${byId.UNRATE.value}%`;
+      document.getElementById("macro-unrate-sub").textContent = `FRED נכון ל־${byId.UNRATE.date}`;
+    }
+    if (byId.DGS10 && byId.DGS10.value !== undefined) {
+      document.getElementById("macro-dgs10").textContent = `${byId.DGS10.value}%`;
+      document.getElementById("macro-dgs10-sub").textContent = `FRED נכון ל־${byId.DGS10.date}`;
+    }
+  }
+  if (parsed.next_fomc) {
+    const d = parsed.next_fomc.days_remaining;
+    const dtStr = parsed.next_fomc.date;
+    document.getElementById("macro-fed-sub").textContent = d === 0 ? `החלטה היום (${dtStr})` : `החלטה קרובה: בעוד ${d} ימים (${dtStr})`;
+  }
+  if (parsed.backtest) {
+    const bt = parsed.backtest;
+    if (Array.isArray(bt.rows)) appState.backtest = bt.rows;
+    const accEl = document.getElementById("bt-accuracy");
+    const cntEl = document.getElementById("bt-count");
+    const brEl = document.getElementById("bt-brier");
+    if (accEl) accEl.textContent = bt.directional_accuracy_pct !== null && bt.directional_accuracy_pct !== undefined ? `${bt.directional_accuracy_pct}%` : "במעקב";
+    if (cntEl) cntEl.textContent = `נבדקו ${bt.total_evaluated || 0} מתוך ${bt.total_logged || 0} תחזיות מתועדות`;
+    if (brEl) brEl.textContent = bt.brier_score !== null && bt.brier_score !== undefined ? `${bt.brier_score}` : "—";
+  }
+  renderWatchlist();
+  renderStockDetail();
+  renderAlerts();
+  renderBacktestAndLogs();
+}
+
+const isGitHubPages = window.location.hostname.endsWith("github.io");
+const isLocalServer = (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+  !window.location.hostname.includes("googleusercontent") && !isGitHubPages && window.location.hostname !== "";
+
+
+function normCDF(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989423 * Math.exp((-z * z) / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+function calcBreakevenProb() {
+  const s = appState.stocks.find((x) => x.symbol === appState.selectedSymbol) || appState.stocks[0];
+  const resEl = document.getElementById("be-result");
+  const beInput = document.getElementById("be-price");
+  const dirInput = document.getElementById("be-direction");
+  const expInput = document.getElementById("be-exp");
+  if (!s || !resEl || !beInput || !dirInput || !expInput) return;
+
+  const K = parseFloat(beInput.value);
+  if (!K || K <= 0 || !s.price) {
+    resEl.textContent = "הזן מחיר נקודת רווח תקין לחישוב הסתברות.";
+    return;
+  }
+  const ivPct = (s.options && Number(s.options.iv_num)) || parseFloat(String(s.options && s.options.iv).replace("%", "")) || 40;
+  const sigma = ivPct / 100;
+  const expDate = new Date(expInput.value);
+  const days = isNaN(expDate) ? 6 : Math.max(1, Math.ceil((expDate - new Date()) / 86400000));
+  const T = days / 365;
+  const denom = sigma * Math.sqrt(T);
+  const d2 = (Math.log(s.price / K) + (-0.5 * sigma * sigma) * T) / denom;
+  const probAbove = normCDF(d2) * 100;
+  const probProfit = dirInput.value === "above" ? probAbove : (100 - probAbove);
+  const distPct = (((K - s.price) / s.price) * 100).toFixed(2);
+  const dirLabel = dirInput.value === "above" ? "מעל" : "מתחת ל־";
+  resEl.innerHTML = `סיכוי סטטיסטי לסגירה <strong>${dirLabel}$${K.toFixed(2)}</strong> בעוד ${days} ימים: <strong class="text-emerald-400 mono text-sm">${probProfit.toFixed(1)}%</strong> (מרחק מהמחיר הנוכחי: <span class="mono">${distPct}%</span> · מבוסס על IV ${ivPct.toFixed(1)}%)`;
+}
+
+function categoryBadgeStyle(cat) {
+  if (cat === "עלייה") return "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
+  if (cat === "עלייה ודשדוש") return "bg-teal-500/20 text-teal-300 border-teal-500/30";
+  if (cat === "דשדוש") return "bg-slate-700/60 text-slate-300 border-slate-600";
+  if (cat === "ירידה ודשדוש") return "bg-amber-500/20 text-amber-300 border-amber-500/30";
+  if (cat === "תנודתי") return "bg-purple-500/20 text-purple-300 border-purple-500/30";
+  return "bg-rose-500/20 text-rose-300 border-rose-500/30";
+}
+
+function renderWatchlist() {
+  const container = document.getElementById("watchlist-items");
+  document.getElementById("watchlist-count").textContent = `${appState.stocks.length} מניות`;
+  container.innerHTML = appState.stocks.map((s) => {
+    const active = s.symbol === appState.selectedSymbol;
+    const chgClass = s.changePct >= 0 ? "text-emerald-400" : "text-rose-400";
+    const sign = s.changePct >= 0 ? "+" : "";
+    return `
+      <div data-symbol="${s.symbol}" class="watchlist-row cursor-pointer p-3 rounded-lg border transition flex items-center justify-between gap-2 ${active ? "bg-blue-600/15 border-blue-500/60" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-white mono text-sm">${s.symbol}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] border ${categoryBadgeStyle(s.category)}">${s.category}</span>
+          </div>
+          <span class="text-xs text-slate-400 truncate block max-w-[140px]">${s.name}</span>
+        </div>
+        <div class="text-left">
+          <div class="font-semibold text-white mono text-sm">$${s.price.toFixed(2)}</div>
+          <div class="text-xs mono ${chgClass}">${sign}${s.changePct.toFixed(2)}%</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderStockDetail() {
+  const s = appState.stocks.find((x) => x.symbol === appState.selectedSymbol) || appState.stocks[0];
+  if (!s) return;
+
+  document.getElementById("detail-symbol").textContent = s.symbol;
+  document.getElementById("detail-name").textContent = s.name;
+  const badge = document.getElementById("detail-category-badge");
+  badge.textContent = s.category;
+  badge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${categoryBadgeStyle(s.category)}`;
+  const lockEl = document.getElementById("detail-locked-since");
+  if (lockEl) {
+    if (s.locked_since_utc) {
+      const ldt = new Date(s.locked_since_utc);
+      lockEl.textContent = !isNaN(ldt) ? `נעולה מ־${ldt.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", hour12: false })}` : "";
+    } else {
+      lockEl.textContent = "";
+    }
+  }
+
+  document.getElementById("detail-price").textContent = `$${s.price.toFixed(2)}`;
+  const extSign = s.extPct >= 0 ? "+" : "";
+  const extEl = document.getElementById("detail-ext");
+  extEl.textContent = `${extSign}${s.extPct.toFixed(2)}% ($${s.extPrice.toFixed(2)})`;
+  extEl.className = `mono ${s.extPct >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+
+  document.getElementById("detail-vol-ratio").textContent = s.volRatio;
+  document.getElementById("detail-confidence").textContent = `${s.confidence}%`;
+  document.getElementById("detail-support").textContent = `$${s.support.toFixed(2)}`;
+  document.getElementById("detail-resistance").textContent = `$${s.resistance.toFixed(2)}`;
+  document.getElementById("detail-target").textContent = s.target;
+  document.getElementById("detail-rsi-ema").textContent = `${s.rsi} / $${s.ema20.toFixed(2)}`;
+  document.getElementById("detail-reasoning").textContent = s.reasoning;
+
+  document.getElementById("opt-pc").textContent = s.options.pc;
+  document.getElementById("opt-iv").textContent = s.options.iv;
+  document.getElementById("opt-implied").textContent = s.options.implied;
+  document.getElementById("opt-maxpain").textContent = s.options.maxPain;
+  document.getElementById("opt-summary").textContent = s.options.summary;
+
+  // Probability bars
+  const probContainer = document.getElementById("prob-bars");
+  const colors = {
+    "עלייה": "bg-emerald-500",
+    "עלייה ודשדוש": "bg-teal-500",
+    "דשדוש": "bg-slate-400",
+    "ירידה ודשדוש": "bg-amber-500",
+    "ירידה": "bg-rose-500"
+  };
+  probContainer.innerHTML = Object.entries(s.probs).map(([label, pct]) => `
+    <div>
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-slate-200">${label}</span>
+        <span class="mono text-slate-300">${pct}%</span>
+      </div>
+      <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+        <div class="${colors[label] || "bg-blue-500"} h-full rounded-full" style="width:${pct}%"></div>
+      </div>
+    </div>
+  `).join("");
+
+  // Expiration forecast
+  const exp = s.expiration_forecast || {};
+  document.getElementById("exp-date").textContent = exp.expiration_date || (s.options && s.options.expiration) || "קרובה";
+  const expCat = exp.category || s.category;
+  const expBadge = document.getElementById("exp-badge");
+  expBadge.textContent = expCat;
+  expBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${categoryBadgeStyle(expCat)}`;
+  document.getElementById("exp-conf").textContent = `${exp.confidence ?? s.confidence}%`;
+  document.getElementById("exp-range").textContent = exp.expected_range || s.target;
+  document.getElementById("exp-reasoning").textContent = exp.reasoning || s.reasoning;
+  const cats = Array.isArray(exp.catalysts) ? exp.catalysts : [];
+  document.getElementById("exp-catalysts").innerHTML = cats.map((c) =>
+    `<span class="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-[11px] text-slate-300">${c}</span>`
+  ).join("");
+
+  const riskEl = document.getElementById("exp-event-risk");
+  if (riskEl) {
+    if (s.event_risk) {
+      riskEl.textContent = s.event_risk;
+      riskEl.classList.remove("hidden");
+    } else {
+      riskEl.classList.add("hidden");
+    }
+  }
+
+  // Populate Breakeven calculator defaults
+  const beExp = document.getElementById("be-exp");
+  const bePrice = document.getElementById("be-price");
+  if (beExp) {
+    const exps = (s.options && Array.isArray(s.options.expirations) && s.options.expirations.length)
+      ? s.options.expirations
+      : [exp.expiration_date || (s.options && s.options.expiration) || "2026-12-11"];
+    beExp.innerHTML = exps.map((d) => `<option value="${d}">${d}</option>`).join("");
+  }
+  if (bePrice && !bePrice.dataset.userEdited) {
+    bePrice.value = (s.price * 1.035).toFixed(2);
+  }
+  calcBreakevenProb();
+
+  // Verified facts
+  const factsContainer = document.getElementById("verified-facts-list");
+  factsContainer.innerHTML = s.facts.map((f) => `
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-xs">
+      <span class="text-slate-200">${f.fact}</span>
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="text-slate-400 mono">${f.time}</span>
+        <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">${f.source} ↗</a>
+      </div>
+    </div>
+  `).join("");
+
+  renderPriceChart(s);
+}
+
+function renderPriceChart(stock) {
+  const ctx = document.getElementById("priceChart").getContext("2d");
+  const data = stock.series[appState.timeframe] || stock.series["5m"];
+  const labels = data.map((_, i) => `${i + 1}`);
+  const supportLine = data.map(() => stock.support);
+  const resLine = data.map(() => stock.resistance);
+
+  if (priceChartInstance) {
+    priceChartInstance.destroy();
+  }
+  priceChartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: `${stock.symbol} (${appState.timeframe})`,
+          data,
+          borderColor: "#3b82f6",
+          backgroundColor: "rgba(59, 130, 246, 0.12)",
+          fill: true,
+          tension: 0.28,
+          borderWidth: 2.5,
+          pointRadius: 2.5
+        },
+        {
+          label: "התנגדות",
+          data: resLine,
+          borderColor: "rgba(244, 63, 94, 0.7)",
+          borderDash: [5, 5],
+          borderWidth: 1.5,
+          pointRadius: 0
+        },
+        {
+          label: "תמיכה",
+          data: supportLine,
+          borderColor: "rgba(16, 185, 129, 0.7)",
+          borderDash: [5, 5],
+          borderWidth: 1.5,
+          pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: "#cbd5e1", font: { family: "IBM Plex Sans Hebrew" } }
+        }
+      },
+      scales: {
+        x: { grid: { color: "rgba(51, 65, 85, 0.35)" }, ticks: { color: "#94a3b8" } },
+        y: { grid: { color: "rgba(51, 65, 85, 0.35)" }, ticks: { color: "#94a3b8" } }
+      }
+    }
+  });
+}
+
+function renderSectorChart() {
+  const canvas = document.getElementById("sectorChart");
+  if (!canvas || sectorChartInstance) return;
+  sectorChartInstance = new Chart(canvas.getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: ["טכנולוגיה (XLK)", "שבבים (SMH)", "פיננסים (XLF)", "אנרגיה (XLE)", "בריאות (XLV)"],
+      datasets: [{
+        label: "שינוי יומי (%)",
+        data: appState.sectorData || [1.35, 2.10, 0.45, -0.65, 0.20],
+        backgroundColor: ["#3b82f6", "#10b981", "#64748b", "#f43f5e", "#14b8a6"],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#cbd5e1" } },
+        y: { grid: { color: "rgba(51, 65, 85, 0.4)" }, ticks: { color: "#94a3b8" } }
+      }
+    }
+  });
+}
+
+function renderAlerts() {
+  const unread = appState.alerts.filter((a) => !a.read).length;
+  const badge = document.getElementById("alerts-badge");
+  badge.textContent = unread;
+  badge.classList.toggle("hidden", unread === 0);
+
+  const filtered = appState.alerts.filter((a) => appState.alertFilter === "all" || a.type === appState.alertFilter);
+  const list = document.getElementById("alerts-list");
+  list.innerHTML = filtered.length ? filtered.map((a) => `
+    <div data-alert-id="${a.id}" data-symbol="${a.symbol}" class="alert-item cursor-pointer p-3.5 rounded-xl border transition ${a.read ? "bg-slate-900/40 border-slate-800/70 opacity-75" : "bg-slate-900 border-blue-500/40"}">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <div class="flex items-center gap-2">
+          <span class="mono font-bold text-xs px-2 py-0.5 rounded bg-slate-800 text-white">${a.symbol}</span>
+          <span class="text-xs font-semibold text-white">${a.title}</span>
+        </div>
+        <span class="text-[11px] text-slate-400">${a.time}</span>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">${a.detail}</p>
+    </div>
+  `).join("") : `<p class="text-xs text-slate-400 text-center py-8">אין התראות בקטגוריה זו.</p>`;
+}
+
+function renderBacktestAndLogs() {
+  document.getElementById("backtest-table-body").innerHTML = appState.backtest.map((r) => `
+    <tr>
+      <td class="py-2.5 px-2 mono text-slate-300">${r.date}</td>
+      <td class="py-2.5 px-2 mono font-bold text-white">${r.symbol}</td>
+      <td class="py-2.5 px-2 text-slate-200">${r.pred}</td>
+      <td class="py-2.5 px-2 mono text-slate-300">${r.prob}</td>
+      <td class="py-2.5 px-2 mono ${r.actual.startsWith("+") ? "text-emerald-400" : "text-rose-400"}">${r.actual}</td>
+      <td class="py-2.5 px-2">${r.hit === null || r.hit === undefined ? '<span class="text-slate-400">ממתין ⏳</span>' : (r.hit ? '<span class="text-emerald-400 font-semibold">פגיעה ✓</span>' : '<span class="text-rose-400">החמצה ✗</span>')}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("scheduler-log").innerHTML = appState.schedulerLogs.map((line) => `
+    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300" dir="ltr">${line}</div>
+  `).join("");
+}
+
+function showToast(title, detail) {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = "pointer-events-auto bg-slate-900 border border-blue-500/60 shadow-xl rounded-xl p-3.5 text-xs";
+  el.innerHTML = `<div class="font-bold text-white mb-0.5">${title}</div><div class="text-slate-300">${detail}</div>`;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+function switchTab(tabId) {
+  appState.activeTab = tabId;
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+  document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    const active = btn.dataset.tab === tabId;
+    btn.className = `nav-tab px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition whitespace-nowrap ${active ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"}`;
+  });
+  if (tabId === "macro") renderSectorChart();
+}
+
+function toggleAlertsDrawer(open) {
+  const drawer = document.getElementById("alerts-drawer");
+  const backdrop = document.getElementById("alerts-backdrop");
+  drawer.classList.toggle("-translate-x-full", !open);
+  backdrop.classList.toggle("hidden", !open);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.lucide) lucide.createIcons();
+
+  renderWatchlist();
+  renderStockDetail();
+  renderAlerts();
+  renderBacktestAndLogs();
+
+  if (isLocalServer) {
+    fetch("/api/state")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data && Array.isArray(data.stocks) && data.stocks.length) applyLivePayload(data, "נתוני אמת (שרת חי)"); })
+      .catch(() => {});
+    setInterval(() => {
+      fetch("/api/state")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => { if (data && Array.isArray(data.stocks) && data.stocks.length) applyLivePayload(data, "נתוני אמת (שרת חי)"); })
+        .catch(() => {});
+    }, 30000);
+  } else if (isGitHubPages) {
+    const loadStatic = () => fetch(`./dashboard_state.json?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data && Array.isArray(data.stocks) && data.stocks.length) applyLivePayload(data, "נתוני אמת (ענן GitHub)"); })
+      .catch(() => {});
+    loadStatic();
+    setInterval(loadStatic, 60000);
+  }
+
+  // Navigation
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // Watchlist selection
+  document.getElementById("watchlist-items").addEventListener("click", (e) => {
+    const row = e.target.closest(".watchlist-row");
+    if (!row) return;
+    appState.selectedSymbol = row.dataset.symbol;
+    renderWatchlist();
+    renderStockDetail();
+  });
+
+  // Add ticker
+  document.getElementById("add-ticker-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("new-ticker-input");
+    const sym = input.value.trim().toUpperCase();
+    if (!sym || appState.stocks.some((s) => s.symbol === sym)) {
+      input.value = "";
+      return;
+    }
+    if (isLocalServer) {
+      input.value = "";
+      showToast(`טוען נתוני אמת עבור ${sym}...`, "הסוכן שואב מחירים, אופציות וניתוח Gemini.");
+      fetch("/api/watchlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol: sym })
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          appState.selectedSymbol = sym;
+          applyLivePayload(data, "נתוני אמת (שרת חי)");
+          showToast(`${sym} נוספה עם נתוני אמת`, "המעקב הרציף עודכן.");
+        })
+        .catch(() => showToast("שגיאה בהוספת מניה", "ודא שהשרת המקומי פעיל."));
+      return;
+    }
+    const base = 100 + Math.round(Math.random() * 150);
+    appState.stocks.unshift({
+      symbol: sym,
+      name: `${sym} Equity (דמו)`,
+      price: base,
+      changePct: 0.55,
+      extPct: 0.12,
+      extPrice: base * 1.0012,
+      volRatio: "1.10x",
+      category: "דשדוש",
+      confidence: 65,
+      support: base * 0.97,
+      resistance: base * 1.03,
+      target: `$${(base * 1.04).toFixed(2)}`,
+      rsi: 51.0,
+      ema20: base * 0.99,
+      probs: { "עלייה": 20, "עלייה ודשדוש": 25, "דשדוש": 35, "ירידה ודשדוש": 12, "ירידה": 8 },
+      reasoning: "מניה נוספה למעקב כמותי. המערכת תפעיל ניתוח AI מלא במחזור ה־15 דקות הקרוב או בפריצה.",
+      options: { pc: "0.85", iv: "28.0%", implied: "±3.0%", maxPain: `$${base}`, summary: "ממתין לשליפת שרשרת אופציות מ־TradeStation." },
+      facts: [{ fact: `המניה ${sym} נוספה לרשימת המעקב האוטונומית.`, source: "מנוע המערכת", url: "https://api.tradestation.com/docs/specification/", time: "עכשיו" }],
+      series: {
+        "5m": Array.from({ length: 11 }, (_, i) => +(base + (i - 5) * 0.3).toFixed(2)),
+        "1h": Array.from({ length: 11 }, (_, i) => +(base + (i - 5) * 0.8).toFixed(2)),
+        "1D": Array.from({ length: 11 }, (_, i) => +(base + (i - 5) * 1.5).toFixed(2))
+      }
+    });
+    appState.selectedSymbol = sym;
+    input.value = "";
+    renderWatchlist();
+    renderStockDetail();
+    showToast(`נוספה מניה ${sym}`, "המעקב הכמותי כל 5 דקות הופעל.");
+  });
+
+  // Timeframe switcher
+  document.getElementById("timeframe-switcher").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tf-btn");
+    if (!btn) return;
+    appState.timeframe = btn.dataset.tf;
+    document.querySelectorAll(".tf-btn").forEach((b) => {
+      const active = b.dataset.tf === appState.timeframe;
+      b.className = `tf-btn px-2.5 py-1 rounded text-xs font-medium mono ${active ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`;
+    });
+    renderStockDetail();
+  });
+
+  // Alerts drawer
+  document.getElementById("btn-alerts-toggle").addEventListener("click", () => toggleAlertsDrawer(true));
+  document.getElementById("btn-close-alerts").addEventListener("click", () => toggleAlertsDrawer(false));
+  document.getElementById("alerts-backdrop").addEventListener("click", () => toggleAlertsDrawer(false));
+  document.getElementById("btn-mark-all-read").addEventListener("click", () => {
+    appState.alerts.forEach((a) => (a.read = true));
+    renderAlerts();
+  });
+  document.getElementById("alert-filters").addEventListener("click", (e) => {
+    const btn = e.target.closest(".alert-filter");
+    if (!btn) return;
+    appState.alertFilter = btn.dataset.filter;
+    document.querySelectorAll(".alert-filter").forEach((b) => {
+      const active = b.dataset.filter === appState.alertFilter;
+      b.className = `alert-filter px-2.5 py-1 rounded-md text-xs font-medium ${active ? "bg-blue-600 text-white" : "bg-slate-900 text-slate-300 hover:text-white"}`;
+    });
+    renderAlerts();
+  });
+  document.getElementById("alerts-list").addEventListener("click", (e) => {
+    const item = e.target.closest(".alert-item");
+    if (!item) return;
+    const alertObj = appState.alerts.find((a) => a.id === item.dataset.alertId);
+    if (alertObj) alertObj.read = true;
+    appState.selectedSymbol = item.dataset.symbol;
+    switchTab("overview");
+    renderWatchlist();
+    renderStockDetail();
+    renderAlerts();
+    toggleAlertsDrawer(false);
+  });
+
+  // Simulate quant cycle + in-app alert
+  document.getElementById("btn-run-cycle").addEventListener("click", () => {
+    const now = new Date();
+    document.getElementById("last-sync-time").textContent = now.toTimeString().slice(0, 8);
+    const s = appState.stocks[0];
+    const delta = +(Math.random() * 0.8 - 0.3).toFixed(2);
+    s.price = +(s.price + delta).toFixed(2);
+    s.series[appState.timeframe].shift();
+    s.series[appState.timeframe].push(s.price);
+
+    const newAlert = {
+      id: `live_${Date.now()}`,
+      symbol: s.symbol,
+      type: "breakout",
+      severity: "high",
+      title: "עדכון כמותי 5 דקות + בדיקת טריגר",
+      detail: `מחיר ${s.symbol} עודכן ל־$${s.price.toFixed(2)}. מצב התזמון נבדק ללא בזבוז טוקנים מיותר.`,
+      time: "עכשיו",
+      read: false
+    };
+    appState.alerts.unshift(newAlert);
+    appState.schedulerLogs.unshift(`[${now.toTimeString().slice(0, 5)} ET] ${s.symbol}: בדיקת 5 דק' ($${s.price.toFixed(2)}) -> Hash Guard פעיל`);
+    renderWatchlist();
+    renderStockDetail();
+    renderAlerts();
+    renderBacktestAndLogs();
+    showToast(`${s.symbol}: התראה חדשה באפליקציה`, newAlert.detail);
+  });
+
+  // Adaptive session simulator
+  document.getElementById("sim-session-buttons").addEventListener("click", (e) => {
+    const btn = e.target.closest(".sim-sess-btn");
+    if (!btn) return;
+    const mode = btn.dataset.session;
+    document.querySelectorAll(".sim-sess-btn").forEach((b) => {
+      const active = b.dataset.session === mode;
+      b.className = `sim-sess-btn px-3 py-1.5 rounded-lg text-xs font-medium ${active ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`;
+    });
+    const qEl = document.getElementById("sched-quant");
+    const lEl = document.getElementById("sched-llm");
+    const tEl = document.getElementById("sched-tokens");
+    const pill = document.getElementById("session-pill");
+    const cad = document.getElementById("session-cadence-display");
+
+    if (mode === "regular") {
+      qEl.textContent = "כל 5 דקות ($0)";
+      lEl.textContent = "כל 15 דקות / טריגר";
+      tEl.textContent = "~110K טוקנים (~$0.06/יום)";
+      pill.textContent = "מסחר רגיל";
+      cad.textContent = "כמותי: 5 דק' · AI: 15 דק'";
+    } else if (mode === "extended") {
+      qEl.textContent = "כל 15 דקות ($0)";
+      lEl.textContent = "כל 60 דקות / גאפ >2%";
+      tEl.textContent = "~28K טוקנים (~$0.015/יום)";
+      pill.textContent = "מוקדם / מאוחר";
+      cad.textContent = "כמותי: 15 דק' · AI: שעה";
+    } else {
+      qEl.textContent = "ללא דגימת מחיר ($0)";
+      lEl.textContent = "חדשות/8-K כל שעתיים";
+      tEl.textContent = "~6K טוקנים (~$0.003/לילה)";
+      pill.textContent = "שוק סגור";
+      cad.textContent = "שינה · בדיקת חדשות בלבד";
+    }
+  });
+
+  // Breakeven Calculator
+  const beBtn = document.getElementById("btn-calc-be");
+  if (beBtn) beBtn.addEventListener("click", calcBreakevenProb);
+  const beInput = document.getElementById("be-price");
+  if (beInput) beInput.addEventListener("input", () => { beInput.dataset.userEdited = "1"; calcBreakevenProb(); });
+  const beDir = document.getElementById("be-direction");
+  if (beDir) beDir.addEventListener("change", calcBreakevenProb);
+  const beExp = document.getElementById("be-exp");
+  if (beExp) beExp.addEventListener("change", calcBreakevenProb);
+
+  // JSON Upload
+  document.getElementById("json-upload").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (Array.isArray(parsed.stocks) && parsed.stocks.length) {
+          appState.stocks = parsed.stocks;
+          appState.selectedSymbol = parsed.stocks[0].symbol;
+        }
+        if (Array.isArray(parsed.alerts)) appState.alerts = parsed.alerts;
+
+        // Update live data badge & session info
+        const badge = document.getElementById("data-mode-badge");
+        const dot = document.getElementById("data-mode-dot");
+        const text = document.getElementById("data-mode-text");
+        if (badge && dot && text) {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+          text.textContent = "נתוני אמת (JSON)";
+        }
+        if (parsed.generated_at_utc) {
+          const dt = new Date(parsed.generated_at_utc);
+          const syncEl = document.getElementById("last-sync-time");
+          if (syncEl && !isNaN(dt)) syncEl.textContent = dt.toLocaleTimeString("he-IL", { hour12: false });
+        }
+        if (parsed.session_policy) {
+          const pill = document.getElementById("session-pill");
+          const labels = {
+            regular: "מסחר רגיל",
+            pre_market: "מסחר מוקדם",
+            after_hours: "מסחר מאוחר",
+            overnight_closed: "שוק סגור"
+          };
+          if (pill) pill.textContent = labels[parsed.session_policy] || parsed.session_policy;
+        }
+
+        renderWatchlist();
+        renderStockDetail();
+        renderAlerts();
+        showToast("נתוני אמת נטענו בהצלחה", `עודכנו ${appState.stocks.length} מניות מתוך ${file.name}`);
+      } catch {
+        showToast("שגיאה בקריאת הקובץ", "ודא שמדובר בקובץ JSON תקין מהסוכן.");
+      }
+    };
+    reader.readAsText(file);
+  });
+});
+</script>
+</body>
+</html>
