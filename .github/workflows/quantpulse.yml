@@ -1,0 +1,39 @@
+name: QuantPulse AI Scheduled Update
+
+on:
+  schedule:
+    - cron: '*/20 * * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-market-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run QuantPulse AI cycle
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python run_live_agent.py --respect-schedule
+
+      - name: Commit updated dashboard_state.json
+        run: |
+          git config user.name "QuantPulse Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add dashboard_state.json forecast_history.json token_usage.json || true
+          git diff --cached --quiet || git commit -m "Update market data"
+          git push
