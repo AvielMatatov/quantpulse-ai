@@ -462,6 +462,8 @@ def analyze_weekly_expirations(symbol: str, last_price: float, max_days: int = 1
 def build_weekly_market_outlook(
     market_indices: dict[str, Any],
     dry_run: bool = False,
+    next_fomc: str = "",
+    today_str: str = "",
 ) -> dict[str, Any]:
     """Build Monday-to-Monday market direction & SPY/QQQ expirations overview."""
     if dry_run:
@@ -492,6 +494,14 @@ def build_weekly_market_outlook(
     else:
         mkt_dir = "דשדוש"
         summary = f"שיווי משקל בין קולים לפוטים בפקיעות השבוע (P/C ממוצע {avg_pc}) תומך בטווח דשדוש."
+
+    if next_fomc and today_str:
+        for e in spy_exps:
+            if e.get("expiration") and e["expiration"] >= next_fomc >= today_str:
+                if e["bias"] == "דשדוש":
+                    e["bias"] = "תנודתי"
+        if next_fomc >= today_str:
+            summary += f" שים לב: החלטת ריבית הפד ({next_fomc}) צפויה לייצר תנודתיות בפקיעות שמחצות את התאריך."
 
     return {
         "direction": mkt_dir,
@@ -895,6 +905,7 @@ def call_gemini_forecast(
         "intraday_5m_triggers": tech_5m,
         "daily_swing_for_expiration": swing,
         "options_chain": options,
+        "expiration_dates_required": [e.get("expiration") for e in (options.get("weekly_expirations") or []) if e.get("expiration")],
         "upcoming_earnings": earnings_date,
         "recent_news": news,
         "sec_edgar_filings": sec_filings,
@@ -912,7 +923,7 @@ def call_gemini_forecast(
             "target (string e.g. '$148.50 / $154.00'), "
             "reasoning (2 concise Hebrew sentences grounded ONLY in provided facts), "
             "expiration_forecast (object with keys: expiration_date, category, confidence, expected_range, catalysts (2-3 short Hebrew strings), reasoning), "
-            "per_expiration_forecasts (object mapping EACH date string from options_chain.weekly_expirations to {category, confidence, expected_range, catalysts (2 short Hebrew strings), reasoning (2 Hebrew sentences factoring technicals, that expiration's Max Pain/P/C/IV, news, SEC filings, and FOMC/macro)}), "
+            "per_expiration_forecasts (REQUIRED object mapping EVERY date in expiration_dates_required to {category, confidence, expected_range, catalysts (2 short Hebrew strings), reasoning (2 Hebrew sentences synthesizing news, SEC filings, market_indices, FOMC/macro, daily_swing, AND that date's options)} — do NOT contradict news/sentiment just because Max Pain is higher/lower), "
             "translated_news (REQUIRED list of plain Hebrew string translations, one for each headline in recent_news in exact order; never leave in English)."
         ),
     }
@@ -961,6 +972,7 @@ def run_cycle(
     fomc_dates = ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-16", "2027-07-28", "2027-09-15", "2027-10-27", "2027-12-08"]
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     next_fomc = next((d for d in fomc_dates if d >= today_str), fomc_dates[-1])
+    days_to_fomc = (datetime.strptime(next_fomc, "%Y-%m-%d") - datetime.strptime(today_str, "%Y-%m-%d")).days
 
     policy = get_schedule_policy()
     market_indices = fetch_market_indices(dry_run=dry_run)
@@ -1105,7 +1117,8 @@ def run_cycle(
 
         forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []), change_pct=mkt["changePct"], ext_pct=mkt.get("extPct", 0.0))
         per_exp = forecast.get("per_expiration_forecasts") or {}
-        for wk_item in mkt["options"].get("weekly_expirations", []):
+        top_exp = forecast.get("expiration_forecast") or {}
+        for idx_wk, wk_item in enumerate(mkt["options"].get("weekly_expirations", [])):
             edate = wk_item.get("expiration")
             ai_exp = per_exp.get(edate) if isinstance(per_exp, dict) else None
             if isinstance(ai_exp, dict) and ai_exp.get("category"):
@@ -1114,16 +1127,26 @@ def run_cycle(
                 wk_item["ai_range"] = ai_exp.get("expected_range", "")
                 wk_item["ai_catalysts"] = ai_exp.get("catalysts", [])
                 wk_item["ai_reasoning"] = ai_exp.get("reasoning", "")
+            elif idx_wk == 0 and top_exp.get("category"):
+                wk_item["bias"] = top_exp["category"]
+                wk_item["ai_confidence"] = top_exp.get("confidence", 65)
+                wk_item["ai_range"] = top_exp.get("expected_range", "")
+                wk_item["ai_catalysts"] = top_exp.get("catalysts", [])
+                wk_item["ai_reasoning"] = top_exp.get("reasoning", "")
             else:
+                # Blend AI expiration outlook + FOMC event risk + options implied range (never dry Max Pain alone)
+                base_cat = top_exp.get("category") or forecast.get("category", "דשדוש")
+                if edate and today_str <= next_fomc <= edate and days_to_fomc <= 4 and base_cat == "דשדוש":
+                    base_cat = "תנודתי"
                 low_r = round(mkt["price"] * (1 - wk_item.get("implied_pct", 3.0) / 100), 2)
                 high_r = round(mkt["price"] * (1 + wk_item.get("implied_pct", 3.0) / 100), 2)
-                wk_item["ai_confidence"] = 62
+                wk_item["bias"] = base_cat
+                wk_item["ai_confidence"] = top_exp.get("confidence", 62)
                 wk_item["ai_range"] = f"${low_r} – ${high_r} (±{wk_item.get('implied_pct', 0)}%)"
-                wk_item["ai_catalysts"] = [f"Max Pain: ${wk_item.get('max_pain')}", f"P/C: {wk_item.get('pc')}"]
+                wk_item["ai_catalysts"] = top_exp.get("catalysts") or [f"Max Pain: ${wk_item.get('max_pain')}", f"P/C: {wk_item.get('pc')}"]
                 wk_item["ai_reasoning"] = (
-                    f"חישוב כמותי לפקיעת {edate}: Max Pain ב־${wk_item.get('max_pain')}, "
-                    f"יחס Put/Call {wk_item.get('pc')}, תנודתיות גלומה {wk_item.get('iv')}%."
-                )
+                    f"{top_exp.get('reasoning', '')} (מותאם לפקיעת {edate}: טווח אופציות ±{wk_item.get('implied_pct', 0)}%, P/C {wk_item.get('pc')})."
+                ).strip()
         record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
 
         if mkt["options"].get("unusual"):
@@ -1227,9 +1250,8 @@ def run_cycle(
     token_usage = load_today_token_usage()
     _, backtest_summary = evaluate_forecast_history(forecast_history, live_prices_for_eval)
 
-    days_to_fomc = (datetime.strptime(next_fomc, "%Y-%m-%d") - datetime.strptime(today_str, "%Y-%m-%d")).days
 
-    weekly_outlook = build_weekly_market_outlook(market_indices, dry_run=dry_run)
+    weekly_outlook = build_weekly_market_outlook(market_indices, dry_run=dry_run, next_fomc=next_fomc, today_str=today_str)
     state = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "session_policy": policy.session_name,
