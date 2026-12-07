@@ -623,6 +623,56 @@ def apply_trend_hysteresis(
     return new_forecast
 
 
+
+def _has_hebrew(text: str) -> bool:
+    return any("\u0590" <= ch <= "\u05FF" for ch in (text or ""))
+
+
+def _extract_translated_list(raw_list: Any) -> list[str]:
+    if not isinstance(raw_list, list):
+        return []
+    out: list[str] = []
+    for item in raw_list:
+        if isinstance(item, str):
+            out.append(item.strip())
+        elif isinstance(item, dict):
+            val = item.get("headline") or item.get("translation") or item.get("hebrew") or item.get("text") or ""
+            out.append(str(val).strip())
+        else:
+            out.append("")
+    return out
+
+
+def translate_headlines_fallback(api_key: str, headlines: list[str]) -> list[str]:
+    if not api_key or not headlines:
+        return headlines
+    try:
+        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent"
+        prompt = (
+            "Translate each US stock news headline below to concise natural Hebrew. "
+            "Return ONLY a JSON array of Hebrew strings in the exact same order:\n"
+            + json.dumps(headlines, ensure_ascii=False)
+        )
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
+            },
+            timeout=20,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        if "usageMetadata" in payload:
+            record_token_usage(payload["usageMetadata"])
+        arr = json.loads(payload["candidates"][0]["content"]["parts"][0]["text"])
+        if isinstance(arr, list) and len(arr) == len(headlines):
+            return [str(x).strip() or orig for x, orig in zip(arr, headlines)]
+    except Exception:
+        pass
+    return headlines
+
 def call_gemini_forecast(
     api_key: str,
     symbol: str,
@@ -673,7 +723,7 @@ def call_gemini_forecast(
             "target (string e.g. '$148.50 / $154.00'), "
             "reasoning (2 concise Hebrew sentences grounded ONLY in provided facts), "
             "expiration_forecast (object with keys: expiration_date, category, confidence, expected_range, catalysts (2-3 short Hebrew strings), reasoning), "
-            "translated_news (list of Hebrew translations matching each headline in recent_news in exact order)."
+            "translated_news (REQUIRED list of plain Hebrew string translations, one for each headline in recent_news in exact order; never leave in English)."
         ),
     }
     body = {
@@ -876,7 +926,13 @@ def run_cycle(
                 )
             )
 
-        translated_list = forecast.get("translated_news") or []
+        valid_news = [n for n in news if n.get("headline")]
+        translated_list = _extract_translated_list(forecast.get("translated_news"))
+        if valid_news and (len(translated_list) < len(valid_news) or not any(_has_hebrew(t) for t in translated_list)):
+            if not dry_run and gemini_key:
+                translated_list = translate_headlines_fallback(
+                    gemini_key, [n["headline"] for n in valid_news]
+                )
         facts = [
             {
                 "fact": translated_list[idx] if idx < len(translated_list) and translated_list[idx] else n["headline"],
@@ -884,8 +940,7 @@ def run_cycle(
                 "url": n.get("url") or "https://finnhub.io",
                 "time": n.get("published_utc") or "",
             }
-            for idx, n in enumerate(news)
-            if n.get("headline")
+            for idx, n in enumerate(valid_news)
         ]
         for sf in sec_filings:
             facts.append(
