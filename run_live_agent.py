@@ -264,6 +264,62 @@ def save_watchlist(symbols: list[str]) -> list[str]:
     return cleaned
 
 
+
+_SEC_CIK_CACHE: dict[str, str] = {}
+_SEC_HEADERS = {"User-Agent": "QuantPulseAI research@quantpulse.local"}
+
+
+def fetch_sec_filings(symbol: str, limit: int = 3) -> list[dict[str, Any]]:
+    """Fetch latest 8-K / 10-Q / 10-K filings directly from official SEC EDGAR JSON API."""
+    global _SEC_CIK_CACHE
+    try:
+        if not _SEC_CIK_CACHE:
+            r = requests.get(
+                "https://www.sec.gov/files/company_tickers.json",
+                headers=_SEC_HEADERS,
+                timeout=15,
+            )
+            r.raise_for_status()
+            for item in r.json().values():
+                _SEC_CIK_CACHE[str(item["ticker"]).upper()] = str(item["cik_str"]).zfill(10)
+
+        cik = _SEC_CIK_CACHE.get(symbol.upper())
+        if not cik:
+            return []
+
+        sub = requests.get(
+            f"https://data.sec.gov/submissions/CIK{cik}.json",
+            headers=_SEC_HEADERS,
+            timeout=15,
+        )
+        sub.raise_for_status()
+        recent = sub.json().get("filings", {}).get("recent", {})
+        forms = recent.get("form", [])
+        dates = recent.get("filingDate", [])
+        acc_nums = recent.get("accessionNumber", [])
+        prim_docs = recent.get("primaryDocument", [])
+        descs = recent.get("primaryDocDescription", [])
+
+        out: list[dict[str, Any]] = []
+        cik_int = str(int(cik))
+        for form, fdate, acc, doc, desc in zip(forms, dates, acc_nums, prim_docs, descs):
+            if form in ("8-K", "10-Q", "10-K", "6-K"):
+                acc_clean = acc.replace("-", "")
+                url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_clean}/{doc}"
+                out.append(
+                    {
+                        "form": form,
+                        "date": fdate,
+                        "description": desc or f"דיווח {form} רשמי",
+                        "url": url,
+                    }
+                )
+                if len(out) >= limit:
+                    break
+        return out
+    except Exception:
+        return []
+
 def fetch_recent_finnhub_news(symbol: str, api_key: str, limit: int = 5) -> list[dict[str, Any]]:
     now_utc = datetime.now(timezone.utc)
     date_to = now_utc.strftime("%Y-%m-%d")
@@ -414,6 +470,7 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
         "iv": "N/A",
         "implied": "N/A",
         "maxPain": "N/A",
+        "unusual": [],
         "summary": "נתוני אופציות אינם זמינים כרגע למניה זו.",
     }
     try:
@@ -436,6 +493,21 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
             implied_pct = round((straddle / last_price) * 100, 1) if last_price else 0.0
             mp = compute_max_pain(calls, puts)
             mp_str = f"${mp:.2f}" if mp is not None else f"פקיעה {nearest_exp}"
+
+            # Detect Unusual Options Activity (Volume >= 2x Open Interest & Volume >= 500)
+            unusual_list: list[str] = []
+            for side_label, df_side in (("Call", calls), ("Put", puts)):
+                sub_df = df_side.copy()
+                sub_df["vol"] = pd.to_numeric(sub_df["volume"], errors="coerce").fillna(0)
+                sub_df["oi"] = pd.to_numeric(sub_df["openInterest"], errors="coerce").fillna(0)
+                hits = sub_df[(sub_df["vol"] >= 500) & (sub_df["oi"] > 0) & (sub_df["vol"] >= 2.0 * sub_df["oi"])]
+                hits = hits.sort_values("vol", ascending=False).head(2)
+                for _, r in hits.iterrows():
+                    unusual_list.append(
+                        f"{side_label} ${r['strike']:.1f} (Vol {int(r['vol']):,} / OI {int(r['oi']):,})"
+                    )
+
+            unusual_note = f" | חריגות: {', '.join(unusual_list)}" if unusual_list else ""
             opt_summary = {
                 "expiration": nearest_exp,
                 "expirations": list(exps[:4]),
@@ -444,7 +516,8 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
                 "iv": f"{iv_val:.1f}%",
                 "implied": f"±{implied_pct}%",
                 "maxPain": mp_str,
-                "summary": f"פקיעה {nearest_exp}: Max Pain ב־{mp_str}, יחס Put/Call {pc_ratio}, תנועה משתמעת ±{implied_pct}%.",
+                "unusual": unusual_list,
+                "summary": f"פקיעה {nearest_exp}: Max Pain ב־{mp_str}, יחס Put/Call {pc_ratio}, תנועה משתמעת ±{implied_pct}%{unusual_note}.",
             }
     except Exception:
         pass
@@ -482,6 +555,23 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
     }
 
 
+
+SIX_CATEGORIES = ("עלייה", "עלייה ודשדוש", "דשדוש", "ירידה ודשדוש", "ירידה", "תנודתי")
+
+
+def normalize_probs(probs: dict[str, Any] | None) -> dict[str, int]:
+    """Ensure all 6 Hebrew categories exist and sum strictly to 100."""
+    raw = {k: max(0, int(round(float((probs or {}).get(k, 0))))) for k in SIX_CATEGORIES}
+    total = sum(raw.values())
+    if total <= 0:
+        return {"עלייה": 15, "עלייה ודשדוש": 20, "דשדוש": 35, "ירידה ודשדוש": 15, "ירידה": 10, "תנודתי": 5}
+    scaled = {k: int(round((v / total) * 100)) for k, v in raw.items()}
+    diff = 100 - sum(scaled.values())
+    if diff != 0:
+        top_k = max(scaled, key=lambda k: scaled[k])
+        scaled[top_k] = max(0, scaled[top_k] + diff)
+    return scaled
+
 def apply_trend_hysteresis(
     new_forecast: dict[str, Any],
     prev_stock: dict[str, Any] | None,
@@ -515,9 +605,20 @@ def apply_trend_hysteresis(
             ).strip()
             return new_forecast
 
+    new_forecast["probs"] = normalize_probs(new_forecast.get("probs"))
     new_forecast["locked_since_utc"] = (
         prev_stock.get("locked_since_utc", now_iso) if prev_cat == new_cat else now_iso
     )
+    # Also stabilize expiration_forecast against minor confidence flips
+    prev_exp = (prev_stock.get("expiration_forecast") or {}) if prev_stock else {}
+    new_exp = new_forecast.get("expiration_forecast") or {}
+    if prev_exp.get("category") and new_exp.get("category") and prev_exp["category"] != new_exp["category"]:
+        structural_break = any(
+            t in triggers for t in ("breakout_above_resistance", "breakdown_below_support")
+        )
+        if not structural_break and int(new_exp.get("confidence", 50)) < int(prev_exp.get("confidence", 50)) + 10:
+            new_exp["category"] = prev_exp["category"]
+            new_forecast["expiration_forecast"] = new_exp
     return new_forecast
 
 
@@ -529,16 +630,16 @@ def call_gemini_forecast(
     swing: dict[str, Any],
     options: dict[str, Any],
     news: list[dict[str, Any]],
+    sec_filings: list[dict[str, Any]],
     macro: list[dict[str, Any]],
     market_indices: dict[str, Any],
     earnings_date: str | None,
     prev_stock: dict[str, Any] | None,
     calibration_feedback: dict[str, Any] | None,
+    high_stakes: bool = False,
 ) -> dict[str, Any]:
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-flash-lite-latest:generateContent?key={api_key}"
-    )
+    primary_model = "gemini-flash-latest" if high_stakes else "gemini-flash-lite-latest"
+    models_to_try = [primary_model] if primary_model == "gemini-flash-lite-latest" else [primary_model, "gemini-flash-lite-latest"]
     prev_summary = None
     if prev_stock:
         prev_summary = {
@@ -556,6 +657,7 @@ def call_gemini_forecast(
         "options_chain": options,
         "upcoming_earnings": earnings_date,
         "recent_news": news,
+        "sec_edgar_filings": sec_filings,
         "macro_context": macro,
         "market_indices": market_indices,
         "instructions": (
@@ -577,13 +679,26 @@ def call_gemini_forecast(
         "contents": [{"parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
     }
-    resp = requests.post(url, json=body, timeout=35)
-    resp.raise_for_status()
-    payload = resp.json()
-    if "usageMetadata" in payload:
-        record_token_usage(payload["usageMetadata"])
-    text = payload["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(text)
+    last_err: Exception | None = None
+    for model_name in models_to_try:
+        try:
+            url = (
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model_name}:generateContent?key={api_key}"
+            )
+            resp = requests.post(url, json=body, timeout=35)
+            resp.raise_for_status()
+            payload = resp.json()
+            if "usageMetadata" in payload:
+                record_token_usage(payload["usageMetadata"])
+            text = payload["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(text)
+            parsed["model_used"] = model_name
+            return parsed
+        except Exception as exc:
+            last_err = exc
+            continue
+    raise last_err or RuntimeError("All Gemini models failed")
 
 
 def run_cycle(
@@ -678,6 +793,7 @@ def run_cycle(
 
         tech = compute_technical_snapshot(mkt["df_5m"])
         news = fetch_recent_finnhub_news(sym, finnhub_key, limit=5) if (not dry_run and finnhub_key) else []
+        sec_filings = fetch_sec_filings(sym, limit=3) if not dry_run else []
 
         invoke_llm, reason = _GUARD.should_call_llm(
             sym, tech.get("triggers", []), tech, scheduled_due=force_llm
@@ -716,11 +832,13 @@ def run_cycle(
                     mkt["swing"],
                     mkt["options"],
                     news,
+                    sec_filings,
                     macro_data,
                     market_indices,
                     mkt["earnings_date"],
                     prev_stock,
                     calib_fb,
+                    high_stakes=bool(tech.get("triggers") or mkt["options"].get("unusual")),
                 )
             except Exception as exc:
                 forecast["reasoning"] = f"{forecast.get('reasoning', '')} (שגיאת Gemini: {exc})"
@@ -728,6 +846,16 @@ def run_cycle(
         forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []))
         record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
 
+        if mkt["options"].get("unusual"):
+            alerts_out.append(
+                create_in_app_alert(
+                    symbol=sym,
+                    alert_type="options",
+                    title_he="פעילות אופציות חריגה (Vol >= 2x OI)",
+                    detail_he=", ".join(mkt["options"]["unusual"]),
+                    severity="high",
+                )
+            )
         if tech.get("triggers"):
             alerts_out.append(
                 create_in_app_alert(
@@ -750,6 +878,15 @@ def run_cycle(
             for idx, n in enumerate(news)
             if n.get("headline")
         ]
+        for sf in sec_filings:
+            facts.append(
+                {
+                    "fact": f"דיווח SEC {sf['form']}: {sf['description']}",
+                    "source": "SEC EDGAR",
+                    "url": sf["url"],
+                    "time": sf["date"],
+                }
+            )
         if not facts:
             facts = [
                 {
@@ -778,6 +915,7 @@ def run_cycle(
                 "rsi": tech.get("rsi_14", 50.0),
                 "ema20": tech.get("ema_20", mkt["price"]),
                 "probs": forecast.get("probs", {}),
+                "model_used": forecast.get("model_used", "quant-only"),
                 "reasoning": forecast.get("reasoning", ""),
                 "expiration_forecast": forecast.get("expiration_forecast", {}),
                 "event_risk": (

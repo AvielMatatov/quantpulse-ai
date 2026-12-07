@@ -818,7 +818,8 @@ function renderStockDetail() {
   document.getElementById("detail-resistance").textContent = `$${s.resistance.toFixed(2)}`;
   document.getElementById("detail-target").textContent = s.target;
   document.getElementById("detail-rsi-ema").textContent = `${s.rsi} / $${s.ema20.toFixed(2)}`;
-  document.getElementById("detail-reasoning").textContent = s.reasoning;
+  const modelTag = s.model_used && s.model_used !== "quant-only" ? ` · מודל: ${s.model_used}` : "";
+  document.getElementById("detail-reasoning").textContent = `${s.reasoning || ""}${modelTag}`;
 
   document.getElementById("opt-pc").textContent = s.options.pc;
   document.getElementById("opt-iv").textContent = s.options.iv;
@@ -833,7 +834,8 @@ function renderStockDetail() {
     "עלייה ודשדוש": "bg-teal-500",
     "דשדוש": "bg-slate-400",
     "ירידה ודשדוש": "bg-amber-500",
-    "ירידה": "bg-rose-500"
+    "ירידה": "bg-rose-500",
+    "תנודתי": "bg-purple-500"
   };
   probContainer.innerHTML = Object.entries(s.probs).map(([label, pct]) => `
     <div>

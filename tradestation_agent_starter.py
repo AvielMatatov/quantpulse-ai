@@ -330,6 +330,19 @@ def compute_technical_snapshot(df: pd.DataFrame) -> dict[str, Any]:
     ).max(axis=1)
     atr_14 = tr.rolling(14).mean()
 
+    # MACD (12, 26, 9)
+    ema_12 = close.ewm(span=12, adjust=False).mean()
+    ema_26 = close.ewm(span=26, adjust=False).mean()
+    macd_line = ema_12 - ema_26
+    macd_signal = macd_line.ewm(span=9, adjust=False).mean()
+    macd_hist = macd_line - macd_signal
+
+    # Intraday VWAP (over available session bars)
+    typical_price = (high + low + close) / 3.0
+    cum_vol = vol.cumsum().replace(0, np.nan)
+    vwap_series = (typical_price * vol).cumsum() / cum_vol
+    last_vwap = float(vwap_series.iloc[-1]) if pd.notna(vwap_series.iloc[-1]) else float(close.iloc[-1])
+
     avg_vol_20 = vol.iloc[-21:-1].mean()
     vol_ratio = float(vol.iloc[-1] / avg_vol_20) if avg_vol_20 > 0 else 1.0
 
@@ -355,6 +368,9 @@ def compute_technical_snapshot(df: pd.DataFrame) -> dict[str, Any]:
         "last_close": round(last_close, 4),
         "ema_20": round(float(ema_20.iloc[-1]), 4),
         "ema_50": round(float(ema_50.iloc[-1]), 4),
+        "vwap": round(last_vwap, 4),
+        "above_vwap": bool(last_close >= last_vwap),
+        "macd_hist": round(float(macd_hist.iloc[-1]), 4),
         "rsi_14": round(last_rsi, 2),
         "atr_14": round(float(atr_14.iloc[-1]), 4),
         "volume_ratio_20": round(vol_ratio, 2),
