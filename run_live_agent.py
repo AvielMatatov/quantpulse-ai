@@ -687,6 +687,80 @@ def normalize_probs(probs: dict[str, Any] | None) -> dict[str, int]:
         scaled[top_k] = max(0, scaled[top_k] + diff)
     return scaled
 
+
+def compute_risk_manager(
+    symbol: str,
+    price: float,
+    tech: dict[str, Any],
+    options: dict[str, Any],
+    next_fomc: str,
+    days_to_fomc: int,
+    earnings_date: str | None,
+    vix: float,
+) -> dict[str, Any]:
+    """Deterministic Risk Manager Agent: scores risk 0-100, sets invalidation levels & warnings."""
+    score = 20
+    warnings: list[str] = []
+
+    iv_num = float(options.get("iv_num") or 35.0)
+    atr = float(tech.get("atr_14") or (price * 0.015))
+    atr_pct = (atr / price) * 100 if price else 1.5
+    rsi = float(tech.get("rsi_14") or 50.0)
+
+    if iv_num >= 70:
+        score += 25
+        warnings.append(f"תנודתיות גלומה גבוהה מאוד (IV {iv_num:.1f}%) — סיכון קפיצה חד-יומית.")
+    elif iv_num >= 45:
+        score += 12
+        warnings.append(f"IV מוגבר ({iv_num:.1f}%) — יש להרחיק את נקודת ה-Breakeven.")
+
+    if vix >= 22:
+        score += 15
+        warnings.append(f"מדד הפחד VIX גבוה ({vix}) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.")
+
+    if 0 <= days_to_fomc <= 5:
+        score += 20
+        warnings.append(f"אירוע מאקרו קרוב: החלטת הפד ({next_fomc}) בעוד {days_to_fomc} ימים.")
+
+    if earnings_date:
+        warnings.append(f"מועד דוח רבעוני קרוב: {earnings_date} — הימנע מספרד צמוד לפני דוח.")
+
+    if rsi >= 72:
+        score += 10
+        warnings.append(f"RSI ({rsi}) בקניית יתר — סיכון למימוש מהיר.")
+    elif rsi <= 28:
+        score += 10
+        warnings.append(f"RSI ({rsi}) במכירת יתר — סיכון לתיקון חד כלפי מעלה (Short Squeeze).")
+
+    if atr_pct >= 1.2:
+        score += 10
+        warnings.append(f"תנודתיות תוך-יומית גבוהה (ATR {atr_pct:.2f}% לנר 5 דקות).")
+
+    score = min(100, max(5, score))
+    if score >= 75:
+        level = "קריטי"
+        max_alloc = "עד 0.5%–1% מהתיק"
+    elif score >= 55:
+        level = "גבוה"
+        max_alloc = "עד 1%–1.5% מהתיק"
+    elif score >= 35:
+        level = "בינוני"
+        max_alloc = "עד 2% מהתיק"
+    else:
+        level = "נמוך"
+        max_alloc = "עד 2%–3% מהתיק"
+
+    sup = float(tech.get("support_20bar") or price * 0.97)
+    res = float(tech.get("resistance_20bar") or price * 1.03)
+    return {
+        "risk_score": score,
+        "risk_level": level,
+        "recommended_max_risk": max_alloc,
+        "invalidation_below": round(sup - atr, 2),
+        "invalidation_above": round(res + atr, 2),
+        "warnings": warnings if warnings else ["אין התראות סיכון חריגות כרגע; שמור על ניהול סיכונים רגיל."],
+    }
+
 def apply_trend_hysteresis(
     new_forecast: dict[str, Any],
     prev_stock: dict[str, Any] | None,
@@ -838,6 +912,7 @@ def call_gemini_forecast(
             "target (string e.g. '$148.50 / $154.00'), "
             "reasoning (2 concise Hebrew sentences grounded ONLY in provided facts), "
             "expiration_forecast (object with keys: expiration_date, category, confidence, expected_range, catalysts (2-3 short Hebrew strings), reasoning), "
+            "per_expiration_forecasts (object mapping EACH date string from options_chain.weekly_expirations to {category, confidence, expected_range, catalysts (2 short Hebrew strings), reasoning (2 Hebrew sentences factoring technicals, that expiration's Max Pain/P/C/IV, news, SEC filings, and FOMC/macro)}), "
             "translated_news (REQUIRED list of plain Hebrew string translations, one for each headline in recent_news in exact order; never leave in English)."
         ),
     }
@@ -1029,6 +1104,26 @@ def run_cycle(
             time.sleep(2)
 
         forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []), change_pct=mkt["changePct"], ext_pct=mkt.get("extPct", 0.0))
+        per_exp = forecast.get("per_expiration_forecasts") or {}
+        for wk_item in mkt["options"].get("weekly_expirations", []):
+            edate = wk_item.get("expiration")
+            ai_exp = per_exp.get(edate) if isinstance(per_exp, dict) else None
+            if isinstance(ai_exp, dict) and ai_exp.get("category"):
+                wk_item["bias"] = ai_exp["category"]
+                wk_item["ai_confidence"] = ai_exp.get("confidence", 65)
+                wk_item["ai_range"] = ai_exp.get("expected_range", "")
+                wk_item["ai_catalysts"] = ai_exp.get("catalysts", [])
+                wk_item["ai_reasoning"] = ai_exp.get("reasoning", "")
+            else:
+                low_r = round(mkt["price"] * (1 - wk_item.get("implied_pct", 3.0) / 100), 2)
+                high_r = round(mkt["price"] * (1 + wk_item.get("implied_pct", 3.0) / 100), 2)
+                wk_item["ai_confidence"] = 62
+                wk_item["ai_range"] = f"${low_r} – ${high_r} (±{wk_item.get('implied_pct', 0)}%)"
+                wk_item["ai_catalysts"] = [f"Max Pain: ${wk_item.get('max_pain')}", f"P/C: {wk_item.get('pc')}"]
+                wk_item["ai_reasoning"] = (
+                    f"חישוב כמותי לפקיעת {edate}: Max Pain ב־${wk_item.get('max_pain')}, "
+                    f"יחס Put/Call {wk_item.get('pc')}, תנודתיות גלומה {wk_item.get('iv')}%."
+                )
         record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
 
         if mkt["options"].get("unusual"):
@@ -1108,6 +1203,16 @@ def run_cycle(
                 "model_used": forecast.get("model_used", "quant-only"),
                 "reasoning": forecast.get("reasoning", ""),
                 "expiration_forecast": forecast.get("expiration_forecast", {}),
+                "risk_manager": compute_risk_manager(
+                    sym,
+                    mkt["price"],
+                    tech,
+                    mkt["options"],
+                    next_fomc,
+                    days_to_fomc,
+                    mkt.get("earnings_date"),
+                    float((market_indices.get("VIX") or {}).get("price", 16.0)),
+                ),
                 "event_risk": (
                     f"⚠️ שים לב: החלטת ריבית הפד ({next_fomc}) מתקיימת לפני פקיעת {exp_date} ועלולה לייצר תנודתיות חדה."
                     if (exp_date and exp_date != "קרובה" and today_str <= next_fomc <= exp_date)
@@ -1208,6 +1313,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if self.path == "/api/refresh":
             state = run_cycle(dry_run=False, force_llm=True)
             self._send_json(200, state)
+            return
+
+        if self.path == "/api/ask":
+            question = str(body.get("question", "")).strip()
+            stock_ctx = body.get("stock_context") or {}
+            if not question:
+                self._send_json(400, {"error": "empty_question"})
+                return
+            load_dotenv()
+            gem_key = os.getenv("GEMINI_API_KEY", "").strip()
+            if not gem_key:
+                self._send_json(400, {"error": "GEMINI_API_KEY missing in .env"})
+                return
+            try:
+                url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent"
+                sys_prompt = (
+                    "You are QuantPulse AI & Risk Manager. Answer the user's question in clear, concise Hebrew "
+                    "based ONLY on the live stock/options/risk context provided. Never invent numbers or guarantee profits. "
+                    "Include risk caveats if relevant.\nContext:\n"
+                    + json.dumps(stock_ctx, ensure_ascii=False)
+                    + f"\nQuestion: {question}"
+                )
+                r = requests.post(
+                    url,
+                    headers={"x-goog-api-key": gem_key, "Content-Type": "application/json"},
+                    json={"contents": [{"parts": [{"text": sys_prompt}]}], "generationConfig": {"temperature": 0.2}},
+                    timeout=30,
+                )
+                r.raise_for_status()
+                pl = r.json()
+                if "usageMetadata" in pl:
+                    record_token_usage(pl["usageMetadata"])
+                ans = pl["candidates"][0]["content"]["parts"][0]["text"]
+                self._send_json(200, {"answer": ans})
+            except Exception as exc:
+                self._send_json(500, {"error": type(exc).__name__})
             return
 
         self.send_error(404)

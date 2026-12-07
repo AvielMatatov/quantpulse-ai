@@ -66,6 +66,10 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           הרץ סריקה כמותית
         </button>
+        <button id="btn-chat-toggle" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition" aria-label="שאל את ה-AI">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">שאל את ה-AI</span>
+        </button>
         <button id="btn-alerts-toggle" class="relative p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition" aria-label="התראות מערכת">
           <i data-lucide="bell" class="w-5 h-5"></i>
           <span id="alerts-badge" class="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center mono">4</span>
@@ -105,6 +109,38 @@
     <div id="alerts-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
   </aside>
   <div id="alerts-backdrop" class="fixed inset-0 z-40 bg-black/60 hidden"></div>
+
+  <!-- In-App AI Chat Drawer -->
+  <aside id="chat-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-slate-950 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bot" class="w-5 h-5 text-blue-400"></i>
+        <div>
+          <h2 class="font-bold text-white text-sm">שאל את סוכן ה-AI והסיכונים</h2>
+          <p id="chat-stock-context-label" class="text-[11px] text-slate-400">הקשר פעיל: NVDA</p>
+        </div>
+      </div>
+      <button id="btn-close-chat" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div id="chat-key-bar" class="hidden px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-xs space-y-1.5">
+      <div class="text-slate-300">בגרסת הענן, הזן מפתח Gemini אישי (נשמר בדפדפן שלך בלבד, לא נשלח ל-GitHub):</div>
+      <div class="flex gap-1.5">
+        <input id="chat-api-key-input" type="password" placeholder="AIza..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-white mono text-xs">
+        <button id="btn-save-chat-key" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium">שמור</button>
+      </div>
+    </div>
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-slate-300 leading-relaxed">
+        שלום! אני רואה את כל הנתונים החיים של המניה הנבחרת (מחיר, טכני, אופציות, חדשות וניהול סיכונים). שאל אותי כל שאלה — למשל: <em>"האם כדאי לפתוח Bear Call Spread מעל $105 לפקיעה הקרובה?"</em>
+      </div>
+    </div>
+    <form id="chat-form" class="p-3 border-t border-slate-800 flex gap-2">
+      <input id="chat-input" type="text" placeholder="כתוב שאלה ל-AI..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+      <button type="submit" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">שלח</button>
+    </form>
+  </aside>
 
   <!-- Toast Banner for Live In-App Alerts -->
   <div id="toast-container" class="fixed bottom-4 left-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -322,6 +358,44 @@
                 <button id="btn-calc-be" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium">חשב סיכוי</button>
               </div>
               <div id="be-result" class="mt-2 text-xs text-slate-300"></div>
+            </div>
+          </div>
+
+          <!-- Risk Manager Agent Card -->
+          <div class="bg-slate-900/80 border border-rose-500/30 rounded-xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+                סוכן ניהול סיכונים (Risk Manager)
+              </h3>
+              <div class="flex items-center gap-2">
+                <span id="risk-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-amber-500/20 text-amber-300 border-amber-500/30">סיכון: בינוני</span>
+                <span class="text-xs text-slate-400">ציון: <strong id="risk-score" class="text-white mono">45/100</strong></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-3">
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                <span class="text-slate-400 block">הקצאת סיכון מומלצת</span>
+                <span id="risk-max-alloc" class="font-semibold text-white">עד 2% מהתיק</span>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                <span class="text-slate-400 block">ביטול מגמה עולה (Stop)</span>
+                <span id="risk-inv-below" class="font-semibold text-emerald-400 mono">$136.50</span>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                <span class="text-slate-400 block">ביטול מגמה יורדת (Stop)</span>
+                <span id="risk-inv-above" class="font-semibold text-rose-400 mono">$146.50</span>
+              </div>
+            </div>
+            <ul id="risk-warnings-list" class="space-y-1 text-xs text-amber-200/90 list-disc list-inside mb-3"></ul>
+            <div class="pt-3 border-t border-slate-800">
+              <div class="text-xs font-semibold text-slate-200 mb-2">מחשבון גודל פוזיציה בטוח לספרד (Position Sizing)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <input id="pos-portfolio" type="number" value="10000" placeholder="גודל תיק ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+                <input id="pos-risk-pct" type="number" step="0.5" value="2" placeholder="סיכון מקס' (%)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+                <input id="pos-spread-loss" type="number" value="350" placeholder="הפסד מקס' לחוזה ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+              </div>
+              <div id="pos-result" class="mt-2 text-xs text-slate-300"></div>
             </div>
           </div>
 
@@ -790,6 +864,30 @@ const isLocalServer = (window.location.protocol === "http:" || window.location.p
   !window.location.hostname.includes("googleusercontent") && !isGitHubPages && window.location.hostname !== "";
 
 
+
+function calcPositionSizing() {
+  const port = parseFloat(document.getElementById("pos-portfolio")?.value || "0");
+  const rPct = parseFloat(document.getElementById("pos-risk-pct")?.value || "0");
+  const maxLoss = parseFloat(document.getElementById("pos-spread-loss")?.value || "0");
+  const outEl = document.getElementById("pos-result");
+  if (!outEl || port <= 0 || rPct <= 0 || maxLoss <= 0) return;
+  const maxDollars = (port * rPct) / 100;
+  const contracts = Math.floor(maxDollars / maxLoss);
+  outEl.innerHTML = `סיכון מקסימלי מותר לעסקה: <strong class="text-white mono">$${maxDollars.toFixed(0)}</strong> · כמות חוזי ספרד מומלצת: <strong class="${contracts >= 1 ? "text-emerald-400" : "text-rose-400"} mono">${contracts}</strong>`;
+}
+
+function appendChatMessage(role, text) {
+  const box = document.getElementById("chat-messages");
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = role === "user"
+    ? "bg-blue-600/20 border border-blue-500/40 rounded-xl p-3 text-white self-end"
+    : "bg-slate-900 border border-slate-800 rounded-xl p-3 text-slate-200 leading-relaxed whitespace-pre-wrap";
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
 function normCDF(z) {
   const t = 1 / (1 + 0.2316419 * Math.abs(z));
   const d = 0.3989423 * Math.exp((-z * z) / 2);
@@ -979,6 +1077,32 @@ function renderStockDetail() {
     bePrice.value = (s.price * 1.035).toFixed(2);
   }
   calcBreakevenProb();
+
+  // Risk Manager rendering
+  const rm = s.risk_manager || {
+    risk_score: 40,
+    risk_level: "בינוני",
+    recommended_max_risk: "עד 2% מהתיק",
+    invalidation_below: +(s.support * 0.99).toFixed(2),
+    invalidation_above: +(s.resistance * 1.01).toFixed(2),
+    warnings: ["שמור על גודל פוזיציה מבוקר והימנע ממינוף יתר לפני אירועי מאקרו."]
+  };
+  const rBadge = document.getElementById("risk-badge");
+  if (rBadge) {
+    rBadge.textContent = `סיכון: ${rm.risk_level}`;
+    const rCls = rm.risk_level === "נמוך" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+      : rm.risk_level === "בינוני" ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+      : "bg-rose-500/20 text-rose-300 border-rose-500/30";
+    rBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${rCls}`;
+  }
+  document.getElementById("risk-score").textContent = `${rm.risk_score}/100`;
+  document.getElementById("risk-max-alloc").textContent = rm.recommended_max_risk;
+  document.getElementById("risk-inv-below").textContent = `$${Number(rm.invalidation_below).toFixed(2)}`;
+  document.getElementById("risk-inv-above").textContent = `$${Number(rm.invalidation_above).toFixed(2)}`;
+  document.getElementById("risk-warnings-list").innerHTML = (rm.warnings || []).map((w) => `<li>${w}</li>`).join("");
+  const chatLbl = document.getElementById("chat-stock-context-label");
+  if (chatLbl) chatLbl.textContent = `הקשר פעיל: ${s.symbol} ($${s.price.toFixed(2)})`;
+  calcPositionSizing();
 
   // Verified facts
   const factsContainer = document.getElementById("verified-facts-list");
@@ -1371,7 +1495,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const beDir = document.getElementById("be-direction");
   if (beDir) beDir.addEventListener("change", calcBreakevenProb);
   const beExp = document.getElementById("be-exp");
-  if (beExp) beExp.addEventListener("change", calcBreakevenProb);
+  if (beExp) beExp.addEventListener("change", () => {
+    const s = appState.stocks.find((x) => x.symbol === appState.selectedSymbol);
+    const wExps = (s && s.options && Array.isArray(s.options.weekly_expirations)) ? s.options.weekly_expirations : [];
+    const idx = wExps.findIndex((x) => x.expiration === beExp.value);
+    if (idx >= 0) {
+      const targetRow = document.querySelector(`.stock-exp-row[data-exp-idx="${idx}"]`);
+      if (targetRow) targetRow.click();
+    } else {
+      calcBreakevenProb();
+    }
+  });
 
   // Clickable Stock Weekly Expiration rows
   const swTable = document.getElementById("stock-weekly-table");
@@ -1392,10 +1526,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const expBadge = document.getElementById("exp-badge");
       expBadge.textContent = item.bias;
       expBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${categoryBadgeStyle(item.bias)}`;
+      document.getElementById("exp-conf").textContent = `${item.ai_confidence ?? 65}%`;
       const lowRng = (s.price * (1 - item.implied_pct / 100)).toFixed(2);
       const highRng = (s.price * (1 + item.implied_pct / 100)).toFixed(2);
-      document.getElementById("exp-range").textContent = `$${lowRng} – $${highRng} (±${item.implied_pct}%)`;
-      document.getElementById("exp-reasoning").textContent = `פקיעת ${item.weekday} (${item.expiration}): Max Pain ב־${item.max_pain ? "$" + item.max_pain : "—"}, יחס Put/Call ${item.pc}, תנודתיות גלומה ${item.iv}%. כיוון משוער לפקיעה זו: ${item.bias}.`;
+      document.getElementById("exp-range").textContent = item.ai_range || `$${lowRng} – $${highRng} (±${item.implied_pct}%)`;
+      document.getElementById("exp-reasoning").textContent = item.ai_reasoning || `פקיעת ${item.weekday} (${item.expiration}): Max Pain ב־${item.max_pain ? "$" + item.max_pain : "—"}, יחס Put/Call ${item.pc}, IV ${item.iv}%.`;
+      const catEl = document.getElementById("exp-catalysts");
+      if (catEl && Array.isArray(item.ai_catalysts) && item.ai_catalysts.length) {
+        catEl.innerHTML = item.ai_catalysts.map((c) =>
+          `<span class="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-[11px] text-slate-300">${c}</span>`
+        ).join("");
+      }
       const beExp = document.getElementById("be-exp");
       if (beExp) {
         beExp.value = item.expiration;
@@ -1428,6 +1569,82 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  // Position sizing inputs
+  ["pos-portfolio", "pos-risk-pct", "pos-spread-loss"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", calcPositionSizing);
+  });
+
+  // In-App AI Chat Drawer
+  const chatDrawer = document.getElementById("chat-drawer");
+  const keyBar = document.getElementById("chat-key-bar");
+  const toggleChat = (open) => {
+    if (chatDrawer) chatDrawer.classList.toggle("translate-x-full", !open);
+    if (open && !isLocalServer && keyBar) {
+      let savedKey = "";
+      try { savedKey = localStorage.getItem("qp_gemini_key") || ""; } catch {}
+      keyBar.classList.toggle("hidden", !!savedKey);
+    }
+  };
+  document.getElementById("btn-chat-toggle")?.addEventListener("click", () => toggleChat(true));
+  document.getElementById("btn-close-chat")?.addEventListener("click", () => toggleChat(false));
+  document.getElementById("btn-save-chat-key")?.addEventListener("click", () => {
+    const val = document.getElementById("chat-api-key-input")?.value.trim();
+    if (!val) return;
+    try { localStorage.setItem("qp_gemini_key", val); } catch {}
+    if (keyBar) keyBar.classList.add("hidden");
+    showToast("מפתח נשמר בדפדפן", "כעת תוכל לשאול את ה-AI ישירות.");
+  });
+
+  document.getElementById("chat-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("chat-input");
+    const q = inp?.value.trim();
+    if (!q) return;
+    inp.value = "";
+    appendChatMessage("user", q);
+
+    const curStock = appState.stocks.find((x) => x.symbol === appState.selectedSymbol) || appState.stocks[0];
+    if (isLocalServer) {
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, stock_context: curStock })
+        });
+        const data = await res.json();
+        appendChatMessage("assistant", data.answer || data.error || "שגיאה בקבלת תשובה.");
+      } catch {
+        appendChatMessage("assistant", "לא ניתן להתחבר לשרת המקומי.");
+      }
+      return;
+    }
+
+    let apiKey = "";
+    try { apiKey = localStorage.getItem("qp_gemini_key") || ""; } catch {}
+    if (!apiKey) {
+      if (keyBar) keyBar.classList.remove("hidden");
+      appendChatMessage("assistant", "אנא הזן את מפתח ה-Gemini שלך למעלה כדי להפעיל את הצ'אט בענן (נשמר בדפדפן שלך בלבד).");
+      return;
+    }
+    try {
+      const prompt = `אתה סוכן QuantPulse AI ומנהל סיכונים. ענה בעברית קצרה וברורה אך ורק על בסיס הנתונים הבאים:
+${JSON.stringify(curStock)}
+
+שאלת המשתמש: ${q}`;
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } })
+      });
+      const pl = await res.json();
+      const ans = pl?.candidates?.[0]?.content?.parts?.[0]?.text || "לא התקבלה תשובה מהמודל.";
+      appendChatMessage("assistant", ans);
+    } catch {
+      appendChatMessage("assistant", "שגיאה בפנייה ל-Gemini. בדוק שהמפתח תקין.");
+    }
+  });
 
   // JSON Upload
   document.getElementById("json-upload").addEventListener("change", (e) => {
