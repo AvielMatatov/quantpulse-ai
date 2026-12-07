@@ -1,0 +1,1109 @@
+"""
+QuantPulse AI — Live Runner with Sticky Multi-Timeframe Trend & LAN Mobile Mode
+=============================================================================
+Features:
+  - Sticky Trend Lock (Hysteresis + 15% anti-flip threshold + previous_forecast memory)
+  - Multi-timeframe hierarchy: 1h + VWAP for EOD trend, 1D + Options + News for Expiration
+  - Daily Gemini token usage counter (`token_usage.json`)
+  - Optional `--lan` flag to open the dashboard on your phone over Wi-Fi / Tailscale
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import socket
+import threading
+import time
+import webbrowser
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import requests
+from dotenv import load_dotenv
+
+from tradestation_agent_starter import (
+    TriggerCooldownGuard,
+    compute_technical_snapshot,
+    create_in_app_alert,
+    fetch_fred_series,
+    get_schedule_policy,
+)
+
+DEFAULT_WATCHLIST = ["NVDA", "AAPL", "TSLA", "MSFT", "AMD"]
+WATCHLIST_FILE = Path("watchlist.json")
+STATE_FILE = Path("dashboard_state.json")
+TOKEN_USAGE_FILE = Path("token_usage.json")
+FORECAST_HISTORY_FILE = Path("forecast_history.json")
+DASHBOARD_HTML = Path("stock_agent_dashboard.html")
+
+_STATE_LOCK = threading.Lock()
+_GUARD = TriggerCooldownGuard(cooldown_seconds=900)
+
+
+def load_today_token_usage() -> dict[str, Any]:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if TOKEN_USAGE_FILE.exists():
+        try:
+            data = json.loads(TOKEN_USAGE_FILE.read_text(encoding="utf-8"))
+            if data.get("date") == today:
+                return data
+        except Exception:
+            pass
+    return {"date": today, "calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+
+
+def record_token_usage(usage_meta: dict[str, Any]) -> dict[str, Any]:
+    data = load_today_token_usage()
+    in_tok = int(usage_meta.get("promptTokenCount", 0))
+    out_tok = int(usage_meta.get("candidatesTokenCount", 0))
+    tot_tok = int(usage_meta.get("totalTokenCount", in_tok + out_tok))
+    data["calls"] += 1
+    data["input_tokens"] += in_tok
+    data["output_tokens"] += out_tok
+    data["total_tokens"] += tot_tok
+    TOKEN_USAGE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return data
+
+
+
+def load_forecast_history() -> list[dict[str, Any]]:
+    if FORECAST_HISTORY_FILE.exists():
+        try:
+            data = json.loads(FORECAST_HISTORY_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def save_forecast_history(rows: list[dict[str, Any]]) -> None:
+    FORECAST_HISTORY_FILE.write_text(
+        json.dumps(rows[-300:], ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def _is_forecast_hit(category: str, ret_pct: float) -> bool:
+    if category == "עלייה":
+        return ret_pct > 0.3
+    if category == "עלייה ודשדוש":
+        return ret_pct >= -0.3
+    if category == "דשדוש":
+        return -1.2 <= ret_pct <= 1.2
+    if category == "ירידה ודשדוש":
+        return ret_pct <= 0.3
+    if category == "ירידה":
+        return ret_pct < -0.3
+    return False
+
+
+def evaluate_forecast_history(
+    history: list[dict[str, Any]],
+    current_prices: dict[str, float],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    now = datetime.now(timezone.utc)
+    updated = False
+    for row in history:
+        if row.get("evaluated"):
+            continue
+        sym = row.get("symbol")
+        if sym not in current_prices:
+            continue
+        eval_after = row.get("eval_after_utc")
+        if not eval_after:
+            continue
+        try:
+            due = datetime.fromisoformat(eval_after)
+        except Exception:
+            continue
+        if now >= due:
+            entry_px = float(row["entry_price"])
+            cur_px = float(current_prices[sym])
+            ret_pct = ((cur_px - entry_px) / entry_px) * 100 if entry_px else 0.0
+            hit = _is_forecast_hit(row["category"], ret_pct)
+            row["evaluated"] = True
+            row["actual_price"] = round(cur_px, 2)
+            row["actual_return_pct"] = round(ret_pct, 2)
+            row["hit"] = hit
+            updated = True
+
+    if updated:
+        save_forecast_history(history)
+
+    evaluated = [r for r in history if r.get("evaluated")]
+    if evaluated:
+        hits = sum(1 for r in evaluated if r.get("hit"))
+        acc = round((hits / len(evaluated)) * 100, 1)
+        brier_vals = [
+            ((float(r.get("confidence", 50)) / 100.0) - (1.0 if r.get("hit") else 0.0)) ** 2
+            for r in evaluated
+        ]
+        brier = round(sum(brier_vals) / len(brier_vals), 3)
+    else:
+        acc = None
+        brier = None
+
+    table_rows = []
+    for r in reversed(history[-25:]):
+        if r.get("evaluated"):
+            ret = r.get("actual_return_pct", 0.0)
+            actual_str = f"{'+' if ret >= 0 else ''}{ret:.2f}%"
+            hit_val = r.get("hit")
+        else:
+            actual_str = "ממתין לבדיקה"
+            hit_val = None
+        table_rows.append(
+            {
+                "date": r.get("date", ""),
+                "symbol": r.get("symbol", ""),
+                "pred": r.get("category", ""),
+                "prob": f"{r.get('top_prob', r.get('confidence', 60))}% / ביטחון {r.get('confidence', 60)}%",
+                "actual": actual_str,
+                "hit": hit_val,
+            }
+        )
+
+    summary = {
+        "directional_accuracy_pct": acc,
+        "brier_score": brier,
+        "total_evaluated": len(evaluated),
+        "total_logged": len(history),
+        "rows": table_rows,
+    }
+    return history, summary
+
+
+def build_calibration_feedback(history: list[dict[str, Any]], symbol: str) -> dict[str, Any] | None:
+    evals = [r for r in history if r.get("evaluated")]
+    if not evals:
+        return None
+    sym_evals = [r for r in evals if r.get("symbol") == symbol][-5:]
+    overall_acc = round((sum(1 for r in evals if r.get("hit")) / len(evals)) * 100, 1)
+    return {
+        "overall_accuracy_pct": overall_acc,
+        "total_evaluated_forecasts": len(evals),
+        "recent_symbol_outcomes": [
+            {
+                "date": r.get("date"),
+                "predicted": r.get("category"),
+                "confidence": r.get("confidence"),
+                "actual_return_pct": r.get("actual_return_pct"),
+                "hit": r.get("hit"),
+            }
+            for r in sym_evals
+        ],
+    }
+
+
+def record_forecast_if_new(
+    history: list[dict[str, Any]],
+    symbol: str,
+    price: float,
+    forecast: dict[str, Any],
+) -> None:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cat = forecast.get("category", "דשדוש")
+    already = any(
+        r.get("symbol") == symbol and r.get("date") == today and r.get("category") == cat
+        for r in history
+    )
+    if already:
+        return
+    probs = forecast.get("probs") or {}
+    top_prob = max([int(v) for v in probs.values()], default=int(forecast.get("confidence", 60)))
+    eval_after = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+    history.append(
+        {
+            "date": today,
+            "symbol": symbol,
+            "entry_price": round(price, 2),
+            "category": cat,
+            "confidence": int(forecast.get("confidence", 60)),
+            "top_prob": top_prob,
+            "eval_after_utc": eval_after,
+            "evaluated": False,
+        }
+    )
+    save_forecast_history(history)
+
+def load_previous_stocks_map() -> dict[str, dict[str, Any]]:
+    if STATE_FILE.exists():
+        try:
+            data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            return {s["symbol"]: s for s in data.get("stocks", []) if "symbol" in s}
+        except Exception:
+            pass
+    return {}
+
+
+def load_watchlist() -> list[str]:
+    if WATCHLIST_FILE.exists():
+        try:
+            data = json.loads(WATCHLIST_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list) and data:
+                return [str(s).strip().upper() for s in data if str(s).strip()]
+        except Exception:
+            pass
+    save_watchlist(DEFAULT_WATCHLIST)
+    return list(DEFAULT_WATCHLIST)
+
+
+def save_watchlist(symbols: list[str]) -> list[str]:
+    cleaned: list[str] = []
+    for s in symbols:
+        sym = str(s).strip().upper()
+        if sym and sym not in cleaned:
+            cleaned.append(sym)
+    WATCHLIST_FILE.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+    return cleaned
+
+
+
+_SEC_CIK_CACHE: dict[str, str] = {}
+_SEC_HEADERS = {"User-Agent": "QuantPulseAI research@quantpulse.local"}
+
+
+def fetch_sec_filings(symbol: str, limit: int = 3) -> list[dict[str, Any]]:
+    """Fetch latest 8-K / 10-Q / 10-K filings directly from official SEC EDGAR JSON API."""
+    global _SEC_CIK_CACHE
+    try:
+        if not _SEC_CIK_CACHE:
+            r = requests.get(
+                "https://www.sec.gov/files/company_tickers.json",
+                headers=_SEC_HEADERS,
+                timeout=15,
+            )
+            r.raise_for_status()
+            for item in r.json().values():
+                _SEC_CIK_CACHE[str(item["ticker"]).upper()] = str(item["cik_str"]).zfill(10)
+
+        cik = _SEC_CIK_CACHE.get(symbol.upper())
+        if not cik:
+            return []
+
+        sub = requests.get(
+            f"https://data.sec.gov/submissions/CIK{cik}.json",
+            headers=_SEC_HEADERS,
+            timeout=15,
+        )
+        sub.raise_for_status()
+        recent = sub.json().get("filings", {}).get("recent", {})
+        forms = recent.get("form", [])
+        dates = recent.get("filingDate", [])
+        acc_nums = recent.get("accessionNumber", [])
+        prim_docs = recent.get("primaryDocument", [])
+        descs = recent.get("primaryDocDescription", [])
+
+        out: list[dict[str, Any]] = []
+        cik_int = str(int(cik))
+        for form, fdate, acc, doc, desc in zip(forms, dates, acc_nums, prim_docs, descs):
+            if form in ("8-K", "10-Q", "10-K", "6-K"):
+                acc_clean = acc.replace("-", "")
+                url = f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_clean}/{doc}"
+                out.append(
+                    {
+                        "form": form,
+                        "date": fdate,
+                        "description": desc or f"דיווח {form} רשמי",
+                        "url": url,
+                    }
+                )
+                if len(out) >= limit:
+                    break
+        return out
+    except Exception:
+        return []
+
+def fetch_recent_finnhub_news(symbol: str, api_key: str, limit: int = 5) -> list[dict[str, Any]]:
+    now_utc = datetime.now(timezone.utc)
+    date_to = now_utc.strftime("%Y-%m-%d")
+    date_from = (now_utc - timedelta(days=3)).strftime("%Y-%m-%d")
+    resp = requests.get(
+        "https://finnhub.io/api/v1/company-news",
+        params={"symbol": symbol, "from": date_from, "to": date_to, "token": api_key},
+        timeout=15,
+    )
+    resp.raise_for_status()
+    items = resp.json()[:limit]
+    return [
+        {
+            "headline": item.get("headline"),
+            "summary": (item.get("summary") or "")[:220],
+            "source": item.get("source"),
+            "url": item.get("url"),
+            "published_utc": datetime.fromtimestamp(
+                item["datetime"], tz=timezone.utc
+            ).isoformat()
+            if item.get("datetime")
+            else None,
+        }
+        for item in items
+    ]
+
+
+
+def fetch_sector_performance(dry_run: bool = False) -> dict[str, float]:
+    if dry_run:
+        return {"XLK": 1.35, "SMH": 2.10, "XLF": 0.45, "XLE": -0.65, "XLV": 0.20}
+    import yfinance as yf
+    out: dict[str, float] = {}
+    for sym in ("XLK", "SMH", "XLF", "XLE", "XLV"):
+        try:
+            hist = yf.Ticker(sym).history(period="5d", interval="1d")
+            if len(hist) >= 2:
+                last_px = float(hist["Close"].iloc[-1])
+                prev_px = float(hist["Close"].iloc[-2])
+                out[sym] = round(((last_px - prev_px) / prev_px) * 100, 2) if prev_px else 0.0
+        except Exception:
+            pass
+    return out
+
+def fetch_market_indices(dry_run: bool = False) -> dict[str, Any]:
+    if dry_run:
+        return {
+            "SPY": {"price": 604.25, "changePct": 0.68},
+            "QQQ": {"price": 521.80, "changePct": 1.12},
+            "VIX": {"price": 13.85, "changePct": -4.20},
+        }
+    import yfinance as yf
+
+    out: dict[str, Any] = {}
+    for label, ticker in (("SPY", "SPY"), ("QQQ", "QQQ"), ("VIX", "^VIX")):
+        try:
+            hist = yf.Ticker(ticker).history(period="5d", interval="1d")
+            if len(hist) >= 2:
+                last_px = float(hist["Close"].iloc[-1])
+                prev_px = float(hist["Close"].iloc[-2])
+                chg = ((last_px - prev_px) / prev_px) * 100 if prev_px else 0.0
+                out[label] = {"price": round(last_px, 2), "changePct": round(chg, 2)}
+        except Exception:
+            pass
+    return out
+
+
+def compute_max_pain(calls: pd.DataFrame, puts: pd.DataFrame) -> float | None:
+    try:
+        strikes = sorted(set(calls["strike"]).union(set(puts["strike"])))
+        if not strikes:
+            return None
+        call_oi = calls.groupby("strike")["openInterest"].sum().to_dict()
+        put_oi = puts.groupby("strike")["openInterest"].sum().to_dict()
+        best_strike = None
+        min_pain = float("inf")
+        for s in strikes:
+            c_loss = sum(max(0.0, s - k) * oi for k, oi in call_oi.items() if pd.notna(oi))
+            p_loss = sum(max(0.0, k - s) * oi for k, oi in put_oi.items() if pd.notna(oi))
+            total = c_loss + p_loss
+            if total < min_pain:
+                min_pain = total
+                best_strike = float(s)
+        return best_strike
+    except Exception:
+        return None
+
+
+def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
+    import yfinance as yf
+
+    tk = yf.Ticker(symbol)
+    df_5m = tk.history(period="5d", interval="5m", prepost=True)
+    df_1h = tk.history(period="1mo", interval="1h", prepost=True)
+    df_1d = tk.history(period="6mo", interval="1d")
+
+    if df_5m.empty:
+        raise RuntimeError(f"No 5m data returned for {symbol}")
+
+    df_5m_norm = pd.DataFrame(
+        {
+            "TimeStamp": pd.to_datetime(df_5m.index, utc=True),
+            "Open": df_5m["Open"].values,
+            "High": df_5m["High"].values,
+            "Low": df_5m["Low"].values,
+            "Close": df_5m["Close"].values,
+            "TotalVolume": df_5m["Volume"].values,
+        }
+    )
+
+    ext_last = float(df_5m["Close"].iloc[-1])
+    reg_close = float(df_1d["Close"].iloc[-1]) if not df_1d.empty else ext_last
+    prev_close = float(df_1d["Close"].iloc[-2]) if len(df_1d) >= 2 else reg_close
+    last_price = reg_close
+    change_pct = ((reg_close - prev_close) / prev_close) * 100 if prev_close else 0.0
+    ext_pct = ((ext_last - reg_close) / reg_close) * 100 if reg_close else 0.0
+
+    # Hourly (1h) + Daily (1D) structural trend context
+    hourly_ctx: dict[str, Any] = {}
+    if len(df_1h) >= 20:
+        c1h = df_1h["Close"]
+        ema20_1h = float(c1h.ewm(span=20, adjust=False).mean().iloc[-1])
+        hourly_ctx = {
+            "ema20_1h": round(ema20_1h, 2),
+            "above_ema20_1h": last_price >= ema20_1h,
+            "high_10h": round(float(df_1h["High"].tail(10).max()), 2),
+            "low_10h": round(float(df_1h["Low"].tail(10).min()), 2),
+        }
+
+    swing_summary: dict[str, Any] = {}
+    if len(df_1d) >= 20:
+        c1d = df_1d["Close"]
+        swing_summary = {
+            "ema20_daily": round(float(c1d.ewm(span=20, adjust=False).mean().iloc[-1]), 2),
+            "ema50_daily": round(float(c1d.ewm(span=50, adjust=False).mean().iloc[-1]), 2)
+            if len(df_1d) >= 50
+            else None,
+            "high_20d": round(float(df_1d["High"].tail(20).max()), 2),
+            "low_20d": round(float(df_1d["Low"].tail(20).min()), 2),
+        }
+
+    nearest_exp = "קרובה"
+    opt_summary = {
+        "expiration": nearest_exp,
+        "expirations": [],
+        "iv_num": 35.0,
+        "pc": "N/A",
+        "iv": "N/A",
+        "implied": "N/A",
+        "maxPain": "N/A",
+        "unusual": [],
+        "summary": "נתוני אופציות אינם זמינים כרגע למניה זו.",
+    }
+    try:
+        exps = tk.options
+        if exps:
+            nearest_exp = exps[0]
+            chain = tk.option_chain(nearest_exp)
+            calls, puts = chain.calls, chain.puts
+            call_oi = float(calls["openInterest"].fillna(0).sum())
+            put_oi = float(puts["openInterest"].fillna(0).sum())
+            pc_ratio = round(put_oi / call_oi, 2) if call_oi > 0 else 0.0
+            atm_call = calls.iloc[(calls["strike"] - last_price).abs().argsort()[:1]]
+            atm_put = puts.iloc[(puts["strike"] - last_price).abs().argsort()[:1]]
+            iv_val = float(atm_call["impliedVolatility"].iloc[0] * 100) if not atm_call.empty else 0.0
+            straddle = (
+                float(atm_call["lastPrice"].iloc[0]) + float(atm_put["lastPrice"].iloc[0])
+                if not atm_call.empty and not atm_put.empty
+                else 0.0
+            )
+            implied_pct = round((straddle / last_price) * 100, 1) if last_price else 0.0
+            mp = compute_max_pain(calls, puts)
+            mp_str = f"${mp:.2f}" if mp is not None else f"פקיעה {nearest_exp}"
+
+            # Detect Unusual Options Activity (Volume >= 2x Open Interest & Volume >= 500)
+            unusual_list: list[str] = []
+            for side_label, df_side in (("Call", calls), ("Put", puts)):
+                sub_df = df_side.copy()
+                sub_df["vol"] = pd.to_numeric(sub_df["volume"], errors="coerce").fillna(0)
+                sub_df["oi"] = pd.to_numeric(sub_df["openInterest"], errors="coerce").fillna(0)
+                hits = sub_df[(sub_df["vol"] >= 500) & (sub_df["oi"] > 0) & (sub_df["vol"] >= 2.0 * sub_df["oi"])]
+                hits = hits.sort_values("vol", ascending=False).head(2)
+                for _, r in hits.iterrows():
+                    unusual_list.append(
+                        f"{side_label} ${r['strike']:.1f} (Vol {int(r['vol']):,} / OI {int(r['oi']):,})"
+                    )
+
+            unusual_note = f" | חריגות: {', '.join(unusual_list)}" if unusual_list else ""
+            opt_summary = {
+                "expiration": nearest_exp,
+                "expirations": list(exps[:4]),
+                "iv_num": round(iv_val, 1),
+                "pc": str(pc_ratio),
+                "iv": f"{iv_val:.1f}%",
+                "implied": f"±{implied_pct}%",
+                "maxPain": mp_str,
+                "unusual": unusual_list,
+                "summary": f"פקיעה {nearest_exp}: Max Pain ב־{mp_str}, יחס Put/Call {pc_ratio}, תנועה משתמעת ±{implied_pct}%{unusual_note}.",
+            }
+    except Exception:
+        pass
+
+    name = symbol
+    earnings_date = None
+    try:
+        name = tk.info.get("shortName") or symbol
+    except Exception:
+        pass
+    try:
+        cal = tk.calendar
+        if isinstance(cal, dict) and cal.get("Earnings Date"):
+            earnings_date = str(cal["Earnings Date"][0])
+    except Exception:
+        pass
+
+    return {
+        "symbol": symbol,
+        "name": name,
+        "df_5m": df_5m_norm,
+        "hourly_ctx": hourly_ctx,
+        "swing": swing_summary,
+        "earnings_date": earnings_date,
+        "price": round(last_price, 2),
+        "changePct": round(change_pct, 2),
+        "extPrice": round(ext_last, 2),
+        "extPct": round(ext_pct, 2),
+        "series": {
+            "5m": [round(float(x), 2) for x in df_5m["Close"].tail(20)],
+            "1h": [round(float(x), 2) for x in df_1h["Close"].tail(20)] if not df_1h.empty else [],
+            "1D": [round(float(x), 2) for x in df_1d["Close"].tail(20)] if not df_1d.empty else [],
+        },
+        "options": opt_summary,
+    }
+
+
+
+SIX_CATEGORIES = ("עלייה", "עלייה ודשדוש", "דשדוש", "ירידה ודשדוש", "ירידה", "תנודתי")
+
+
+def normalize_probs(probs: dict[str, Any] | None) -> dict[str, int]:
+    """Ensure all 6 Hebrew categories exist and sum strictly to 100."""
+    raw = {k: max(0, int(round(float((probs or {}).get(k, 0))))) for k in SIX_CATEGORIES}
+    total = sum(raw.values())
+    if total <= 0:
+        return {"עלייה": 15, "עלייה ודשדוש": 20, "דשדוש": 35, "ירידה ודשדוש": 15, "ירידה": 10, "תנודתי": 5}
+    scaled = {k: int(round((v / total) * 100)) for k, v in raw.items()}
+    diff = 100 - sum(scaled.values())
+    if diff != 0:
+        top_k = max(scaled, key=lambda k: scaled[k])
+        scaled[top_k] = max(0, scaled[top_k] + diff)
+    return scaled
+
+def apply_trend_hysteresis(
+    new_forecast: dict[str, Any],
+    prev_stock: dict[str, Any] | None,
+    triggers: list[str],
+) -> dict[str, Any]:
+    """
+    Prevent noisy 5m flip-flops:
+      Keep previous category unless there is a structural breakout/breakdown
+      OR the new category leads the previous one by >= 15 percentage points.
+    """
+    now_iso = datetime.now(timezone.utc).isoformat()
+    if not prev_stock:
+        new_forecast["locked_since_utc"] = now_iso
+        return new_forecast
+
+    prev_cat = prev_stock.get("category")
+    new_cat = new_forecast.get("category")
+    probs = new_forecast.get("probs") or {}
+
+    if prev_cat and new_cat and prev_cat != new_cat:
+        structural_break = any(
+            t in triggers for t in ("breakout_above_resistance", "breakdown_below_support")
+        )
+        prev_prob = int(probs.get(prev_cat, 0))
+        new_prob = int(probs.get(new_cat, 0))
+        if not structural_break and (new_prob - prev_prob) < 15:
+            new_forecast["category"] = prev_cat
+            new_forecast["locked_since_utc"] = prev_stock.get("locked_since_utc", now_iso)
+            new_forecast["reasoning"] = (
+                f"{new_forecast.get('reasoning', '')} (המגמה הראשית '{prev_cat}' נשארה נעולה למניעת רעש תוך־יומי)."
+            ).strip()
+            return new_forecast
+
+    new_forecast["probs"] = normalize_probs(new_forecast.get("probs"))
+    new_forecast["locked_since_utc"] = (
+        prev_stock.get("locked_since_utc", now_iso) if prev_cat == new_cat else now_iso
+    )
+    # Also stabilize expiration_forecast against minor confidence flips
+    prev_exp = (prev_stock.get("expiration_forecast") or {}) if prev_stock else {}
+    new_exp = new_forecast.get("expiration_forecast") or {}
+    if prev_exp.get("category") and new_exp.get("category") and prev_exp["category"] != new_exp["category"]:
+        structural_break = any(
+            t in triggers for t in ("breakout_above_resistance", "breakdown_below_support")
+        )
+        if not structural_break and int(new_exp.get("confidence", 50)) < int(prev_exp.get("confidence", 50)) + 10:
+            new_exp["category"] = prev_exp["category"]
+            new_forecast["expiration_forecast"] = new_exp
+    return new_forecast
+
+
+def call_gemini_forecast(
+    api_key: str,
+    symbol: str,
+    tech_5m: dict[str, Any],
+    hourly_ctx: dict[str, Any],
+    swing: dict[str, Any],
+    options: dict[str, Any],
+    news: list[dict[str, Any]],
+    sec_filings: list[dict[str, Any]],
+    macro: list[dict[str, Any]],
+    market_indices: dict[str, Any],
+    earnings_date: str | None,
+    prev_stock: dict[str, Any] | None,
+    calibration_feedback: dict[str, Any] | None,
+    high_stakes: bool = False,
+) -> dict[str, Any]:
+    primary_model = "gemini-flash-latest" if high_stakes else "gemini-flash-lite-latest"
+    models_to_try = [primary_model] if primary_model == "gemini-flash-lite-latest" else [primary_model, "gemini-flash-lite-latest"]
+    prev_summary = None
+    if prev_stock:
+        prev_summary = {
+            "previous_today_category": prev_stock.get("category"),
+            "previous_expiration_category": (prev_stock.get("expiration_forecast") or {}).get("category"),
+        }
+
+    prompt = {
+        "symbol": symbol,
+        "previous_forecast": prev_summary,
+        "historical_calibration_feedback": calibration_feedback,
+        "hourly_structure_for_eod": hourly_ctx,
+        "intraday_5m_triggers": tech_5m,
+        "daily_swing_for_expiration": swing,
+        "options_chain": options,
+        "upcoming_earnings": earnings_date,
+        "recent_news": news,
+        "sec_edgar_filings": sec_filings,
+        "macro_context": macro,
+        "market_indices": market_indices,
+        "instructions": (
+            "Provide a STABLE, decisive forecast in Hebrew across TWO horizons: "
+            "(1) End-of-Day (based primarily on hourly_structure_for_eod, NOT 5m noise), and "
+            f"(2) Until nearest options expiration ({options.get('expiration', 'קרובה')}, based on daily_swing, options, news, macro). "
+            "CRITICAL STABILITY RULE: If previous_forecast exists, KEEP the same category unless there is a clear structural breakout/breakdown, major news, or strong shift. "
+            "Return ONLY valid JSON with keys: "
+            "category (one of: 'עלייה', 'עלייה ודשדוש', 'דשדוש', 'ירידה ודשדוש', 'ירידה', 'תנודתי'), "
+            "confidence (int 0-100), "
+            "probs (object with the 6 exact Hebrew category keys ('עלייה', 'עלייה ודשדוש', 'דשדוש', 'ירידה ודשדוש', 'ירידה', 'תנודתי') summing to 100), "
+            "target (string e.g. '$148.50 / $154.00'), "
+            "reasoning (2 concise Hebrew sentences grounded ONLY in provided facts), "
+            "expiration_forecast (object with keys: expiration_date, category, confidence, expected_range, catalysts (2-3 short Hebrew strings), reasoning), "
+            "translated_news (list of Hebrew translations matching each headline in recent_news in exact order)."
+        ),
+    }
+    body = {
+        "contents": [{"parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
+    }
+    last_err: Exception | None = None
+    for model_name in models_to_try:
+        try:
+            url = (
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model_name}:generateContent"
+            )
+            resp = requests.post(
+                url,
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json=body,
+                timeout=35,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            if "usageMetadata" in payload:
+                record_token_usage(payload["usageMetadata"])
+            text = payload["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(text)
+            parsed["model_used"] = model_name
+            return parsed
+        except Exception as exc:
+            last_err = exc
+            continue
+    raise last_err or RuntimeError("All Gemini models failed")
+
+
+def run_cycle(
+    dry_run: bool = False,
+    output_file: str = str(STATE_FILE),
+    force_llm: bool = False,
+) -> dict[str, Any]:
+    load_dotenv()
+    finnhub_key = os.getenv("FINNHUB_API_KEY", "").strip()
+    fred_key = os.getenv("FRED_API_KEY", "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+
+    watchlist = load_watchlist()
+    fomc_dates = ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-16", "2027-07-28", "2027-09-15", "2027-10-27", "2027-12-08"]
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    next_fomc = next((d for d in fomc_dates if d >= today_str), fomc_dates[-1])
+
+    policy = get_schedule_policy()
+    market_indices = fetch_market_indices(dry_run=dry_run)
+    sector_perf = fetch_sector_performance(dry_run=dry_run)
+    scheduler_logs: list[str] = []
+    prev_map = load_previous_stocks_map()
+    forecast_history = load_forecast_history()
+    live_prices_for_eval: dict[str, float] = {}
+
+    macro_data: list[dict[str, Any]] = []
+    if not dry_run and fred_key:
+        for sid in ("CPIAUCSL", "FEDFUNDS", "UNRATE", "DGS10"):
+            try:
+                macro_data.append(fetch_fred_series(sid, fred_key))
+            except Exception as exc:
+                macro_data.append({"series_id": sid, "error": str(exc)})
+
+    stocks_out: list[dict[str, Any]] = []
+    alerts_out: list[dict[str, Any]] = []
+
+    for sym in watchlist:
+        prev_stock = prev_map.get(sym)
+        if dry_run:
+            np.random.seed(abs(hash(sym)) % 1000)
+            dates = pd.date_range("2026-12-03 14:30", periods=80, freq="5min", tz="UTC")
+            px = 140 + np.cumsum(np.random.randn(80) * 0.4)
+            df_5m = pd.DataFrame(
+                {
+                    "TimeStamp": dates,
+                    "Open": px - 0.1,
+                    "High": px + 0.3,
+                    "Low": px - 0.3,
+                    "Close": px,
+                    "TotalVolume": np.random.randint(15_000, 60_000, size=80),
+                }
+            )
+            mkt = {
+                "symbol": sym,
+                "name": f"{sym} (Dry Run)",
+                "df_5m": df_5m,
+                "hourly_ctx": {"ema20_1h": 139.2, "above_ema20_1h": True, "high_10h": 144.0, "low_10h": 137.0},
+                "swing": {"ema20_daily": 139.5, "ema50_daily": 136.0, "high_20d": 148.0, "low_20d": 134.0},
+                "earnings_date": None,
+                "price": round(float(px[-1]), 2),
+                "changePct": 1.25,
+                "series": {
+                    "5m": [round(float(x), 2) for x in px[-15:]],
+                    "1h": [round(float(x), 2) for x in px[-15:]],
+                    "1D": [round(float(x), 2) for x in px[-15:]],
+                },
+                "options": {
+                    "expiration": "2026-12-11",
+                    "expirations": ["2026-12-11", "2026-12-18"],
+                    "iv_num": 35.0,
+                    "pc": "0.75",
+                    "iv": "35.0%",
+                    "implied": "±3.8%",
+                    "maxPain": "$140.00",
+                    "summary": "נתוני סימולציה להרצה יבשה.",
+                },
+            }
+        else:
+            try:
+                mkt = fetch_yfinance_market_data(sym)
+            except Exception as exc:
+                alerts_out.append(
+                    create_in_app_alert(
+                        symbol=sym,
+                        alert_type="news",
+                        title_he=f"שגיאה בטעינת {sym}",
+                        detail_he=str(exc),
+                        severity="medium",
+                    )
+                )
+                continue
+
+        tech = compute_technical_snapshot(mkt["df_5m"])
+        news = fetch_recent_finnhub_news(sym, finnhub_key, limit=5) if (not dry_run and finnhub_key) else []
+        sec_filings = fetch_sec_filings(sym, limit=3) if not dry_run else []
+
+        invoke_llm, reason = _GUARD.should_call_llm(
+            sym, tech.get("triggers", []), tech, scheduled_due=force_llm
+        )
+        now_hm = datetime.now().strftime("%H:%M")
+        if not dry_run and gemini_key and (invoke_llm or force_llm):
+            scheduler_logs.append(f"[{now_hm}] {sym}: מחיר ${mkt['price']} | הפעלת Gemini ({reason})")
+        else:
+            scheduler_logs.append(f"[{now_hm}] {sym}: מחיר ${mkt['price']} | בדיקה כמותית בלבד ({reason})")
+
+        exp_date = mkt["options"].get("expiration", "קרובה")
+        forecast: dict[str, Any] = {
+            "category": prev_stock.get("category", "דשדוש") if prev_stock else "דשדוש",
+            "confidence": prev_stock.get("confidence", 60) if prev_stock else 60,
+            "probs": prev_stock.get("probs") if prev_stock else {"עלייה": 20, "עלייה ודשדוש": 25, "דשדוש": 35, "ירידה ודשדוש": 12, "ירידה": 8},
+            "target": prev_stock.get("target") if prev_stock else f"${tech.get('resistance_20bar', mkt['price'])}",
+            "reasoning": prev_stock.get("reasoning") if prev_stock else f"מצב כמותי: RSI {tech.get('rsi_14')} ויחס נפח {tech.get('volume_ratio_20')}x ({reason}).",
+            "expiration_forecast": prev_stock.get("expiration_forecast") if prev_stock else {
+                "expiration_date": exp_date,
+                "category": "דשדוש",
+                "confidence": 60,
+                "expected_range": f"${tech.get('support_20bar')} – ${tech.get('resistance_20bar')}",
+                "catalysts": [f"Max Pain: {mkt['options'].get('maxPain')}", f"טווח אופציות: {mkt['options'].get('implied')}"],
+                "reasoning": f"תחזית כמותית עד פקיעת {exp_date} על בסיס Max Pain ורמות טכניות.",
+            },
+        }
+        live_prices_for_eval[sym] = mkt["price"]
+        calib_fb = build_calibration_feedback(forecast_history, sym)
+        if not dry_run and gemini_key and (invoke_llm or force_llm):
+            try:
+                forecast = call_gemini_forecast(
+                    gemini_key,
+                    sym,
+                    tech,
+                    mkt["hourly_ctx"],
+                    mkt["swing"],
+                    mkt["options"],
+                    news,
+                    sec_filings,
+                    macro_data,
+                    market_indices,
+                    mkt["earnings_date"],
+                    prev_stock,
+                    calib_fb,
+                    high_stakes=bool(tech.get("triggers") or mkt["options"].get("unusual")),
+                )
+            except Exception as exc:
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                err_code = f"HTTP {status}" if status else type(exc).__name__
+                forecast["reasoning"] = f"{forecast.get('reasoning', '')} (עומס זמני ב־Gemini: {err_code})".strip()
+            time.sleep(2)
+
+        forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []))
+        record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
+
+        if mkt["options"].get("unusual"):
+            alerts_out.append(
+                create_in_app_alert(
+                    symbol=sym,
+                    alert_type="options",
+                    title_he="פעילות אופציות חריגה (Vol >= 2x OI)",
+                    detail_he=", ".join(mkt["options"]["unusual"]),
+                    severity="high",
+                )
+            )
+        if tech.get("triggers"):
+            alerts_out.append(
+                create_in_app_alert(
+                    symbol=sym,
+                    alert_type="breakout",
+                    title_he=f"טריגר כמותי: {', '.join(tech['triggers'])}",
+                    detail_he=f"{sym} במחיר ${mkt['price']} | יחס נפח {tech.get('volume_ratio_20')}x",
+                    severity="high",
+                )
+            )
+
+        translated_list = forecast.get("translated_news") or []
+        facts = [
+            {
+                "fact": translated_list[idx] if idx < len(translated_list) and translated_list[idx] else n["headline"],
+                "source": n.get("source") or "Finnhub",
+                "url": n.get("url") or "https://finnhub.io",
+                "time": n.get("published_utc") or "",
+            }
+            for idx, n in enumerate(news)
+            if n.get("headline")
+        ]
+        for sf in sec_filings:
+            facts.append(
+                {
+                    "fact": f"דיווח SEC {sf['form']}: {sf['description']}",
+                    "source": "SEC EDGAR",
+                    "url": sf["url"],
+                    "time": sf["date"],
+                }
+            )
+        if not facts:
+            facts = [
+                {
+                    "fact": f"מחיר אחרון ${mkt['price']} | RSI(14): {tech.get('rsi_14')} | תמיכה: ${tech.get('support_20bar')}",
+                    "source": "Quant Engine",
+                    "url": "https://finance.yahoo.com",
+                    "time": tech.get("last_timestamp_utc", ""),
+                }
+            ]
+
+        stocks_out.append(
+            {
+                "symbol": sym,
+                "name": mkt["name"],
+                "price": mkt["price"],
+                "changePct": mkt["changePct"],
+                "extPct": mkt.get("extPct", 0.0),
+                "extPrice": mkt.get("extPrice", mkt["price"]),
+                "volRatio": f"{tech.get('volume_ratio_20', 1.0)}x",
+                "category": forecast.get("category", "דשדוש"),
+                "confidence": forecast.get("confidence", 60),
+                "locked_since_utc": forecast.get("locked_since_utc"),
+                "support": tech.get("support_20bar", mkt["price"]),
+                "resistance": tech.get("resistance_20bar", mkt["price"]),
+                "target": forecast.get("target", ""),
+                "rsi": tech.get("rsi_14", 50.0),
+                "ema20": tech.get("ema_20", mkt["price"]),
+                "probs": forecast.get("probs", {}),
+                "model_used": forecast.get("model_used", "quant-only"),
+                "reasoning": forecast.get("reasoning", ""),
+                "expiration_forecast": forecast.get("expiration_forecast", {}),
+                "event_risk": (
+                    f"⚠️ שים לב: החלטת ריבית הפד ({next_fomc}) מתקיימת לפני פקיעת {exp_date} ועלולה לייצר תנודתיות חדה."
+                    if (exp_date and exp_date != "קרובה" and today_str <= next_fomc <= exp_date)
+                    else None
+                ),
+                "options": mkt["options"],
+                "facts": facts,
+                "series": mkt["series"],
+            }
+        )
+
+    token_usage = load_today_token_usage()
+    _, backtest_summary = evaluate_forecast_history(forecast_history, live_prices_for_eval)
+
+    days_to_fomc = (datetime.strptime(next_fomc, "%Y-%m-%d") - datetime.strptime(today_str, "%Y-%m-%d")).days
+
+    state = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "session_policy": policy.session_name,
+        "token_usage": token_usage,
+        "backtest": backtest_summary,
+        "market_context": market_indices,
+        "sector_performance": sector_perf,
+        "scheduler_logs": scheduler_logs,
+        "next_fomc": {"date": next_fomc, "days_remaining": days_to_fomc},
+        "macro": macro_data,
+        "stocks": stocks_out,
+        "alerts": alerts_out,
+    }
+    raw_json = json.dumps(state, ensure_ascii=False, indent=2)
+    raw_json = re.sub(r"AIza[0-9A-Za-z_\-]{20,}", "[REDACTED]", raw_json)
+    raw_json = re.sub(r'([?&](?:key|token|api_key)=)[^&\s"\x27]+', r'\1[REDACTED]', raw_json)
+    with _STATE_LOCK:
+        Path(output_file).write_text(raw_json, encoding="utf-8")
+    return state
+
+
+class DashboardHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args: Any) -> None:
+        return
+
+    def _send_json(self, code: int, payload: Any) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        if self.path in ("/", "/index.html"):
+            if not DASHBOARD_HTML.exists():
+                self.send_error(404, "stock_agent_dashboard.html not found")
+                return
+            html = DASHBOARD_HTML.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+            return
+
+        if self.path == "/api/state":
+            with _STATE_LOCK:
+                if STATE_FILE.exists():
+                    data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                else:
+                    data = {"stocks": [], "alerts": []}
+            self._send_json(200, data)
+            return
+
+        self.send_error(404)
+
+    def do_POST(self) -> None:
+        length = int(self.headers.get("Content-Length", 0))
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        try:
+            body = json.loads(raw.decode("utf-8"))
+        except Exception:
+            self._send_json(400, {"error": "invalid_json"})
+            return
+
+        if self.path == "/api/watchlist":
+            sym = str(body.get("symbol", "")).strip().upper()
+            if not sym or len(sym) > 8:
+                self._send_json(400, {"error": "invalid_symbol"})
+                return
+            wl = load_watchlist()
+            if sym not in wl:
+                wl.insert(0, sym)
+                save_watchlist(wl)
+            state = run_cycle(dry_run=False, force_llm=True)
+            self._send_json(200, state)
+            return
+
+        if self.path == "/api/refresh":
+            state = run_cycle(dry_run=False, force_llm=True)
+            self._send_json(200, state)
+            return
+
+        self.send_error(404)
+
+
+def get_lan_ip() -> str:
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
+
+
+def background_loop() -> None:
+    last_llm_ts = 0.0
+    while True:
+        policy = get_schedule_policy()
+        if not policy.poll_prices:
+            print(
+                f"[{datetime.now().strftime('%H:%M:%S')}] Market closed ({policy.session_name}) — "
+                f"0 tokens / idle standby. Next check in {policy.quant_interval_min}m."
+            )
+            time.sleep(policy.quant_interval_min * 60)
+            continue
+
+        now = time.time()
+        llm_due = policy.run_llm and ((now - last_llm_ts) >= (policy.llm_interval_min * 60))
+        try:
+            state = run_cycle(dry_run=False, force_llm=llm_due)
+            if llm_due:
+                last_llm_ts = now
+            tu = state.get("token_usage", {})
+            print(
+                f"[{datetime.now().strftime('%H:%M:%S')}] Updated {len(state['stocks'])} stocks "
+                f"| Today Tokens: {tu.get('total_tokens', 0):,} ({tu.get('calls', 0)} calls) "
+                f"| session={policy.session_name}, next in {policy.quant_interval_min}m"
+            )
+        except Exception as exc:
+            print(f"[Loop Error] {exc}")
+        time.sleep(policy.quant_interval_min * 60)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="Test pipeline offline without API keys")
+    parser.add_argument("--serve", action="store_true", help="Run local web server + 24/5 adaptive loop")
+    parser.add_argument("--lan", action="store_true", help="Allow phone access on the same Wi-Fi (0.0.0.0)")
+    parser.add_argument("--port", type=int, default=8765, help="Server port (default: 8765)")
+    parser.add_argument("--respect-schedule", action="store_true", help="Exit cleanly with 0 tokens if US market is closed")
+    parser.add_argument("--out", default=str(STATE_FILE), help="Output JSON path for dashboard")
+    args = parser.parse_args()
+
+    if args.serve:
+        print("Starting QuantPulse AI local server...")
+        init_policy = get_schedule_policy()
+        if init_policy.poll_prices or not STATE_FILE.exists():
+            run_cycle(dry_run=False, force_llm=True)
+        else:
+            print(
+                "Market is currently closed (weekend/overnight/holiday) — "
+                "serving saved dashboard_state.json with 0 tokens until market opens."
+            )
+        threading.Thread(target=background_loop, daemon=True).start()
+        host = "0.0.0.0" if args.lan else "127.0.0.1"
+        local_url = f"http://127.0.0.1:{args.port}"
+        print(f"Desktop Dashboard: {local_url}")
+        if args.lan:
+            print(f"Phone Dashboard (same Wi-Fi): http://{get_lan_ip()}:{args.port}")
+        print("(Press Ctrl+C to stop)")
+        webbrowser.open(local_url)
+        ThreadingHTTPServer((host, args.port), DashboardHandler).serve_forever()
+    else:
+        if args.respect_schedule:
+            pol = get_schedule_policy()
+            if not pol.poll_prices:
+                print(f"Market closed ({pol.session_name}) - skipping run with 0 tokens.")
+                raise SystemExit(0)
+        result = run_cycle(dry_run=args.dry_run, output_file=args.out, force_llm=True)
+        print(f"Saved {len(result['stocks'])} stocks and {len(result['alerts'])} alerts to {args.out}")
