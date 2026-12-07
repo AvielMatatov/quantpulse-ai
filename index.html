@@ -289,6 +289,26 @@
             <div id="exp-catalysts" class="flex flex-wrap gap-2 mb-3"></div>
             <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 mb-3"></div>
 
+            <!-- Stock Multi-Expiration Table (Mon-to-Mon) -->
+            <div id="stock-weekly-wrap" class="mt-3 pt-3 border-t border-slate-800 hidden">
+              <div class="text-xs font-semibold text-slate-200 mb-2">מפת פקיעות קרובות למניה (טווח שני עד שני)</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-[11px]">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400">
+                      <th class="py-1.5 px-1.5">תאריך</th>
+                      <th class="py-1.5 px-1.5">יום</th>
+                      <th class="py-1.5 px-1.5">Max Pain</th>
+                      <th class="py-1.5 px-1.5">P/C</th>
+                      <th class="py-1.5 px-1.5">טווח</th>
+                      <th class="py-1.5 px-1.5">כיוון</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stock-weekly-table" class="divide-y divide-slate-800/60"></tbody>
+                </table>
+              </div>
+            </div>
+
             <!-- Breakeven / Spread Probability Calculator -->
             <div class="mt-3 pt-3 border-t border-slate-800">
               <div class="text-xs font-semibold text-slate-200 mb-2">מחשבון הסתברות לנקודת רווח (Spread Breakeven)</div>
@@ -346,6 +366,32 @@
             <div id="macro-dgs10" class="text-xl font-bold text-white mono mt-1">4.18%</div>
             <span id="macro-dgs10-sub" class="text-xs text-slate-400">מקור: FRED (DGS10)</span>
           </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-blue-500/30 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-bold text-white text-base">כיוון השוק השבועי — שבוע פקיעות (שני עד שני)</h3>
+            <p id="weekly-mkt-summary" class="text-xs text-slate-300 mt-1">חישוב כיוון משוקלל מפקיעות SPY השבועיות ומדד VIX.</p>
+          </div>
+          <span id="weekly-mkt-badge" class="px-3 py-1 rounded-full text-xs font-bold border bg-slate-700/60 text-slate-200 border-slate-600">דשדוש</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-2">פקיעה</th>
+                <th class="py-2 px-2">יום</th>
+                <th class="py-2 px-2">Max Pain</th>
+                <th class="py-2 px-2">Put/Call</th>
+                <th class="py-2 px-2">IV</th>
+                <th class="py-2 px-2">טווח משתמע</th>
+                <th class="py-2 px-2">כיוון מוערך</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-spy-table" class="divide-y divide-slate-800/70"></tbody>
+          </table>
         </div>
       </div>
 
@@ -675,6 +721,31 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
   if (Array.isArray(parsed.scheduler_logs) && parsed.scheduler_logs.length) {
     appState.schedulerLogs = parsed.scheduler_logs;
   }
+  if (parsed.weekly_market_outlook) {
+    const wk = parsed.weekly_market_outlook;
+    const sumEl = document.getElementById("weekly-mkt-summary");
+    const bdgEl = document.getElementById("weekly-mkt-badge");
+    const tblEl = document.getElementById("weekly-spy-table");
+    if (sumEl) sumEl.textContent = wk.summary || "";
+    if (bdgEl) {
+      bdgEl.textContent = wk.direction || "דשדוש";
+      bdgEl.className = `px-3 py-1 rounded-full text-xs font-bold border ${categoryBadgeStyle(wk.direction || "דשדוש")}`;
+    }
+    if (tblEl && Array.isArray(wk.spy_expirations)) {
+      appState.weeklyMarketExps = wk.spy_expirations;
+      tblEl.innerHTML = wk.spy_expirations.map((e, idx) => `
+        <tr data-spy-idx="${idx}" class="spy-exp-row cursor-pointer hover:bg-blue-600/15 transition">
+          <td class="py-2 px-2 mono text-blue-300 underline decoration-dotted">${e.expiration}</td>
+          <td class="py-2 px-2 text-slate-300">${e.weekday}</td>
+          <td class="py-2 px-2 mono text-slate-200">${e.max_pain ? "$" + e.max_pain : "—"}</td>
+          <td class="py-2 px-2 mono text-slate-300">${e.pc}</td>
+          <td class="py-2 px-2 mono text-amber-300">${e.iv}%</td>
+          <td class="py-2 px-2 mono text-blue-300">±${e.implied_pct}%</td>
+          <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full border ${categoryBadgeStyle(e.bias)}">${e.bias}</span></td>
+        </tr>
+      `).join("");
+    }
+  }
   if (Array.isArray(parsed.macro)) {
     const byId = Object.fromEntries(parsed.macro.map((m) => [m.series_id, m]));
     if (byId.CPIAUCSL && byId.CPIAUCSL.value !== undefined) {
@@ -874,6 +945,27 @@ function renderStockDetail() {
     }
   }
 
+  const swWrap = document.getElementById("stock-weekly-wrap");
+  const swBody = document.getElementById("stock-weekly-table");
+  const wExps = (s.options && Array.isArray(s.options.weekly_expirations)) ? s.options.weekly_expirations : [];
+  if (swWrap && swBody) {
+    if (wExps.length) {
+      swWrap.classList.remove("hidden");
+      swBody.innerHTML = wExps.map((e, idx) => `
+        <tr data-exp-idx="${idx}" class="stock-exp-row cursor-pointer hover:bg-blue-600/15 transition ${idx === 0 ? "bg-blue-600/10" : ""}">
+          <td class="py-1.5 px-1.5 mono text-blue-300 underline decoration-dotted">${e.expiration}</td>
+          <td class="py-1.5 px-1.5 text-slate-300">${e.weekday}</td>
+          <td class="py-1.5 px-1.5 mono text-slate-200">${e.max_pain ? "$" + e.max_pain : "—"}</td>
+          <td class="py-1.5 px-1.5 mono text-slate-300">${e.pc}</td>
+          <td class="py-1.5 px-1.5 mono text-blue-300">±${e.implied_pct}%</td>
+          <td class="py-1.5 px-1.5"><span class="px-2 py-0.5 rounded-full border ${categoryBadgeStyle(e.bias)}">${e.bias}</span></td>
+        </tr>
+      `).join("");
+    } else {
+      swWrap.classList.add("hidden");
+    }
+  }
+
   // Populate Breakeven calculator defaults
   const beExp = document.getElementById("be-exp");
   const bePrice = document.getElementById("be-price");
@@ -954,9 +1046,17 @@ function renderPriceChart(stock) {
           labels: { color: "#cbd5e1", font: { family: "IBM Plex Sans Hebrew" } }
         }
       },
+      layout: { padding: { left: 10, right: 6 } },
       scales: {
         x: { grid: { color: "rgba(51, 65, 85, 0.35)" }, ticks: { color: "#94a3b8" } },
-        y: { grid: { color: "rgba(51, 65, 85, 0.35)" }, ticks: { color: "#94a3b8" } }
+        y: {
+          position: "right",
+          grid: { color: "rgba(51, 65, 85, 0.35)" },
+          ticks: {
+            color: "#cbd5e1",
+            callback: (val) => "$" + Number(val).toFixed(2)
+          }
+        }
       }
     }
   });
@@ -1272,6 +1372,62 @@ document.addEventListener("DOMContentLoaded", () => {
   if (beDir) beDir.addEventListener("change", calcBreakevenProb);
   const beExp = document.getElementById("be-exp");
   if (beExp) beExp.addEventListener("change", calcBreakevenProb);
+
+  // Clickable Stock Weekly Expiration rows
+  const swTable = document.getElementById("stock-weekly-table");
+  if (swTable) {
+    swTable.addEventListener("click", (e) => {
+      const row = e.target.closest(".stock-exp-row");
+      if (!row) return;
+      const idx = Number(row.dataset.expIdx);
+      const s = appState.stocks.find((x) => x.symbol === appState.selectedSymbol);
+      const wExps = (s && s.options && Array.isArray(s.options.weekly_expirations)) ? s.options.weekly_expirations : [];
+      const item = wExps[idx];
+      if (!item) return;
+
+      swTable.querySelectorAll(".stock-exp-row").forEach((r) => r.classList.remove("bg-blue-600/15"));
+      row.classList.add("bg-blue-600/15");
+
+      document.getElementById("exp-date").textContent = `${item.expiration} (${item.weekday})`;
+      const expBadge = document.getElementById("exp-badge");
+      expBadge.textContent = item.bias;
+      expBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${categoryBadgeStyle(item.bias)}`;
+      const lowRng = (s.price * (1 - item.implied_pct / 100)).toFixed(2);
+      const highRng = (s.price * (1 + item.implied_pct / 100)).toFixed(2);
+      document.getElementById("exp-range").textContent = `$${lowRng} – $${highRng} (±${item.implied_pct}%)`;
+      document.getElementById("exp-reasoning").textContent = `פקיעת ${item.weekday} (${item.expiration}): Max Pain ב־${item.max_pain ? "$" + item.max_pain : "—"}, יחס Put/Call ${item.pc}, תנודתיות גלומה ${item.iv}%. כיוון משוער לפקיעה זו: ${item.bias}.`;
+      const beExp = document.getElementById("be-exp");
+      if (beExp) {
+        beExp.value = item.expiration;
+        calcBreakevenProb();
+      }
+    });
+  }
+
+  // Clickable Weekly Market (SPY) Expiration rows
+  const spyTable = document.getElementById("weekly-spy-table");
+  if (spyTable) {
+    spyTable.addEventListener("click", (e) => {
+      const row = e.target.closest(".spy-exp-row");
+      if (!row) return;
+      const idx = Number(row.dataset.spyIdx);
+      const item = (appState.weeklyMarketExps || [])[idx];
+      if (!item) return;
+
+      spyTable.querySelectorAll(".spy-exp-row").forEach((r) => r.classList.remove("bg-blue-600/15"));
+      row.classList.add("bg-blue-600/15");
+
+      const bdgEl = document.getElementById("weekly-mkt-badge");
+      const sumEl = document.getElementById("weekly-mkt-summary");
+      if (bdgEl) {
+        bdgEl.textContent = item.bias;
+        bdgEl.className = `px-3 py-1 rounded-full text-xs font-bold border ${categoryBadgeStyle(item.bias)}`;
+      }
+      if (sumEl) {
+        sumEl.textContent = `תחזית SPY ל־${item.weekday} (${item.expiration}): Max Pain ב־$${item.max_pain || "—"}, יחס Put/Call ${item.pc}, IV ${item.iv}%, טווח תנועה צפוי ±${item.implied_pct}%.`;
+      }
+    });
+  }
 
   // JSON Upload
   document.getElementById("json-upload").addEventListener("change", (e) => {

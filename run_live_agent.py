@@ -388,6 +388,119 @@ def fetch_market_indices(dry_run: bool = False) -> dict[str, Any]:
     return out
 
 
+
+HEBREW_WEEKDAYS = {
+    0: "יום ב'",
+    1: "יום ג'",
+    2: "יום ד'",
+    3: "יום ה'",
+    4: "יום ו'",
+    5: "שבת",
+    6: "יום א'",
+}
+
+
+def analyze_weekly_expirations(symbol: str, last_price: float, max_days: int = 10) -> list[dict[str, Any]]:
+    """Compute option metrics (Max Pain, P/C, IV, Implied Move, Bias) for all expirations Mon-to-Mon (~10 days)."""
+    import yfinance as yf
+
+    out: list[dict[str, Any]] = []
+    try:
+        tk = yf.Ticker(symbol)
+        exps = list(tk.options or [])
+        today = datetime.now(timezone.utc).date()
+        for exp_str in exps:
+            try:
+                exp_dt = datetime.strptime(exp_str, "%Y-%m-%d").date()
+            except Exception:
+                continue
+            days = (exp_dt - today).days
+            if days < 0 or days > max_days:
+                continue
+            chain = tk.option_chain(exp_str)
+            calls, puts = chain.calls, chain.puts
+            call_oi = float(calls["openInterest"].fillna(0).sum())
+            put_oi = float(puts["openInterest"].fillna(0).sum())
+            pc_ratio = round(put_oi / call_oi, 2) if call_oi > 0 else 0.0
+            atm_call = calls.iloc[(calls["strike"] - last_price).abs().argsort()[:1]]
+            atm_put = puts.iloc[(puts["strike"] - last_price).abs().argsort()[:1]]
+            iv_val = float(atm_call["impliedVolatility"].iloc[0] * 100) if not atm_call.empty else 0.0
+            straddle = (
+                float(atm_call["lastPrice"].iloc[0]) + float(atm_put["lastPrice"].iloc[0])
+                if not atm_call.empty and not atm_put.empty
+                else 0.0
+            )
+            implied_pct = round((straddle / last_price) * 100, 1) if last_price else 0.0
+            mp = compute_max_pain(calls, puts)
+            if mp is not None and mp > last_price * 1.01 and pc_ratio <= 0.85:
+                bias = "עלייה ודשדוש"
+            elif mp is not None and mp < last_price * 0.99 and pc_ratio >= 1.05:
+                bias = "ירידה ודשדוש"
+            elif implied_pct >= 4.5:
+                bias = "תנודתי"
+            else:
+                bias = "דשדוש"
+            out.append(
+                {
+                    "expiration": exp_str,
+                    "weekday": HEBREW_WEEKDAYS.get(exp_dt.weekday(), ""),
+                    "days": days,
+                    "pc": pc_ratio,
+                    "iv": round(iv_val, 1),
+                    "implied_pct": implied_pct,
+                    "max_pain": round(mp, 2) if mp is not None else None,
+                    "bias": bias,
+                }
+            )
+            if len(out) >= 6:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def build_weekly_market_outlook(
+    market_indices: dict[str, Any],
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Build Monday-to-Monday market direction & SPY/QQQ expirations overview."""
+    if dry_run:
+        spy_exps = [
+            {"expiration": "2026-12-07", "weekday": "יום ב'", "days": 0, "pc": 0.92, "iv": 15.2, "implied_pct": 0.8, "max_pain": 604.0, "bias": "דשדוש"},
+            {"expiration": "2026-12-09", "weekday": "יום ד'", "days": 2, "pc": 1.05, "iv": 19.8, "implied_pct": 1.6, "max_pain": 602.0, "bias": "תנודתי"},
+            {"expiration": "2026-12-11", "weekday": "יום ו'", "days": 4, "pc": 0.88, "iv": 17.5, "implied_pct": 2.1, "max_pain": 606.0, "bias": "עלייה ודשדוש"},
+            {"expiration": "2026-12-14", "weekday": "יום ב'", "days": 7, "pc": 0.90, "iv": 16.9, "implied_pct": 2.5, "max_pain": 607.0, "bias": "עלייה ודשדוש"},
+        ]
+    else:
+        spy_px = (market_indices.get("SPY") or {}).get("price", 600.0)
+        spy_exps = analyze_weekly_expirations("SPY", float(spy_px), max_days=10)
+
+    vix_px = float((market_indices.get("VIX") or {}).get("price", 16.0))
+    spy_chg = float((market_indices.get("SPY") or {}).get("changePct", 0.0))
+    qqq_chg = float((market_indices.get("QQQ") or {}).get("changePct", 0.0))
+
+    avg_pc = round(sum(e["pc"] for e in spy_exps) / len(spy_exps), 2) if spy_exps else 1.0
+    if vix_px >= 22.0:
+        mkt_dir = "תנודתי"
+        summary = f"מדד VIX גבוה ({vix_px}) מצביע על תנודתיות חדה הצפויה לאורך השבוע."
+    elif avg_pc <= 0.88 and (spy_chg + qqq_chg) >= 0:
+        mkt_dir = "עלייה ודשדוש"
+        summary = f"יחס Put/Call שבועי מתון ({avg_pc}) ותמיכה במדדים מצביעים על נטייה לעלייה ודשדוש עד שני הבא."
+    elif avg_pc >= 1.15 and (spy_chg + qqq_chg) < 0:
+        mkt_dir = "ירידה ודשדוש"
+        summary = f"יחס Put/Call גבוה ({avg_pc}) ולחץ במדדים מצביעים על נטייה לירידה ודשדוש."
+    else:
+        mkt_dir = "דשדוש"
+        summary = f"שיווי משקל בין קולים לפוטים בפקיעות השבוע (P/C ממוצע {avg_pc}) תומך בטווח דשדוש."
+
+    return {
+        "direction": mkt_dir,
+        "vix": vix_px,
+        "avg_spy_pc": avg_pc,
+        "summary": summary,
+        "spy_expirations": spy_exps,
+    }
+
 def compute_max_pain(calls: pd.DataFrame, puts: pd.DataFrame) -> float | None:
     try:
         strikes = sorted(set(calls["strike"]).union(set(puts["strike"])))
@@ -518,6 +631,7 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
                 "implied": f"±{implied_pct}%",
                 "maxPain": mp_str,
                 "unusual": unusual_list,
+                "weekly_expirations": analyze_weekly_expirations(symbol, last_price, max_days=10),
                 "summary": f"פקיעה {nearest_exp}: Max Pain ב־{mp_str}, יחס Put/Call {pc_ratio}, תנועה משתמעת ±{implied_pct}%{unusual_note}.",
             }
     except Exception:
@@ -577,28 +691,30 @@ def apply_trend_hysteresis(
     new_forecast: dict[str, Any],
     prev_stock: dict[str, Any] | None,
     triggers: list[str],
+    change_pct: float = 0.0,
+    ext_pct: float = 0.0,
 ) -> dict[str, Any]:
     """
-    Prevent noisy 5m flip-flops:
-      Keep previous category unless there is a structural breakout/breakdown
-      OR the new category leads the previous one by >= 15 percentage points.
+    Prevent noisy 5m flip-flops while ALWAYS allowing real directional moves (>=1.5%).
     """
     now_iso = datetime.now(timezone.utc).isoformat()
     if not prev_stock:
+        new_forecast["probs"] = normalize_probs(new_forecast.get("probs"))
         new_forecast["locked_since_utc"] = now_iso
         return new_forecast
 
     prev_cat = prev_stock.get("category")
     new_cat = new_forecast.get("category")
     probs = new_forecast.get("probs") or {}
+    strong_move = abs(change_pct) >= 1.5 or abs(ext_pct) >= 1.5
 
     if prev_cat and new_cat and prev_cat != new_cat:
-        structural_break = any(
+        structural_break = strong_move or any(
             t in triggers for t in ("breakout_above_resistance", "breakdown_below_support")
         )
         prev_prob = int(probs.get(prev_cat, 0))
         new_prob = int(probs.get(new_cat, 0))
-        if not structural_break and (new_prob - prev_prob) < 15:
+        if not structural_break and (new_prob - prev_prob) < 8:
             new_forecast["category"] = prev_cat
             new_forecast["locked_since_utc"] = prev_stock.get("locked_since_utc", now_iso)
             new_forecast["reasoning"] = (
@@ -610,14 +726,11 @@ def apply_trend_hysteresis(
     new_forecast["locked_since_utc"] = (
         prev_stock.get("locked_since_utc", now_iso) if prev_cat == new_cat else now_iso
     )
-    # Also stabilize expiration_forecast against minor confidence flips
+    # Stabilize expiration_forecast: ignore 5m intraday noise; only flip on +15% confidence shift or major daily break
     prev_exp = (prev_stock.get("expiration_forecast") or {}) if prev_stock else {}
     new_exp = new_forecast.get("expiration_forecast") or {}
     if prev_exp.get("category") and new_exp.get("category") and prev_exp["category"] != new_exp["category"]:
-        structural_break = any(
-            t in triggers for t in ("breakout_above_resistance", "breakdown_below_support")
-        )
-        if not structural_break and int(new_exp.get("confidence", 50)) < int(prev_exp.get("confidence", 50)) + 10:
+        if int(new_exp.get("confidence", 50)) < int(prev_exp.get("confidence", 50)) + 15:
             new_exp["category"] = prev_exp["category"]
             new_forecast["expiration_forecast"] = new_exp
     return new_forecast
@@ -676,6 +789,7 @@ def translate_headlines_fallback(api_key: str, headlines: list[str]) -> list[str
 def call_gemini_forecast(
     api_key: str,
     symbol: str,
+    price_move: dict[str, Any],
     tech_5m: dict[str, Any],
     hourly_ctx: dict[str, Any],
     swing: dict[str, Any],
@@ -700,6 +814,7 @@ def call_gemini_forecast(
 
     prompt = {
         "symbol": symbol,
+        "price_and_session_move": price_move,
         "previous_forecast": prev_summary,
         "historical_calibration_feedback": calibration_feedback,
         "hourly_structure_for_eod": hourly_ctx,
@@ -714,8 +829,8 @@ def call_gemini_forecast(
         "instructions": (
             "Provide a STABLE, decisive forecast in Hebrew across TWO horizons: "
             "(1) End-of-Day (based primarily on hourly_structure_for_eod, NOT 5m noise), and "
-            f"(2) Until nearest options expiration ({options.get('expiration', 'קרובה')}, based on daily_swing, options, news, macro). "
-            "CRITICAL STABILITY RULE: If previous_forecast exists, KEEP the same category unless there is a clear structural breakout/breakdown, major news, or strong shift. "
+            f"(2) Until nearest options expiration ({options.get('expiration', 'קרובה')}, based ONLY on daily_swing_for_expiration, options_chain, news, sec_edgar_filings, macro — IGNORE 5m intraday dips if the multi-day/expiration outlook remains intact). "
+            "DIRECTIONAL ACCURACY RULE: Never default to 'דשדוש' when price_and_session_move shows a clear move (>= 1.5% up or down) or price is trending away from VWAP/EMA20_1h — classify accurately as 'ירידה'/'ירידה ודשדוש' or 'עלייה'/'עלייה ודשדוש'. Only keep previous_forecast if price action is genuinely flat/range-bound. "
             "Return ONLY valid JSON with keys: "
             "category (one of: 'עלייה', 'עלייה ודשדוש', 'דשדוש', 'ירידה ודשדוש', 'ירידה', 'תנודתי'), "
             "confidence (int 0-100), "
@@ -829,6 +944,10 @@ def run_cycle(
                     "iv": "35.0%",
                     "implied": "±3.8%",
                     "maxPain": "$140.00",
+                    "weekly_expirations": [
+                        {"expiration": "2026-12-11", "weekday": "יום ו'", "days": 4, "pc": 0.75, "iv": 35.0, "implied_pct": 3.8, "max_pain": 140.0, "bias": "דשדוש"},
+                        {"expiration": "2026-12-18", "weekday": "יום ו'", "days": 11, "pc": 0.72, "iv": 36.2, "implied_pct": 5.1, "max_pain": 142.0, "bias": "עלייה ודשדוש"},
+                    ],
                     "summary": "נתוני סימולציה להרצה יבשה.",
                 },
             }
@@ -880,9 +999,16 @@ def run_cycle(
         calib_fb = build_calibration_feedback(forecast_history, sym)
         if not dry_run and gemini_key and (invoke_llm or force_llm):
             try:
+                price_move = {
+                    "price": mkt["price"],
+                    "daily_change_pct": mkt["changePct"],
+                    "extended_hours_price": mkt.get("extPrice", mkt["price"]),
+                    "extended_hours_pct": mkt.get("extPct", 0.0),
+                }
                 forecast = call_gemini_forecast(
                     gemini_key,
                     sym,
+                    price_move,
                     tech,
                     mkt["hourly_ctx"],
                     mkt["swing"],
@@ -902,7 +1028,7 @@ def run_cycle(
                 forecast["reasoning"] = f"{forecast.get('reasoning', '')} (עומס זמני ב־Gemini: {err_code})".strip()
             time.sleep(2)
 
-        forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []))
+        forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []), change_pct=mkt["changePct"], ext_pct=mkt.get("extPct", 0.0))
         record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
 
         if mkt["options"].get("unusual"):
@@ -998,12 +1124,14 @@ def run_cycle(
 
     days_to_fomc = (datetime.strptime(next_fomc, "%Y-%m-%d") - datetime.strptime(today_str, "%Y-%m-%d")).days
 
+    weekly_outlook = build_weekly_market_outlook(market_indices, dry_run=dry_run)
     state = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "session_policy": policy.session_name,
         "token_usage": token_usage,
         "backtest": backtest_summary,
         "market_context": market_indices,
+        "weekly_market_outlook": weekly_outlook,
         "sector_performance": sector_perf,
         "scheduler_logs": scheduler_logs,
         "next_fomc": {"date": next_fomc, "days_remaining": days_to_fomc},
