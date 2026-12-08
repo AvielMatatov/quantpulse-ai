@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-08T13:17:05.521954+00:00",
+  "generated_at_utc": "2026-12-08T13:31:37.150217+00:00",
   "session_policy": "pre_market",
   "token_usage": {
     "date": "2026-12-08",
-    "calls": 136,
-    "input_tokens": 251966,
-    "output_tokens": 128203,
-    "total_tokens": 380169
+    "calls": 140,
+    "input_tokens": 255643,
+    "output_tokens": 130428,
+    "total_tokens": 386071
   },
   "backtest": {
     "directional_accuracy_pct": 14.3,
@@ -241,7 +241,7 @@
         "weekday": "יום ג'",
         "days": 0,
         "pc": 1.14,
-        "iv": 28.4,
+        "iv": 29.2,
         "implied_pct": 0.9,
         "max_pain": 722.0,
         "bias": "דשדוש"
@@ -251,7 +251,7 @@
         "weekday": "יום ד'",
         "days": 1,
         "pc": 1.9,
-        "iv": 30.0,
+        "iv": 30.1,
         "implied_pct": 1.4,
         "max_pain": 728.0,
         "bias": "תנודתי"
@@ -261,7 +261,7 @@
         "weekday": "יום ה'",
         "days": 2,
         "pc": 1.14,
-        "iv": 30.2,
+        "iv": 30.1,
         "implied_pct": 1.8,
         "max_pain": 731.0,
         "bias": "תנודתי"
@@ -271,7 +271,7 @@
         "weekday": "יום ו'",
         "days": 3,
         "pc": 1.36,
-        "iv": 29.4,
+        "iv": 29.5,
         "implied_pct": 2.1,
         "max_pain": 730.0,
         "bias": "תנודתי"
@@ -281,7 +281,7 @@
         "weekday": "יום ב'",
         "days": 6,
         "pc": 0.87,
-        "iv": 24.8,
+        "iv": 24.7,
         "implied_pct": 2.3,
         "max_pain": 730.0,
         "bias": "תנודתי"
@@ -291,7 +291,7 @@
         "weekday": "יום ג'",
         "days": 7,
         "pc": 1.11,
-        "iv": 24.7,
+        "iv": 24.9,
         "implied_pct": 2.6,
         "max_pain": 732.0,
         "bias": "תנודתי"
@@ -306,13 +306,13 @@
     "XLV": -0.02
   },
   "scheduler_logs": [
-    "[13:15] NBIS: מחיר $93.71 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[13:16] BE: מחיר $195.27 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[13:16] NVDA: מחיר $130.87 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[13:16] AAPL: מחיר $349.46 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[13:16] TSLA: מחיר $368.12 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[13:16] MSFT: מחיר $458.57 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[13:16] AMD: מחיר $428.69 | הפעלת Gemini (critical_trigger:breakdown_below_support)"
+    "[13:30] NBIS: מחיר $93.71 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[13:30] BE: מחיר $195.27 | הפעלת Gemini (critical_trigger:rsi_oversold)",
+    "[13:30] NVDA: מחיר $130.87 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[13:31] AAPL: מחיר $349.46 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[13:31] TSLA: מחיר $368.12 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[13:31] MSFT: מחיר $458.57 | הפעלת Gemini (critical_trigger:rsi_oversold)",
+    "[13:31] AMD: מחיר $428.69 | הפעלת Gemini (critical_trigger:breakdown_below_support)"
   ],
   "next_fomc": {
     "date": "2026-12-09",
@@ -350,17 +350,17 @@
       "name": "Nebius Group N.V.",
       "price": 93.71,
       "changePct": -7.81,
-      "extPct": 1.56,
-      "extPrice": 95.17,
+      "extPct": 1.62,
+      "extPrice": 95.23,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-08T09:00:58.689618+00:00",
       "support": 95.01,
-      "resistance": 96.7597,
+      "resistance": 96.61,
       "target": "$92.00 / $94.00",
-      "rsi": 41.82,
-      "ema20": 95.6442,
+      "rsi": 41.83,
+      "ema20": 95.5067,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 10,
@@ -370,7 +370,7 @@
         "תנודתי": 10
       },
       "model_used": "quant-only",
-      "reasoning": "המניה ממשיכה להיסחר מתחת לממוצע ה-20 השעתי ומתחת ל-VWAP, מה שמעיד על לחץ דובי מתמשך. סביבת המאקרו והחדשות השליליות סביב מניות ה-'neoclouds' ממשיכות להכביד על המחיר בטווח הקצר. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה ממשיכה להיסחר מתחת לממוצע ה-20 השעתי ומתחת ל-VWAP, מה שמעיד על לחץ דובי מתמשך. סביבת המאקרו והחדשות השליליות סביב מניות ה-'neoclouds' ממשיכות להכביד על המחיר בטווח הקצר. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-11",
         "category": "דשדוש",
@@ -386,8 +386,8 @@
         "risk_score": 55,
         "risk_level": "גבוה",
         "recommended_max_risk": "עד 1%–1.5% מהתיק",
-        "invalidation_below": 94.58,
-        "invalidation_above": 97.19,
+        "invalidation_below": 94.71,
+        "invalidation_above": 96.91,
         "warnings": [
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
           "אירוע מאקרו קרוב: החלטת הפד (2026-12-09) בעוד 1 ימים.",
@@ -449,31 +449,31 @@
       },
       "facts": [
         {
-          "fact": "למה CoreWeave, ולא מייקרוסופט, זוכה לנתח העמוק ביותר של בלומברג",
+          "fact": "Why CoreWeave, not Microsoft, takes Bloomberg's deepest cut",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=d4dea4e1d27a8d1e0feccaa4b140ad27c038c80e8b6a8a3441c3c0de087cc84c",
           "time": "2026-12-08T03:03:00+00:00"
         },
         {
-          "fact": "נביוס: כשהלקוחות שלך הופכים למתחרים שלך",
+          "fact": "Nebius: When Your Customers Become Your Competitors",
           "source": "SeekingAlpha",
           "url": "https://finnhub.io/api/news?id=304b0002d35282dc677306169a26a3952e142be8fd4e18dcb79809d6e86af0d9",
           "time": "2026-12-08T02:04:44+00:00"
         },
         {
-          "fact": "אורקל איבדה 62% מאז שיא יוני. בנק אוף אמריקה עדיין רואה מחיר של 240 דולר",
+          "fact": "Oracle Has Lost 62% Since Its June High. Bank of America Still Sees $240",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=f425fbe3bd524329a93dbd770c7eec0c6753e31a4719c37d75302672b222f271",
           "time": "2026-12-07T23:49:49+00:00"
         },
         {
-          "fact": "מניית אורקל ירדה ב-55% השנה, מה שדוחף את תשואת הדיבידנד שלה ל-2%",
+          "fact": "Oracle Stock Is Down 55% in a Year, Pushing Its Dividend Yield to 2%",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=15120eaf011af9778187d56a85acae96f19a2ae32ac608697474bbc70430cf4d",
           "time": "2026-12-07T22:57:19+00:00"
         },
         {
-          "fact": "וול סטריט ממיינת את מסחר הבינה מלאכותית לפי מי שיכול לשלם עבורו",
+          "fact": "Wall Street is sorting the AI trade by who can pay for it",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=dc972c25a0afcb8b2b022e73f5f9838a37dca66eb2214c8ec9e37aadcc68c022",
           "time": "2026-12-07T22:22:10+00:00"
@@ -499,10 +499,6 @@
       ],
       "series": {
         "5m": [
-          96.5,
-          96.44,
-          96.47,
-          96.32,
           96.56,
           95.7,
           95.41,
@@ -518,7 +514,11 @@
           95.8,
           95.25,
           95.2,
-          95.17
+          95.17,
+          95.2,
+          95.28,
+          95.2,
+          95.23
         ],
         "1h": [
           98.8,
@@ -540,7 +540,7 @@
           96.15,
           96.56,
           95.8,
-          95.17
+          95.23
         ],
         "1D": [
           141.45,
@@ -571,17 +571,17 @@
       "name": "Bloom Energy Corporation",
       "price": 195.27,
       "changePct": -9.39,
-      "extPct": 2.64,
-      "extPrice": 200.42,
+      "extPct": 2.13,
+      "extPrice": 199.42,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-08T10:46:42.030733+00:00",
       "support": 195.758,
-      "resistance": 201.9293,
+      "resistance": 201.8639,
       "target": "$190.00 / $185.00",
-      "rsi": 49.22,
-      "ema20": 200.8229,
+      "rsi": 25.2,
+      "ema20": 200.5012,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 9,
@@ -591,7 +591,7 @@
         "תנודתי": 14
       },
       "model_used": "quant-only",
-      "reasoning": "המניה רשמה ירידה חדה של מעל 9% ונסחרת מתחת לממוצע הנע ה-20 בשעה, מה שמעיד על המשך לחץ מוכרים קצר טווח. למרות ניסיון התאוששות קל במסחר המאוחר, המבנה הטכני נותר שלילי. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה רשמה ירידה חדה של מעל 9% ונסחרת מתחת לממוצע הנע ה-20 בשעה, מה שמעיד על המשך לחץ מוכרים קצר טווח. למרות ניסיון התאוששות קל במסחר המאוחר, המבנה הטכני נותר שלילי. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-11",
         "category": "ירידה ודשדוש",
@@ -604,15 +604,16 @@
         "reasoning": "למרות חדשות חיוביות סביב שיתוף הפעולה האפשרי עם SpaceX, הסנטימנט השלילי בשוק הרחב והתנודתיות הגבוהה צפויים להשאיר את המסחר תנודתי סביב ממוצעים נופים עד לפקיעה."
       },
       "risk_manager": {
-        "risk_score": 55,
+        "risk_score": 65,
         "risk_level": "גבוה",
         "recommended_max_risk": "עד 1%–1.5% מהתיק",
-        "invalidation_below": 194.81,
-        "invalidation_above": 202.88,
+        "invalidation_below": 194.89,
+        "invalidation_above": 202.74,
         "warnings": [
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
           "אירוע מאקרו קרוב: החלטת הפד (2026-12-09) בעוד 1 ימים.",
-          "מועד דוח רבעוני קרוב: 2027-02-04 — הימנע מספרד צמוד לפני דוח."
+          "מועד דוח רבעוני קרוב: 2027-02-04 — הימנע מספרד צמוד לפני דוח.",
+          "RSI (25.2) במכירת יתר — סיכון לתיקון חד כלפי מעלה (Short Squeeze)."
         ]
       },
       "event_risk": "⚠️ שים לב: החלטת ריבית הפד (2026-12-09) מתקיימת לפני פקיעת 2026-12-11 ועלולה לייצר תנודתיות חדה.",
@@ -672,31 +673,31 @@
       },
       "facts": [
         {
-          "fact": "Dow Jones Futures Rise After Nasdaq Nears Bearish Signal; Tesla, Nvidia, Anthropic, CrowdStrike Lead Big Losers",
+          "fact": "חוזי דאו ג'ונס עולים לאחר שהנאסד\"ק מתקרב לאות דובי; טסלה, אנבידיה, אנתרופיק וקראודסטרייק מובילות את הירידות הבולטות",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=a08f0cd91d945f55c8a2a2034b75fe800e68479be0f9982c3d84a9f13b4302ba",
           "time": "2026-12-08T11:44:20+00:00"
         },
         {
-          "fact": "Why Bloom Energy Stock Is Gaining Attention Over A SpaceX Data Center Proposal",
+          "fact": "מדוע מניית בלום אנרג'י זוכה לתשומת לב בעקבות הצעה למרכז נתונים של SpaceX",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=ace1025ae863c9313c5f9a629d3b4fa1ac96e1bf01bb77f64bd84e9ca62344f5",
           "time": "2026-12-08T02:08:42+00:00"
         },
         {
-          "fact": "Here's the Milestone That Would Change My Mind About Bloom Energy Stock",
+          "fact": "הנה אבן הדרך שתשנה את דעתי על מניית בלום אנרג'י",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=7c1b4a3005670ef39864aa22dc7c5773916aa3e4a070e579f19092520b5781e5",
           "time": "2026-12-07T22:11:01+00:00"
         },
         {
-          "fact": "Dow Jones Futures: Nasdaq Nears Bearish Signal; Tesla, Nvidia, Anthropic, CrowdStrike Lead Big Losers",
+          "fact": "חוזי דאו ג'ונס: הנאסד\"ק מתקרב לאות דובי; טסלה, אנבידיה, אנתרופיק וקראודסטרייק מובילות את הירידות הבולטות",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=1ade0d1ff5a4dcb00b2d3114179c3cdcaddd658197cd66b313721c69f9e3a7b0",
           "time": "2026-12-07T21:31:42+00:00"
         },
         {
-          "fact": "S&P 500 Top Movers: Today's US Session Gainers and Losers",
+          "fact": "המניות הבולטות ב-S&P 500: המרוויחות והמפסידות במסחר בארה\"ב היום",
           "source": "ChartMill",
           "url": "https://finnhub.io/api/news?id=b12773636dca0662a33e9a9cacc9202545ea67c2b354ae2dd4487c345dad0173",
           "time": "2026-12-07T20:05:52+00:00"
@@ -722,9 +723,6 @@
       ],
       "series": {
         "5m": [
-          201.59,
-          201.33,
-          201.14,
           201.75,
           200.5,
           200.49,
@@ -738,10 +736,13 @@
           201.25,
           201.33,
           200.96,
-          200.39,
-          200.0,
-          200.7,
-          200.42
+          200.25,
+          200.3,
+          200.5,
+          200.09,
+          199.77,
+          199.9,
+          199.42
         ],
         "1h": [
           208.85,
@@ -763,7 +764,7 @@
           200.0,
           201.75,
           200.96,
-          200.42
+          199.42
         ],
         "1D": [
           193.88,
@@ -794,17 +795,17 @@
       "name": "NVIDIA Corporation",
       "price": 130.87,
       "changePct": -5.72,
-      "extPct": 1.37,
-      "extPrice": 132.66,
+      "extPct": 1.29,
+      "extPrice": 132.56,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-08T11:16:00.769711+00:00",
       "support": 132.35,
-      "resistance": 133.8517,
+      "resistance": 133.7,
       "target": "$130.00 / $128.50",
-      "rsi": 39.25,
-      "ema20": 132.8753,
+      "rsi": 30.18,
+      "ema20": 132.7907,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 10,
@@ -814,7 +815,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מתחת לממוצע נע אקספוננציאלי ל־20 שעות ולמתوسط הנפח (VWAP), דבר המשקף לחץ מוכרים מתמשך. הסנטימנט השלילי במגזר הטכנולוגיה ובעקבות ירידות שערים חדות מוביל להמשך מומנטום שלילי בטווח הקצר. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה נסחרת מתחת לממוצע נע אקספוננציאלי ל־20 שעות ולמתوسط הנפח (VWAP), דבר המשקף לחץ מוכרים מתמשך. הסנטימנט השלילי במגזר הטכנולוגיה ובעקבות ירידות שערים חדות מוביל להמשך מומנטום שלילי בטווח הקצר. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "ירידה ודשדוש",
@@ -830,8 +831,8 @@
         "risk_score": 80,
         "risk_level": "קריטי",
         "recommended_max_risk": "עד 0.5%–1% מהתיק",
-        "invalidation_below": 132.04,
-        "invalidation_above": 134.16,
+        "invalidation_below": 132.06,
+        "invalidation_above": 133.99,
         "warnings": [
           "תנודתיות גלומה גבוהה מאוד (IV 108.4%) — סיכון קפיצה חד-יומית.",
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
@@ -881,7 +882,7 @@
             "weekday": "יום ו'",
             "days": 3,
             "pc": 0.6,
-            "iv": 109.1,
+            "iv": 107.8,
             "implied_pct": 8.1,
             "max_pain": 140.0,
             "bias": "ירידה ודשדוש",
@@ -898,7 +899,7 @@
             "weekday": "יום ב'",
             "days": 6,
             "pc": 0.53,
-            "iv": 95.0,
+            "iv": 93.2,
             "implied_pct": 9.2,
             "max_pain": 135.0,
             "bias": "ירידה ודשדוש",
@@ -932,7 +933,7 @@
             "weekday": "יום ו'",
             "days": 10,
             "pc": 0.82,
-            "iv": 91.8,
+            "iv": 91.5,
             "implied_pct": 11.5,
             "max_pain": 160.0,
             "bias": "ירידה ודשדוש",
@@ -949,34 +950,34 @@
       },
       "facts": [
         {
-          "fact": "חוזי דאו ג'ונס עולים לאחר שהנאסד\"ק מתקרב לאות דובי; טסלה, אנבידיה, אנתרופיק וקראודסטרייק מובילות את המפסידות הגדולות",
+          "fact": "Cloud Infrastructure Stocks Face Earnings Test as Strong Fundamentals Clash With Weak Momentum",
+          "source": "ChartMill",
+          "url": "https://finnhub.io/api/news?id=76f32e9dc13674423194d199aa81b5ff5bc88e0a80c9c5655c148b3c1cc43a79",
+          "time": "2026-12-08T13:06:21+00:00"
+        },
+        {
+          "fact": "Dow Jones Futures Rise After Nasdaq Nears Bearish Signal; Tesla, Nvidia, Anthropic, CrowdStrike Lead Big Losers",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=a08f0cd91d945f55c8a2a2034b75fe800e68479be0f9982c3d84a9f13b4302ba",
           "time": "2026-12-08T11:44:20+00:00"
         },
         {
-          "fact": "חוזי המניות מתאוששים בזמן שהמשקיעים ממתינים לפגישת הפד — אנבידיה, ברודקום, מיקרון וטסלה במוקד",
+          "fact": "Stock Futures Rebound As Investors Eye Fed Meeting — NVDA, AVGO, MU, TSLA In Focus",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=2a85096f10708f8321332fd098fc06f1ace0ca235cb708d95a38ee1940289d22",
           "time": "2026-12-08T11:40:50+00:00"
         },
         {
-          "fact": "אנבידיה, מיקרופון, OpenAI ונושן מקימות קבוצת שיתוף נתונים לסוכני בינה מלאכותית",
+          "fact": "Nvidia, Microsoft, OpenAI and Notion form AI agent data-sharing group",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=7b6d31d4eebbe73b8ab93bb95af84f1c8ece594231dc68c6d72624f68834fcf4",
           "time": "2026-12-08T11:37:15+00:00"
         },
         {
-          "fact": "תחזיות הפד והטכנולוגיה תומכות במסחר המסך בטרם פתיחת המסחר בוול סטריט; אסיה ואירופה עולות",
+          "fact": "Fed, Tech Outlooks Undergird Wall Street Pre-Bell; Asia, Europe Up",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=b5b740c0970fd20d3f957af97ade964c53b14a8b7d1d2e50b25338fccec94ad9",
           "time": "2026-12-08T11:33:02+00:00"
-        },
-        {
-          "fact": "HSBC צופה ראלי בשוק המניות בסוף השנה לאחר גל המכירות באנבידיה, ברודקום ומיקרון",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=b72e1d049e99004d7d3520a61b25902a26433835705d0a17a7654486590aa224",
-          "time": "2026-12-08T11:19:02+00:00"
         },
         {
           "fact": "דיווח SEC 8-K: 8-K",
@@ -999,9 +1000,6 @@
       ],
       "series": {
         "5m": [
-          133.73,
-          133.51,
-          133.15,
           133.32,
           132.77,
           133.04,
@@ -1018,7 +1016,10 @@
           132.55,
           132.64,
           132.58,
-          132.66
+          132.39,
+          132.68,
+          132.64,
+          132.56
         ],
         "1h": [
           133.02,
@@ -1027,11 +1028,11 @@
           129.74,
           130.24,
           130.08,
-          130.23,
+          130.24,
           129.73,
           129.25,
           130.02,
-          130.82,
+          130.83,
           130.48,
           130.98,
           130.12,
@@ -1040,7 +1041,7 @@
           132.55,
           133.32,
           132.6,
-          132.71
+          132.58
         ],
         "1D": [
           178.38,
@@ -1071,17 +1072,17 @@
       "name": "Apple Inc.",
       "price": 349.46,
       "changePct": 1.04,
-      "extPct": -0.27,
-      "extPrice": 348.53,
+      "extPct": -0.19,
+      "extPrice": 348.8,
       "volRatio": "1.0x",
       "category": "עלייה ודשדוש",
       "confidence": 65,
       "locked_since_utc": "2026-12-08T09:46:17.324584+00:00",
-      "support": 348.16,
+      "support": 348.33,
       "resistance": 349.1,
       "target": "$348.50 / $351.00",
-      "rsi": 49.63,
-      "ema20": 348.6502,
+      "rsi": 42.63,
+      "ema20": 348.7053,
       "probs": {
         "עלייה": 20,
         "עלייה ודשדוש": 45,
@@ -1091,7 +1092,7 @@
         "תנודתי": 0
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מעל ממוצע נעים EMA20 בגרף השעתי ובסביבות VWAP עם מבנה מחירים חיובי. למרות ירידות בשוק הרחב (SPY ו-QQQ), אפל שומרת על יציבות יחסית בהתאם לתנועה יומית חיובית של 1.04%. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה נסחרת מעל ממוצע נעים EMA20 בגרף השעתי ובסביבות VWAP עם מבנה מחירים חיובי. למרות ירידות בשוק הרחב (SPY ו-QQQ), אפל שומרת על יציבות יחסית בהתאם לתנועה יומית חיובית של 1.04%. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
@@ -1108,8 +1109,8 @@
         "risk_score": 55,
         "risk_level": "גבוה",
         "recommended_max_risk": "עד 1%–1.5% מהתיק",
-        "invalidation_below": 347.95,
-        "invalidation_above": 349.31,
+        "invalidation_below": 348.13,
+        "invalidation_above": 349.3,
         "warnings": [
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
           "אירוע מאקרו קרוב: החלטת הפד (2026-12-09) בעוד 1 ימים.",
@@ -1125,9 +1126,9 @@
           "2026-12-14",
           "2026-12-16"
         ],
-        "iv_num": 25.2,
+        "iv_num": 28.2,
         "pc": "1.44",
-        "iv": "25.2%",
+        "iv": "28.2%",
         "implied": "±1.7%",
         "maxPain": "$347.50",
         "unusual": [
@@ -1139,7 +1140,7 @@
             "weekday": "יום ד'",
             "days": 1,
             "pc": 1.44,
-            "iv": 25.2,
+            "iv": 28.2,
             "implied_pct": 1.7,
             "max_pain": 347.5,
             "bias": "דשדוש",
@@ -1229,7 +1230,7 @@
       },
       "facts": [
         {
-          "fact": "למה מניית מטה מכה את אפל, אמזון וגוגל בזמן שמשקיעים חושבים מחדש על מסחר ב-AI",
+          "fact": "למה מניית מטא מכה את אפל, אמזון וגוגל בזמן שמשקיעים חושבים מחדש על מסחר ב-AI",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=39466853781cdf942d0fef3e52da6aebada4726fdad7931122c278d0412bdd59",
           "time": "2026-12-08T12:26:08+00:00"
@@ -1241,7 +1242,7 @@
           "time": "2026-12-08T12:22:21+00:00"
         },
         {
-          "fact": "חודש גרוע היסטורית לאנבידיה. היא הייתה המניה הנרכשת ביותר",
+          "fact": "חודש גרוע היסטורית לאנבידיה. זו הייתה המניה הנקנית ביותר",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=aaf7d71d61b40038d296a7b4648821f3ca5c1d241af58194fb86c4ca2a07a207",
           "time": "2026-12-08T12:10:32+00:00"
@@ -1253,7 +1254,7 @@
           "time": "2026-12-08T11:50:51+00:00"
         },
         {
-          "fact": "אפל: השקת צמד האייפונים בסין עשויה להניע מעל 20% מהצמיחה התוספתית ברבעון הראשון",
+          "fact": "אפל: השקת צמד האייפונים בסין יכולה לייצר מעל 20% מצמיחת ברבעון הראשון",
           "source": "SeekingAlpha",
           "url": "https://finnhub.io/api/news?id=cc375c8dac11d5ef27e7c3aa8a3fca4fea0398fc123ef6e64fa14690668c3377",
           "time": "2026-12-08T06:57:51+00:00"
@@ -1279,9 +1280,6 @@
       ],
       "series": {
         "5m": [
-          348.22,
-          348.18,
-          348.33,
           348.5,
           348.55,
           348.55,
@@ -1298,7 +1296,10 @@
           348.8,
           348.65,
           348.7,
-          348.53
+          348.53,
+          348.73,
+          349.05,
+          348.8
         ],
         "1h": [
           346.74,
@@ -1320,7 +1321,7 @@
           348.13,
           348.55,
           348.8,
-          348.53
+          348.8
         ],
         "1D": [
           350.42,
@@ -1351,8 +1352,8 @@
       "name": "Tesla, Inc.",
       "price": 368.12,
       "changePct": -10.36,
-      "extPct": -1.4,
-      "extPrice": 362.95,
+      "extPct": -1.52,
+      "extPrice": 362.51,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 85,
@@ -1360,8 +1361,8 @@
       "support": 360.31,
       "resistance": 367.2,
       "target": "$355.00 / $360.00",
-      "rsi": 64.11,
-      "ema20": 362.5685,
+      "rsi": 50.19,
+      "ema20": 362.679,
       "probs": {
         "עלייה": 2,
         "עלייה ודשדוש": 3,
@@ -1371,7 +1372,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה רושמת ירידה חדה של מעל 10% ונסחרת מתחת לממוצע הנע ל־1 שעה ול־VWAP, מה שמעיד על לחץ מוכרים משמעותי. מבנה השוק התוך־יומי והשפעת השוק הרחב מצביעים על המשך מומנטום שלילי לסיום היום. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה רושמת ירידה חדה של מעל 10% ונסחרת מתחת לממוצע הנע ל־1 שעה ול־VWAP, מה שמעיד על לחץ מוכרים משמעותי. מבנה השוק התוך־יומי והשפעת השוק הרחב מצביעים על המשך מומנטום שלילי לסיום היום. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
@@ -1388,8 +1389,8 @@
         "risk_score": 55,
         "risk_level": "גבוה",
         "recommended_max_risk": "עד 1%–1.5% מהתיק",
-        "invalidation_below": 359.2,
-        "invalidation_above": 368.31,
+        "invalidation_below": 359.35,
+        "invalidation_above": 368.16,
         "warnings": [
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
           "אירוע מאקרו קרוב: החלטת הפד (2026-12-09) בעוד 1 ימים.",
@@ -1507,31 +1508,31 @@
       },
       "facts": [
         {
-          "fact": "Dow Jones Futures Rise After Nasdaq Nears Bearish Signal; Tesla, Nvidia, Anthropic, CrowdStrike Lead Big Losers",
+          "fact": "חוזים עתידיים בוול סטריט עולים לאחר שנאסד\"ק מתקרב לטריטוריית דובי; טסלה, אנבידיה, אנתרופיק וקראודסטרייק מובילות את הירידות",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=a08f0cd91d945f55c8a2a2034b75fe800e68479be0f9982c3d84a9f13b4302ba",
           "time": "2026-12-08T11:44:20+00:00"
         },
         {
-          "fact": "Stock Futures Rebound As Investors Eye Fed Meeting — NVDA, AVGO, MU, TSLA In Focus",
+          "fact": "חוזים עתידיים על מניות מתאוששים בזמן שמשקיעים ממתינים לפגישת הפד — NVDA, AVGO, MU, TSLA במוקד",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=2a85096f10708f8321332fd098fc06f1ace0ca235cb708d95a38ee1940289d22",
           "time": "2026-12-08T11:40:50+00:00"
         },
         {
-          "fact": "Latest News In Energy Transition - Solar Innovations Drive Growth In Renewable Energy Markets",
+          "fact": "חדשות אחרונות במעבר האנרגיה - חדשנות בסולאר מניעה צמיחה בשווקי האנרגיה המתחדשת",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=ca70f0b77e7683387c681c8361b72a6431dc99e0d9abf05cfc4d7f7449c1a3ba",
           "time": "2026-12-08T11:37:04+00:00"
         },
         {
-          "fact": "Tesla–SpaceX Merger Would Have Created Fifth-Largest Public Bitcoin Treasury",
+          "fact": "מיזוג בין טסלה ל-SpaceX היה יוצר את עתודת הביטקוין הציבורית החמישית בגודלה",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=7de5d058e31756de42557fe27fa265626c89c2d6948444b7751702fe1e1a178b",
           "time": "2026-12-08T11:19:32+00:00"
         },
         {
-          "fact": "Anthropic Will Pay SpaceX “as Much as $3.1 Billion a Month.” That Makes It SpaceX’s Biggest AI Risk",
+          "fact": "אנתרופיק תשלם ל-SpaceX \"עד 3.1 מיליארד דולר בחודש\" – מה שהופך אותה לסיכון הבינה המלאכותית הגדול ביותר של SpaceX",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=988167cb62254123a7fad6a526df60ac90d97d85c28365ae6783a4bd0308b868",
           "time": "2026-12-08T10:35:16+00:00"
@@ -1557,9 +1558,6 @@
       ],
       "series": {
         "5m": [
-          362.59,
-          362.14,
-          361.99,
           360.73,
           360.82,
           361.09,
@@ -1576,7 +1574,10 @@
           362.89,
           363.0,
           363.2,
-          362.95
+          363.12,
+          363.25,
+          363.16,
+          362.51
         ],
         "1h": [
           408.5,
@@ -1598,7 +1599,7 @@
           361.0,
           360.73,
           363.13,
-          362.95
+          362.51
         ],
         "1D": [
           378.05,
@@ -1629,8 +1630,8 @@
       "name": "Microsoft Corporation",
       "price": 458.57,
       "changePct": 1.9,
-      "extPct": 0.55,
-      "extPrice": 461.1,
+      "extPct": 0.38,
+      "extPrice": 460.3,
       "volRatio": "1.0x",
       "category": "עלייה",
       "confidence": 75,
@@ -1638,8 +1639,8 @@
       "support": 460.0,
       "resistance": 462.36,
       "target": "$462.00 / $465.00",
-      "rsi": 52.36,
-      "ema20": 461.2262,
+      "rsi": 27.32,
+      "ema20": 460.9815,
       "probs": {
         "עלייה": 55,
         "עלייה ודשדוש": 20,
@@ -1649,7 +1650,7 @@
         "תנודתי": 0
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי ומציגה עלייה יומית של 1.9% עם תמיכה מעל ה-VWAP. המבנה השעתי החיובי תומך בהמשך מומנטום כלפי מעלה לסיום היום. (עומס זמני ב־Gemini: ReadTimeout) (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי ומציגה עלייה יומית של 1.9% עם תמיכה מעל ה-VWAP. המבנה השעתי החיובי תומך בהמשך מומנטום כלפי מעלה לסיום היום. (עומס זמני ב־Gemini: ReadTimeout) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
@@ -1662,16 +1663,17 @@
         "reasoning": "לקראת פקיעת האופציות ב-9 בדצמבר, המניה מתכנסת סביב אזורי תמיכה והתנגדות חזקים עם ציפייה לפעילות סגירת פוזיציות. חדשות שיתוף הפעולה ב-AI תומכות בסנטימנט אך טווח המסחר צפוי להישאר מוגבל סביב רמת ה-Max Pain."
       },
       "risk_manager": {
-        "risk_score": 67,
-        "risk_level": "גבוה",
-        "recommended_max_risk": "עד 1%–1.5% מהתיק",
-        "invalidation_below": 459.47,
-        "invalidation_above": 462.89,
+        "risk_score": 77,
+        "risk_level": "קריטי",
+        "recommended_max_risk": "עד 0.5%–1% מהתיק",
+        "invalidation_below": 459.5,
+        "invalidation_above": 462.86,
         "warnings": [
           "IV מוגבר (56.8%) — יש להרחיק את נקודת ה-Breakeven.",
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
           "אירוע מאקרו קרוב: החלטת הפד (2026-12-09) בעוד 1 ימים.",
-          "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
+          "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח.",
+          "RSI (27.32) במכירת יתר — סיכון לתיקון חד כלפי מעלה (Short Squeeze)."
         ]
       },
       "event_risk": "⚠️ שים לב: החלטת ריבית הפד (2026-12-09) מתקיימת לפני פקיעת 2026-12-09 ועלולה לייצר תנודתיות חדה.",
@@ -1690,7 +1692,7 @@
         "maxPain": "$472.50",
         "unusual": [
           "Call $457.5 (Vol 1,773 / OI 591)",
-          "Call $462.5 (Vol 1,348 / OI 437)",
+          "Call $452.5 (Vol 1,010 / OI 269)",
           "Put $445.0 (Vol 1,021 / OI 474)"
         ],
         "weekly_expirations": [
@@ -1767,7 +1769,7 @@
             "weekday": "יום ו'",
             "days": 10,
             "pc": 0.34,
-            "iv": 52.2,
+            "iv": 46.6,
             "implied_pct": 5.8,
             "max_pain": 472.5,
             "bias": "תנודתי",
@@ -1780,35 +1782,35 @@
             "ai_reasoning": "לקראת פקיעת האופציות ב-9 בדצמבר, המניה מתכנסת סביב אזורי תמיכה והתנגדות חזקים עם ציפייה לפעילות סגירת פוזיציות. חדשות שיתוף הפעולה ב-AI תומכות בסנטימנט אך טווח המסחר צפוי להישאר מוגבל סביב רמת ה-Max Pain. (מותאם לפקיעת 2026-12-18: טווח אופציות ±5.8%, P/C 0.34)."
           }
         ],
-        "summary": "פקיעה 2026-12-09: Max Pain ב־$472.50, יחס Put/Call 1.23, תנועה משתמעת ±2.8% | חריגות: Call $457.5 (Vol 1,773 / OI 591), Call $462.5 (Vol 1,348 / OI 437), Put $445.0 (Vol 1,021 / OI 474)."
+        "summary": "פקיעה 2026-12-09: Max Pain ב־$472.50, יחס Put/Call 1.23, תנועה משתמעת ±2.8% | חריגות: Call $457.5 (Vol 1,773 / OI 591), Call $452.5 (Vol 1,010 / OI 269), Put $445.0 (Vol 1,021 / OI 474)."
       },
       "facts": [
         {
-          "fact": "אנבידיה, מייקרוסופต, OpenAI ו-Notion מקימות קבוצת שיתוף נתונים לסוכני בינה מלאכותית",
+          "fact": "Nvidia, Microsoft, OpenAI and Notion form AI agent data-sharing group",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=7b6d31d4eebbe73b8ab93bb95af84f1c8ece594231dc68c6d72624f68834fcf4",
           "time": "2026-12-08T11:37:15+00:00"
         },
         {
-          "fact": "\"ש שעון החול\" של OpenAI אוזל בזמן שההכנסות השנתיות תקועות על 50 מיליארד דולר. זו בעיה גדולה עבור מייקרוסופט",
+          "fact": "OpenAI’s “Shot Clock” Is Winding Down as Its Annualized Revenue Stalls at $50 Billion. That’s a Big Problem for Microsoft",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=478b6057b60a23afa2a2d28db54ae7c46e174e25fdd559f5e08933b52e08f795",
           "time": "2026-12-08T11:33:34+00:00"
         },
         {
-          "fact": "מייקרוסופט נפלה ב-18% בחודש, אך אנליסט טוען שהלקוחות שלה לא הולכים לשום מקום",
+          "fact": "Microsoft Has Fallen 18% in a Month, but One Analyst Says Its Customers Aren’t Going Anywhere",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=0a4a754f54106f2ab115f1e7e6d0bb8d1ea0c1fff11589c0459e94ca50bef303",
           "time": "2026-12-08T11:17:43+00:00"
         },
         {
-          "fact": "עדכון: שיחות בשוק: אנבידיה, מייקרוסופט ו-OpenAI מקימות קונסורציום לקידום שיתוף נתונים בין סוכני AI",
+          "fact": "Update: Market Chatter: Nvidia, Microsoft, OpenAI Form Consortium to Boost Data Sharing Across AI Agents",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=3cb2235ba6c6706435e6137e8ff307ede6068b450cade305908b8dd134ef2ad1",
           "time": "2026-12-08T11:09:05+00:00"
         },
         {
-          "fact": "2 מניות בינה מלאכותית שכדאי לצבור לפני שחמש ענקיות הענן יוציאו 1.2 טריליון דולר על תשתיות AI ב-2027",
+          "fact": "2 AI Stocks to Load Up On Before the Big 5 Hyperscalers Spend $1.2 Trillion on AI Infrastructure in 2027",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=ac023167a838525c60427b21f2c0e8565576e7149488f17b6a6c6ce3045f6b95",
           "time": "2026-12-08T10:05:01+00:00"
@@ -1834,9 +1836,6 @@
       ],
       "series": {
         "5m": [
-          460.16,
-          460.03,
-          460.0,
           460.1,
           460.65,
           460.92,
@@ -1853,7 +1852,10 @@
           460.92,
           461.29,
           461.1,
-          461.1
+          460.5,
+          460.62,
+          460.45,
+          460.3
         ],
         "1h": [
           451.2,
@@ -1875,7 +1877,7 @@
           460.0,
           460.65,
           460.92,
-          461.1
+          460.3
         ],
         "1D": [
           544.13,
@@ -1906,44 +1908,44 @@
       "name": "Advanced Micro Devices, Inc.",
       "price": 428.69,
       "changePct": -4.98,
-      "extPct": 2.12,
-      "extPrice": 437.77,
+      "extPct": 1.56,
+      "extPrice": 435.38,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-08T11:16:32.819845+00:00",
-      "support": 438.04,
+      "support": 436.5,
       "resistance": 442.8263,
-      "target": "$424.00 / $428.00",
-      "rsi": 44.38,
-      "ema20": 439.2706,
+      "target": "$420.00 / $425.00",
+      "rsi": 31.82,
+      "ema20": 438.4587,
       "probs": {
         "עלייה": 5,
-        "עלייה ודשדוש": 5,
-        "דשדוש": 10,
-        "ירידה ודשדוש": 15,
-        "ירידה": 60,
-        "תנודתי": 5
+        "עלייה ודשדוש": 10,
+        "דשדוש": 15,
+        "ירידה ודשדוש": 20,
+        "ירידה": 40,
+        "תנודתי": 10
       },
-      "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מתחת לממוצע נע אקספוננציאלי לשעה (EMA20) ומתחת ל־VWAP לאחר ירידה יומית משמעותית של כמעט 5%. לחץ המכירות בשוק הרחב ובמגזר השבבים ממשיך להכביד על המחיר כלפי מטה. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503)",
+      "model_used": "gemini-flash-lite-latest",
+      "reasoning": "המניה ממשיכה להיסחר מתחת ל־EMA20 השעתי ול־VWAP לאחר ירידה יומית חדה של קרוב ל־5%, מה שמעיד על המשך לחץ דובי בטווח הקצר. מבנה השוק השעתי והירידה ברחבי סקטۆر השבבים תומכים בהמשך התנועה השלילית לקראת סוף היום.",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
         "confidence": 70,
-        "expected_range": "$420.00 - $445.00",
+        "expected_range": "$410.00 - $440.00",
         "catalysts": [
-          "חריגות פתוחות באופציות פוט וקול סביב אזור 430$ ו־427.5$",
-          "לחץ רוחבי במגזר השבבים וירידות בנאסד\"ק"
+          "לחץ מכירות בסקטۆر השבבים והנאסד\"ק",
+          "רמות פקיעה סביב מדד ה־Max Pain ב־$430"
         ],
-        "reasoning": "למרות עניין מצד גופים מוסדיים ורכישות של ARK Invest, תמונת המקרו והמומנטום השלילי הקճצר טווח מייצרים תנודתיות גבוהה לקראת פקיעת האופציות הקרובה ב־9 בדצמבר."
+        "reasoning": "למרות רכישות מצד גופים כמו ARK Invest והרחבת שיתוף הפעולה עם HPE, השוק נמצא תחת לחץ מאקרו ורוח נגדית בסקטۆر השבבים. לקראת הפפקיעה ב־9 בדצמבר, המחיר צפוי להתרכז סביב אזור ה־Max Pain תוך תנודתיות משמעותית."
       },
       "risk_manager": {
         "risk_score": 80,
         "risk_level": "קריטי",
         "recommended_max_risk": "עד 0.5%–1% מהתיק",
-        "invalidation_below": 436.91,
-        "invalidation_above": 443.96,
+        "invalidation_below": 435.49,
+        "invalidation_above": 443.83,
         "warnings": [
           "תנודתיות גלומה גבוהה מאוד (IV 144.4%) — סיכון קפיצה חד-יומית.",
           "מדד הפחד VIX גבוה (22.22) — שוק תנודתי, מומלץ להקטין גודל פוזיציה.",
@@ -1968,7 +1970,6 @@
         "unusual": [
           "Call $427.5 (Vol 2,151 / OI 364)",
           "Call $420.0 (Vol 509 / OI 73)",
-          "Put $420.0 (Vol 1,462 / OI 350)",
           "Put $427.5 (Vol 825 / OI 275)"
         ],
         "weekly_expirations": [
@@ -1980,31 +1981,31 @@
             "iv": 144.4,
             "implied_pct": 6.1,
             "max_pain": 430.0,
-            "bias": "דשדוש",
+            "bias": "ירידה ודשדוש",
             "ai_confidence": 70,
-            "ai_range": "$420.00 - $445.00",
+            "ai_range": "$410.00 - $440.00",
             "ai_catalysts": [
-              "חריגות פתוחות באופציות פוט וקול סביב אזור 430$ ו־427.5$",
-              "לחץ רוחבי במגזר השבבים וירידות בנאסד\"ק"
+              "יחס Put/Call של 1.09 המעיד על זהירות",
+              "Max Pain ב־$430"
             ],
-            "ai_reasoning": "למרות עניין מצד גופים מוסדיים ורכישות של ARK Invest, תמונת המקרו והמומנטום השלילי הקճצר טווח מייצרים תנודתיות גבוהה לקראת פקיעת האופציות הקרובה ב־9 בדצמבר."
+            "ai_reasoning": "התנודתיות הגבוהה בסקטۆر השבבים יחד עם ירידות הרוחב בשוק מושכות את המניה מטה. אפשרויות הפקיעה הקרובות מצביעות על התכנסות סביב אזור ה־430 דולר."
           },
           {
             "expiration": "2026-12-11",
             "weekday": "יום ו'",
             "days": 3,
             "pc": 0.8,
-            "iv": 136.5,
+            "iv": 135.0,
             "implied_pct": 8.6,
             "max_pain": 450.0,
-            "bias": "תנודתי",
-            "ai_confidence": 70,
-            "ai_range": "$391.82 – $465.56 (±8.6%)",
+            "bias": "עלייה ודשדוש",
+            "ai_confidence": 60,
+            "ai_range": "$420.00 - $460.00",
             "ai_catalysts": [
-              "חריגות פתוחות באופציות פוט וקול סביב אזור 430$ ו־427.5$",
-              "לחץ רוחבי במגזר השבבים וירידות בנאסד\"ק"
+              "יחס Put/Call נמוך של 0.8",
+              "הרחבת שיתופי פעולה בתחום ה־AI"
             ],
-            "ai_reasoning": "למרות עניין מצד גופים מוסדיים ורכישות של ARK Invest, תמונת המקרו והמומנטום השלילי הקճצר טווח מייצרים תנודתיות גבוהה לקראת פקיעת האופציות הקרובה ב־9 בדצמבר. (מותאם לפקיעת 2026-12-11: טווח אופציות ±8.6%, P/C 0.8)."
+            "ai_reasoning": "בטווח של מספר ימים, המשקיעים עשויים לזהות הזדמנות רכישה בירידות על רקע שיתופי הפעולה של AMD בתחום הענן והבינה המלאכותית. המדדים תומכים בתיאבון מסוים לחזרה לרמות גבוהות יותר."
           },
           {
             "expiration": "2026-12-14",
@@ -2015,13 +2016,13 @@
             "implied_pct": 9.8,
             "max_pain": 460.0,
             "bias": "תנודתי",
-            "ai_confidence": 70,
-            "ai_range": "$386.68 – $470.7 (±9.8%)",
+            "ai_confidence": 55,
+            "ai_range": "$415.00 - $465.00",
             "ai_catalysts": [
-              "חריגות פתוחות באופציות פוט וקול סביב אזור 430$ ו־427.5$",
-              "לחץ רוחבי במגזר השבבים וירידות בנאסד\"ק"
+              "רמות IV גבוהות סביב 112%",
+              "התלבטות השוק לגבי סיכוני סין ויצוא"
             ],
-            "ai_reasoning": "למרות עניין מצד גופים מוסדיים ורכישות של ARK Invest, תמונת המקרו והמומנטום השלילי הקճצר טווח מייצרים תנודתיות גבוהה לקראת פקיעת האופציות הקרובה ב־9 בדצמבר. (מותאם לפקיעת 2026-12-14: טווח אופציות ±9.8%, P/C 0.87)."
+            "ai_reasoning": "האנליסטים מציינים כי סיכוני היצוא של AMD לסין צרים יחסית לעומת מתחרות, אך הסנטימנט הכללי נותר הפכפך. התנודתיות תימשך ככל שהשוק יבחן את רמות התמיכה לטווח הבינוני."
           },
           {
             "expiration": "2026-12-16",
@@ -2031,62 +2032,62 @@
             "iv": 110.4,
             "implied_pct": 10.7,
             "max_pain": 460.0,
-            "bias": "תנודתי",
-            "ai_confidence": 70,
-            "ai_range": "$382.82 – $474.56 (±10.7%)",
+            "bias": "עלייה ודשדוש",
+            "ai_confidence": 60,
+            "ai_range": "$425.00 - $470.00",
             "ai_catalysts": [
-              "חריגות פתוחות באופציות פוט וקול סביב אזור 430$ ו־427.5$",
-              "לחץ רוחבי במגזר השבבים וירידות בנאסד\"ק"
+              "השקעות מוסדיות מתמשכות כגון רכישות ARK",
+              "התייצבות פוטנציאלית של מדדי הטכנולוגיה"
             ],
-            "ai_reasoning": "למרות עניין מצד גופים מוסדיים ורכישות של ARK Invest, תמונת המקרו והמומנטום השלילי הקճצר טווח מייצרים תנודתיות גבוהה לקראת פקיעת האופציות הקרובה ב־9 בדצמבר. (מותאם לפקיעת 2026-12-16: טווח אופציות ±10.7%, P/C 0.62)."
+            "ai_reasoning": "ציפייה להתאוששות הדרגתית ככל שהשפעות החדשות השליליות יתעכלו על ידי השוק. נתוני המאקרו והריבית היציבים יחסית תומכים בחזרת הקונים לקראת אמצע החודש."
           },
           {
             "expiration": "2026-12-18",
             "weekday": "יום ו'",
             "days": 10,
             "pc": 0.86,
-            "iv": 108.9,
+            "iv": 108.2,
             "implied_pct": 12.3,
             "max_pain": 400.0,
             "bias": "תנודתי",
-            "ai_confidence": 70,
-            "ai_range": "$375.96 – $481.42 (±12.3%)",
+            "ai_confidence": 50,
+            "ai_range": "$400.00 - $480.00",
             "ai_catalysts": [
-              "חריגות פתוחות באופציות פוט וקול סביב אזור 430$ ו־427.5$",
-              "לחץ רוחבי במגזר השבבים וירידות בנאסד\"ק"
+              "רמות IV של כ־108%",
+              "חוסר וודאות במאקרו לקראת סוף השנה"
             ],
-            "ai_reasoning": "למרות עניין מצד גופים מוסדיים ורכישות של ARK Invest, תמונת המקרו והמומנטום השלילי הקճצר טווח מייצרים תנודתיות גבוהה לקראת פקיעת האופציות הקרובה ב־9 בדצמבר. (מותאם לפקיעת 2026-12-18: טווח אופציות ±12.3%, P/C 0.86)."
+            "ai_reasoning": "הקרבה לסוף השנה והשפעות מדדי המאקרו כמו תשואות האג\"ח יוצרות תמונה מעורבת. פקיעה זו מציגה טווח רחב ומאפייני תנודתיות גבוהה."
           }
         ],
-        "summary": "פקיעה 2026-12-09: Max Pain ב־$430.00, יחס Put/Call 1.09, תנועה משתמעת ±6.1% | חריגות: Call $427.5 (Vol 2,151 / OI 364), Call $420.0 (Vol 509 / OI 73), Put $420.0 (Vol 1,462 / OI 350), Put $427.5 (Vol 825 / OI 275)."
+        "summary": "פקיעה 2026-12-09: Max Pain ב־$430.00, יחס Put/Call 1.09, תנועה משתמעת ±6.1% | חריגות: Call $427.5 (Vol 2,151 / OI 364), Call $420.0 (Vol 509 / OI 73), Put $427.5 (Vol 825 / OI 275)."
       },
       "facts": [
         {
-          "fact": "How Juniper Integration At HPE Has Changed Its Investment Story",
+          "fact": "כיצד האינטגרציה של ג'וניפר ב־HPE שינתה את סיפור ההשקעה שלה",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=75ecf0a305ea66ea1bef96d08dbdf7ead942ad88a2c4c7209ccc8668ac6bd6ad",
           "time": "2026-12-08T11:12:27+00:00"
         },
         {
-          "fact": "Is AMD Stock's Slide A Bargain Or A Warning?",
+          "fact": "האם הירידה במניית AMD היא מציאה או אזהרה?",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=ab8d61a34af78d9c190d4e015d1886fa510cc91c4eb6bc167f3318dd92b863d5",
           "time": "2026-12-08T11:01:00+00:00"
         },
         {
-          "fact": "Stock Market Today: Nvidia's (NVDA) Slide Deepens and Tesla (TSLA) Loses Its SpaceX (SPCX) Lifeline as Chips Drag the Nasdaq Lower",
+          "fact": "בורסת המניות היום: הנפילה של אנבידיה מעמיקה וטסלה מאבדת את קו החיים של ספייס אקס בזמן שחברות השבבים גוררות את נאסד\"ק מטה",
           "source": "ChartMill",
           "url": "https://finnhub.io/api/news?id=d1892178b68cb5400bc0674bf874bb39e700c78c47067507543b5c355334bc51",
           "time": "2026-12-08T10:24:41+00:00"
         },
         {
-          "fact": "Is AMD Stock Facing a China Problem Like Nvidia? Analysts Say No",
+          "fact": "האם מניית AMD מתמודדת עם בעיית סין כמו אנבידיה? האנליסטים אומרים שלא",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=a55f22259a4751c035c54575ed91875531d6454452ab1a38d9a635b107c7a168",
           "time": "2026-12-08T05:04:00+00:00"
         },
         {
-          "fact": "Cathie Wood’s ARK Invest Buys AMD Shares Worth Over $7M: Advanced Micro Devices Expands Into Physical AI With Robotec Deal",
+          "fact": "קאת'י ווד וקרן ARK Invest קונות מניות AMD בשווי של למעלה מ־7 מיליון דולר: Advanced Micro Devices מתרחבת לבינה מלאכותית פיזית עם עסקי Robotec",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=213237c654503aec3234869ffbf53bc2fc5752b1db9caddae27eb2ba940c7a1d",
           "time": "2026-12-08T04:35:51+00:00"
@@ -2112,9 +2113,6 @@
       ],
       "series": {
         "5m": [
-          441.75,
-          441.1,
-          440.8,
           441.5,
           439.0,
           438.9,
@@ -2131,7 +2129,10 @@
           438.65,
           438.8,
           438.9,
-          437.77
+          437.32,
+          437.01,
+          436.56,
+          435.38
         ],
         "1h": [
           441.0,
@@ -2153,7 +2154,7 @@
           438.0,
           441.5,
           439.96,
-          437.77
+          435.38
         ],
         "1D": [
           508.58,
@@ -2182,63 +2183,83 @@
   ],
   "alerts": [
     {
-      "id": "BE_1796735788486",
+      "id": "BE_1796736657399",
       "symbol": "BE",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $195.0 (Vol 2,937 / OI 562)",
-      "timestamp_utc": "2026-12-08T13:16:28.486398+00:00",
+      "timestamp_utc": "2026-12-08T13:30:57.399398+00:00",
       "read": false
     },
     {
-      "id": "NVDA_1796735794054",
+      "id": "BE_1796736657399",
+      "symbol": "BE",
+      "type": "breakout",
+      "severity": "high",
+      "title": "טריגר כמותי: rsi_oversold",
+      "detail": "BE במחיר $195.27 | יחס נפח 1.0x",
+      "timestamp_utc": "2026-12-08T13:30:57.399408+00:00",
+      "read": false
+    },
+    {
+      "id": "NVDA_1796736662605",
       "symbol": "NVDA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $120.0 (Vol 2,978 / OI 264), Call $116.0 (Vol 2,369 / OI 183), Put $114.0 (Vol 784 / OI 349)",
-      "timestamp_utc": "2026-12-08T13:16:34.054351+00:00",
+      "timestamp_utc": "2026-12-08T13:31:02.605126+00:00",
       "read": false
     },
     {
-      "id": "AAPL_1796735803702",
+      "id": "AAPL_1796736669821",
       "symbol": "AAPL",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Put $352.5 (Vol 1,310 / OI 356)",
-      "timestamp_utc": "2026-12-08T13:16:43.702023+00:00",
+      "timestamp_utc": "2026-12-08T13:31:09.821724+00:00",
       "read": false
     },
     {
-      "id": "MSFT_1796735816810",
+      "id": "MSFT_1796736684923",
       "symbol": "MSFT",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $457.5 (Vol 1,773 / OI 591), Call $462.5 (Vol 1,348 / OI 437), Put $445.0 (Vol 1,021 / OI 474)",
-      "timestamp_utc": "2026-12-08T13:16:56.810215+00:00",
+      "detail": "Call $457.5 (Vol 1,773 / OI 591), Call $452.5 (Vol 1,010 / OI 269), Put $445.0 (Vol 1,021 / OI 474)",
+      "timestamp_utc": "2026-12-08T13:31:24.923506+00:00",
       "read": false
     },
     {
-      "id": "AMD_1796735824538",
+      "id": "MSFT_1796736684923",
+      "symbol": "MSFT",
+      "type": "breakout",
+      "severity": "high",
+      "title": "טריגר כמותי: rsi_oversold",
+      "detail": "MSFT במחיר $458.57 | יחס נפח 1.0x",
+      "timestamp_utc": "2026-12-08T13:31:24.923517+00:00",
+      "read": false
+    },
+    {
+      "id": "AMD_1796736696436",
       "symbol": "AMD",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $427.5 (Vol 2,151 / OI 364), Call $420.0 (Vol 509 / OI 73), Put $420.0 (Vol 1,462 / OI 350), Put $427.5 (Vol 825 / OI 275)",
-      "timestamp_utc": "2026-12-08T13:17:04.538450+00:00",
+      "detail": "Call $427.5 (Vol 2,151 / OI 364), Call $420.0 (Vol 509 / OI 73), Put $427.5 (Vol 825 / OI 275)",
+      "timestamp_utc": "2026-12-08T13:31:36.436074+00:00",
       "read": false
     },
     {
-      "id": "AMD_1796735824538",
+      "id": "AMD_1796736696436",
       "symbol": "AMD",
       "type": "breakout",
       "severity": "high",
       "title": "טריגר כמותי: breakdown_below_support",
       "detail": "AMD במחיר $428.69 | יחס נפח 1.0x",
-      "timestamp_utc": "2026-12-08T13:17:04.538460+00:00",
+      "timestamp_utc": "2026-12-08T13:31:36.436091+00:00",
       "read": false
     }
   ]
