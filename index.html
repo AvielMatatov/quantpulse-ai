@@ -216,128 +216,55 @@
           </div>
         </div>
 
-        <!-- Detailed Stock Analysis Column -->
+        <!-- Detailed Stock Analysis Column (Clean Expiration-First Layout) -->
         <div class="lg:col-span-8 space-y-5" id="stock-detail-panel">
-          <!-- Header & 5-Category Forecast Banner -->
-          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
-            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
+
+          <!-- 1. HERO CARD: Price + Expiration Trend & Weekly Map -->
+          <div class="bg-slate-900/80 border border-blue-500/35 rounded-2xl p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
                   <h1 id="detail-symbol" class="text-2xl font-bold text-white mono">NVDA</h1>
                   <span id="detail-name" class="text-sm text-slate-400">NVIDIA Corporation</span>
-                  <span id="detail-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">עלייה</span>
+                  <span id="exp-badge" class="px-3 py-1 rounded-full text-xs font-bold border bg-slate-700/60 text-slate-300 border-slate-600">דשדוש</span>
                   <span id="detail-locked-since" class="text-[11px] text-slate-400"></span>
                 </div>
                 <div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-400">
                   <span>מחיר: <strong id="detail-price" class="text-white mono text-sm">$142.60</strong></span>
                   <span>מוקדם/מאוחר: <strong id="detail-ext" class="text-emerald-400 mono">+1.45% ($144.67)</strong></span>
-                  <span>יחס נפח: <strong id="detail-vol-ratio" class="text-blue-300 mono">1.85x</strong></span>
-                  <span>רמת ביטחון: <strong id="detail-confidence" class="text-white mono">78%</strong></span>
+                  <span>פקיעה נבחרת: <strong id="exp-date" class="text-blue-300 mono">קרובה</strong></span>
+                  <span>ביטחון: <strong id="exp-conf" class="text-white mono">60%</strong></span>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800" id="timeframe-switcher">
-                <button data-tf="5m" class="tf-btn px-2.5 py-1 rounded text-xs font-medium bg-blue-600 text-white mono">5m</button>
-                <button data-tf="1h" class="tf-btn px-2.5 py-1 rounded text-xs font-medium text-slate-400 hover:text-white mono">1h</button>
-                <button data-tf="1D" class="tf-btn px-2.5 py-1 rounded text-xs font-medium text-slate-400 hover:text-white mono">1D</button>
-              </div>
-            </div>
-
-            <!-- Interactive Chart Container -->
-            <div class="mt-4 relative h-64 sm:h-72">
-              <canvas id="priceChart"></canvas>
-            </div>
-
-            <!-- Technical Levels Strip -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-800 text-xs">
-              <div>
-                <span class="text-slate-400 block">תמיכה קרובה</span>
-                <span id="detail-support" class="text-emerald-400 font-semibold mono text-sm">$138.20</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block">התנגדות קרובה</span>
-                <span id="detail-resistance" class="text-rose-400 font-semibold mono text-sm">$145.00</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block">יעד מחיר (בסיס / שורי)</span>
-                <span id="detail-target" class="text-blue-300 font-semibold mono text-sm">$148.50 / $154.00</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block">RSI (14) / EMA20</span>
-                <span id="detail-rsi-ema" class="text-slate-200 font-semibold mono text-sm">61.4 / $139.80</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 5-Category Probability Distribution + Options Analysis -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
-              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
-                <i data-lucide="compass" class="w-4 h-4 text-blue-400"></i>
-                התפלגות הסתברויות (5 קטגוריות)
-              </h3>
-              <div id="prob-bars" class="space-y-2.5"></div>
-              <p id="detail-reasoning" class="text-xs text-slate-300 leading-relaxed mt-4 pt-3 border-t border-slate-800"></p>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
-              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
-                <i data-lucide="layers" class="w-4 h-4 text-teal-400"></i>
-                ניתוח שוק האופציות (TradeStation Chain)
-              </h3>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                  <span class="text-slate-400 block">יחס Put / Call</span>
-                  <span id="opt-pc" class="text-base font-bold text-white mono">0.62</span>
-                </div>
-                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                  <span class="text-slate-400 block">תנודתיות גלומה (IV)</span>
-                  <span id="opt-iv" class="text-base font-bold text-amber-300 mono">44.2%</span>
-                </div>
-                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                  <span class="text-slate-400 block">טווח תנועה משתמע</span>
-                  <span id="opt-implied" class="text-base font-bold text-blue-300 mono">±4.8%</span>
-                </div>
-                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                  <span class="text-slate-400 block">Max Pain / חריגות</span>
-                  <span id="opt-maxpain" class="text-base font-bold text-emerald-300 mono">$140 · Call Sweep</span>
-                </div>
-              </div>
-              <div id="opt-summary" class="text-xs text-slate-300 mt-3 leading-relaxed"></div>
-            </div>
-          </div>
-
-          <!-- Expiration Horizon Forecast Card -->
-          <div class="bg-slate-900/80 border border-blue-500/30 rounded-xl p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="font-bold text-white text-sm flex items-center gap-2">
-                <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-400"></i>
-                תחזית כיוון עד הפקיעה הקרובה (<span id="exp-date" class="mono text-blue-300">קרובה</span>)
-              </h3>
               <div class="flex items-center gap-2">
-                <span id="exp-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-slate-700/60 text-slate-300 border-slate-600">דשדוש</span>
-                <span class="text-xs text-slate-400">ביטחון: <strong id="exp-conf" class="text-white mono">60%</strong></span>
+                <span id="risk-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-500/20 text-amber-300 border-amber-500/30">סיכון: בינוני</span>
+                <span class="hidden" id="risk-score">45/100</span>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300 mb-3">
-              <span>טווח צפוי עד הפקיעה: <strong id="exp-range" class="text-blue-300 mono">$138 – $150</strong></span>
-            </div>
-            <p id="exp-reasoning" class="text-xs text-slate-200 leading-relaxed mb-3"></p>
-            <div id="exp-catalysts" class="flex flex-wrap gap-2 mb-3"></div>
-            <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 mb-3"></div>
 
-            <!-- Stock Multi-Expiration Table (Mon-to-Mon) -->
-            <div id="stock-weekly-wrap" class="mt-3 pt-3 border-t border-slate-800 hidden">
-              <div class="text-xs font-semibold text-slate-200 mb-2">מפת פקיעות קרובות למניה (טווח שני עד שני)</div>
+            <div class="mt-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">טווח צפוי עד הפקיעה: <strong id="exp-range" class="text-blue-300 mono text-sm">$138 – $150</strong></span>
+                <span class="text-slate-400">יעד יומי: <strong id="detail-target" class="text-slate-200 mono">$148.50</strong></span>
+              </div>
+              <p id="exp-reasoning" class="text-sm text-slate-200 leading-relaxed"></p>
+              <div id="exp-catalysts" class="flex flex-wrap gap-2"></div>
+              <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200"></div>
+            </div>
+
+            <!-- Weekly Expirations Table (Mon-to-Mon) -->
+            <div id="stock-weekly-wrap" class="mt-4 pt-4 border-t border-slate-800 hidden">
+              <div class="text-xs font-semibold text-slate-200 mb-2">בחר תאריך פקיעה (משני עד שני) לצפייה במגמה:</div>
               <div class="overflow-x-auto">
-                <table class="w-full text-right text-[11px]">
+                <table class="w-full text-right text-xs">
                   <thead>
                     <tr class="border-b border-slate-800 text-slate-400">
-                      <th class="py-1.5 px-1.5">תאריך</th>
-                      <th class="py-1.5 px-1.5">יום</th>
-                      <th class="py-1.5 px-1.5">Max Pain</th>
-                      <th class="py-1.5 px-1.5">P/C</th>
-                      <th class="py-1.5 px-1.5">טווח</th>
-                      <th class="py-1.5 px-1.5">כיוון</th>
+                      <th class="py-1.5 px-2">תאריך</th>
+                      <th class="py-1.5 px-2">יום</th>
+                      <th class="py-1.5 px-2">Max Pain</th>
+                      <th class="py-1.5 px-2">P/C</th>
+                      <th class="py-1.5 px-2">טווח</th>
+                      <th class="py-1.5 px-2">מגמה</th>
                     </tr>
                   </thead>
                   <tbody id="stock-weekly-table" class="divide-y divide-slate-800/60"></tbody>
@@ -346,8 +273,8 @@
             </div>
 
             <!-- Breakeven / Spread Probability Calculator -->
-            <div class="mt-3 pt-3 border-t border-slate-800">
-              <div class="text-xs font-semibold text-slate-200 mb-2">מחשבון הסתברות לנקודת רווח (Spread Breakeven)</div>
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <div class="text-xs font-semibold text-slate-200 mb-2">בדיקת סיכוי לנקודת רווח בספרד (Breakeven)</div>
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                 <select id="be-direction" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
                   <option value="below">מתחת לנקודת רווח (Bear Call / Put)</option>
@@ -361,55 +288,107 @@
             </div>
           </div>
 
-          <!-- Risk Manager Agent Card -->
-          <div class="bg-slate-900/80 border border-rose-500/30 rounded-xl p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="font-bold text-white text-sm flex items-center gap-2">
-                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
-                סוכן ניהול סיכונים (Risk Manager)
-              </h3>
-              <div class="flex items-center gap-2">
-                <span id="risk-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-amber-500/20 text-amber-300 border-amber-500/30">סיכון: בינוני</span>
-                <span class="text-xs text-slate-400">ציון: <strong id="risk-score" class="text-white mono">45/100</strong></span>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-3">
-              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                <span class="text-slate-400 block">הקצאת סיכון מומלצת</span>
-                <span id="risk-max-alloc" class="font-semibold text-white">עד 2% מהתיק</span>
-              </div>
-              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                <span class="text-slate-400 block">ביטול מגמה עולה (Stop)</span>
-                <span id="risk-inv-below" class="font-semibold text-emerald-400 mono">$136.50</span>
-              </div>
-              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-                <span class="text-slate-400 block">ביטול מגמה יורדת (Stop)</span>
-                <span id="risk-inv-above" class="font-semibold text-rose-400 mono">$146.50</span>
-              </div>
-            </div>
-            <ul id="risk-warnings-list" class="space-y-1 text-xs text-amber-200/90 list-disc list-inside mb-3"></ul>
-            <div class="pt-3 border-t border-slate-800">
-              <div class="text-xs font-semibold text-slate-200 mb-2">מחשבון גודל פוזיציה בטוח לספרד (Position Sizing)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                <input id="pos-portfolio" type="number" value="10000" placeholder="גודל תיק ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
-                <input id="pos-risk-pct" type="number" step="0.5" value="2" placeholder="סיכון מקס' (%)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
-                <input id="pos-spread-loss" type="number" value="350" placeholder="הפסד מקס' לחוזה ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
-              </div>
-              <div id="pos-result" class="mt-2 text-xs text-slate-300"></div>
-            </div>
-          </div>
-
-          <!-- Verified Facts vs Model Forecast -->
-          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+          <!-- 2. WHAT'S AFFECTING THE STOCK: Translated News & SEC Filings -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-white text-sm flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-                עובדות מאומתות ומקורות (נפרד מהתחזית)
+                <i data-lucide="newspaper" class="w-4 h-4 text-emerald-400"></i>
+                חדשות מתורגמות, דוחות SEC ומה משפיע עכשיו
               </h3>
-              <span class="text-[11px] text-slate-400">כולל חותמת זמן וקישור למקור</span>
+              <span class="text-[11px] text-slate-400">מאומת עם קישורים למקור</span>
             </div>
             <div id="verified-facts-list" class="space-y-2.5"></div>
           </div>
+
+          <!-- 3. COMPACT KEY METRICS & RISK SUMMARY -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 block">Put / Call</span>
+                <span id="opt-pc" class="text-base font-bold text-white mono">0.62</span>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 block">IV / טווח צפוי</span>
+                <span id="opt-iv" class="text-sm font-bold text-amber-300 mono">44.2%</span>
+                <span id="opt-implied" class="text-xs text-blue-300 mono mr-1">±4.8%</span>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 block">Max Pain / חריגות</span>
+                <span id="opt-maxpain" class="text-sm font-bold text-emerald-300 mono">$140</span>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-400 block">המלצת סיכון</span>
+                <span id="risk-max-alloc" class="text-sm font-bold text-white">עד 2% מהתיק</span>
+              </div>
+            </div>
+            <p id="opt-summary" class="text-xs text-slate-400 mt-2.5"></p>
+            <ul id="risk-warnings-list" class="mt-2 space-y-1 text-xs text-amber-200/90 list-disc list-inside"></ul>
+          </div>
+
+          <!-- 4. COLLAPSIBLE ADVANCED TECHNICALS, CHART & POSITION SIZER -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+            <button id="btn-toggle-advanced" type="button" class="w-full px-5 py-3.5 flex items-center justify-between text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-400"></i>
+                גרף מחיר, ניתוח תוך־יומי ומחשבון גודל פוזיציה (מתקדם)
+              </span>
+              <span id="advanced-arrow" class="mono">▾ פתח</span>
+            </button>
+
+            <div id="advanced-panel" class="hidden p-5 pt-2 border-t border-slate-800 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-slate-400">מגמת היום:</span>
+                  <span id="detail-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">עלייה</span>
+                  <span class="text-slate-400">ביטחון: <strong id="detail-confidence" class="text-white mono">78%</strong></span>
+                  <span class="text-slate-400">נפח: <strong id="detail-vol-ratio" class="text-blue-300 mono">1.85x</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800" id="timeframe-switcher">
+                  <button data-tf="5m" class="tf-btn px-2.5 py-1 rounded text-xs font-medium bg-blue-600 text-white mono">5m</button>
+                  <button data-tf="1h" class="tf-btn px-2.5 py-1 rounded text-xs font-medium text-slate-400 hover:text-white mono">1h</button>
+                  <button data-tf="1D" class="tf-btn px-2.5 py-1 rounded text-xs font-medium text-slate-400 hover:text-white mono">1D</button>
+                </div>
+              </div>
+
+              <div class="relative h-60 sm:h-64">
+                <canvas id="priceChart"></canvas>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <span class="text-slate-400 block">תמיכה / Stop עולה</span>
+                  <span id="detail-support" class="text-emerald-400 font-semibold mono">$138.20</span>
+                  <span id="risk-inv-below" class="text-slate-400 mono block text-[11px]">$136.50</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">התנגדות / Stop יורדת</span>
+                  <span id="detail-resistance" class="text-rose-400 font-semibold mono">$145.00</span>
+                  <span id="risk-inv-above" class="text-slate-400 mono block text-[11px]">$146.50</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">RSI (14) / EMA20</span>
+                  <span id="detail-rsi-ema" class="text-slate-200 font-semibold mono">61.4 / $139.80</span>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-semibold text-white text-xs mb-2">התפלגות הסתברויות להיום</h4>
+                <div id="prob-bars" class="space-y-2"></div>
+                <p id="detail-reasoning" class="text-xs text-slate-300 leading-relaxed mt-3"></p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-800">
+                <div class="text-xs font-semibold text-slate-200 mb-2">מחשבון גודל פוזיציה בטוח לספרד (Position Sizing)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <input id="pos-portfolio" type="number" value="10000" placeholder="גודל תיק ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+                  <input id="pos-risk-pct" type="number" step="0.5" value="2" placeholder="סיכון מקס' (%)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+                  <input id="pos-spread-loss" type="number" value="350" placeholder="הפסד מקס' לחוזה ($)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white mono">
+                </div>
+                <div id="pos-result" class="mt-2 text-xs text-slate-300"></div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -1643,6 +1622,19 @@ ${JSON.stringify(curStock)}
       appendChatMessage("assistant", ans);
     } catch {
       appendChatMessage("assistant", "שגיאה בפנייה ל-Gemini. בדוק שהמפתח תקין.");
+    }
+  });
+
+  // Toggle Advanced Technicals Panel
+  document.getElementById("btn-toggle-advanced")?.addEventListener("click", () => {
+    const panel = document.getElementById("advanced-panel");
+    const arrow = document.getElementById("advanced-arrow");
+    if (!panel) return;
+    const isHidden = panel.classList.toggle("hidden");
+    if (arrow) arrow.textContent = isHidden ? "▾ פתח" : "▴ סגור";
+    if (!isHidden) {
+      const cur = appState.stocks.find((x) => x.symbol === appState.selectedSymbol) || appState.stocks[0];
+      if (cur) renderPriceChart(cur);
     }
   });
 
