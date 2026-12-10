@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-10T00:31:23.293092+00:00",
+  "generated_at_utc": "2026-12-10T00:46:09.867042+00:00",
   "session_policy": "after_hours",
   "token_usage": {
     "date": "2026-12-10",
@@ -306,13 +306,13 @@
     "XLV": -0.7
   },
   "scheduler_logs": [
-    "[00:30] NBIS: מחיר $100.11 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[00:30] BE: מחיר $193.59 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[00:30] NVDA: מחיר $132.82 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[00:31] AAPL: מחיר $352.27 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[00:31] TSLA: מחיר $349.02 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[00:31] MSFT: מחיר $457.89 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[00:31] AMD: מחיר $437.85 | הפעלת Gemini (scheduled_checkpoint_with_delta)"
+    "[00:45] NBIS: מחיר $100.11 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[00:45] BE: מחיר $193.59 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[00:45] NVDA: מחיר $132.82 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[00:45] AAPL: מחיר $352.27 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[00:46] TSLA: מחיר $349.02 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[00:46] MSFT: מחיר $457.89 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[00:46] AMD: מחיר $437.85 | הפעלת Gemini (scheduled_checkpoint_with_delta)"
   ],
   "next_fomc": {
     "date": "2027-01-27",
@@ -350,17 +350,17 @@
       "name": "Nebius Group N.V.",
       "price": 100.11,
       "changePct": 8.19,
-      "extPct": 1.82,
-      "extPrice": 101.93,
+      "extPct": 1.88,
+      "extPrice": 101.99,
       "volRatio": "1.0x",
       "category": "עלייה",
       "confidence": 82,
       "locked_since_utc": "2026-12-09T22:45:43.687242+00:00",
       "support": 101.5,
-      "resistance": 104.34,
+      "resistance": 103.6,
       "target": "$106.00 / $109.00",
-      "rsi": 48.94,
-      "ema20": 102.1458,
+      "rsi": 47.49,
+      "ema20": 102.1378,
       "probs": {
         "עלייה": 55,
         "עלייה ודשדוש": 20,
@@ -370,7 +370,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי ו־VWAP, ומציגה עוצמה לאחר עדכון מחיר יעד חיובי מ־Canaccord. המומנטום החיובי היומי והמסחר במחירים גבוהים בשעות המסחר המאוחרות תומכים בהמשך עלייה בטוח פנים־יומי. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
+      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי ו־VWAP, ומציגה עוצמה לאחר עדכון מחיר יעד חיובי מ־Canaccord. המומנטום החיובי היומי והמסחר במחירים גבוהים בשעות המסחר המאוחרות תומכים בהמשך עלייה בטוח פנים־יומי. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-11",
         "category": "דשדוש",
@@ -386,8 +386,8 @@
         "risk_score": 45,
         "risk_level": "בינוני",
         "recommended_max_risk": "עד 2% מהתיק",
-        "invalidation_below": 101.03,
-        "invalidation_above": 104.81,
+        "invalidation_below": 101.07,
+        "invalidation_above": 104.03,
         "warnings": [
           "תנודתיות גלומה גבוהה מאוד (IV 166.6%) — סיכון קפיצה חד-יומית.",
           "מועד דוח רבעוני קרוב: 2027-02-11 — הימנע מספרד צמוד לפני דוח."
@@ -504,8 +504,6 @@
       "series": {
         "5m": [
           103.3,
-          103.2,
-          103.3,
           102.25,
           102.19,
           102.0,
@@ -522,7 +520,9 @@
           102.07,
           101.8,
           101.9,
-          101.93
+          101.85,
+          102.3,
+          101.99
         ],
         "1h": [
           92.49,
@@ -544,7 +544,7 @@
           101.9,
           103.3,
           102.46,
-          101.93
+          101.99
         ],
         "1D": [
           154.69,
@@ -575,17 +575,17 @@
       "name": "Bloom Energy Corporation",
       "price": 193.59,
       "changePct": 2.57,
-      "extPct": 2.18,
-      "extPrice": 197.81,
+      "extPct": 2.02,
+      "extPrice": 197.5,
       "volRatio": "1.0x",
       "category": "עלייה ודשדוש",
       "confidence": 75,
       "locked_since_utc": "2026-12-09T19:46:04.913351+00:00",
       "support": 197.2,
-      "resistance": 201.0,
+      "resistance": 200.443,
       "target": "$195.00 / $198.42",
-      "rsi": 44.98,
-      "ema20": 198.6108,
+      "rsi": 43.22,
+      "ema20": 198.4371,
       "probs": {
         "עלייה": 25,
         "עלייה ודשדוש": 40,
@@ -595,7 +595,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי (191.30) ומשמרת מומנטום חיובי יומי של 2.57%. המבנה השעתי תומך בהמשך דחיפה קלה כלפי מעלה לעבר אזור ההתנגדות הקרוב. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
+      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי (191.30) ומשמרת מומנטום חיובי יומי של 2.57%. המבנה השעתי תומך בהמשך דחיפה קלה כלפי מעלה לעבר אזור ההתנגדות הקרוב. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-11",
         "category": "ירידה ודשדוש",
@@ -612,8 +612,8 @@
         "risk_score": 45,
         "risk_level": "בינוני",
         "recommended_max_risk": "עד 2% מהתיק",
-        "invalidation_below": 196.27,
-        "invalidation_above": 201.93,
+        "invalidation_below": 196.26,
+        "invalidation_above": 201.39,
         "warnings": [
           "תנודתיות גלומה גבוהה מאוד (IV 130.9%) — סיכון קפיצה חד-יומית.",
           "מועד דוח רבעוני קרוב: 2027-02-04 — הימנע מספרד צמוד לפני דוח."
@@ -729,8 +729,6 @@
       ],
       "series": {
         "5m": [
-          199.8,
-          200.0,
           198.73,
           198.49,
           198.42,
@@ -745,10 +743,12 @@
           199.2,
           199.36,
           199.5,
-          199.52,
+          199.06,
           197.5,
           198.0,
-          197.81
+          197.42,
+          198.49,
+          197.5
         ],
         "1h": [
           187.5,
@@ -770,7 +770,7 @@
           196.59,
           199.8,
           199.1,
-          197.81
+          197.5
         ],
         "1D": [
           209.47,
@@ -801,17 +801,17 @@
       "name": "NVIDIA Corporation",
       "price": 132.82,
       "changePct": 2.28,
-      "extPct": 2.29,
-      "extPrice": 135.86,
+      "extPct": 1.86,
+      "extPrice": 135.29,
       "volRatio": "1.0x",
       "category": "ירידה ודשדוש",
       "confidence": 75,
       "locked_since_utc": "2026-12-09T19:16:14.201039+00:00",
-      "support": 135.51,
-      "resistance": 137.6,
+      "support": 135.02,
+      "resistance": 137.05,
       "target": "$130.30 / $128.04",
-      "rsi": 47.09,
-      "ema20": 136.0417,
+      "rsi": 31.71,
+      "ema20": 135.8586,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 10,
@@ -821,7 +821,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מתחת לממוצע הנע אקספוננציאלי לשעה (EMA20) ולמתאם ה־VWAP, בתוך מבנה שעתי דובי המושפע מסנטימנט שלילי רחב בשוק. בנוסף, הודעות הפדרל ריזרב על העלאות ריבית עתידיות והשפעות דיווחים טכניים ממשיכים להפעיל לחץ כלפי מטה. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: JSONDecodeError) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
+      "reasoning": "המניה נסחרת מתחת לממוצע הנע אקספוננציאלי לשעה (EMA20) ולמתאם ה־VWAP, בתוך מבנה שעתי דובי המושפע מסנטימנט שלילי רחב בשוק. בנוסף, הודעות הפדרל ריזרב על העלאות ריבית עתידיות והשפעות דיווחים טכניים ממשיכים להפעיל לחץ כלפי מטה. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: JSONDecodeError) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "ירידה",
@@ -838,8 +838,8 @@
         "risk_score": 45,
         "risk_level": "בינוני",
         "recommended_max_risk": "עד 2% מהתיק",
-        "invalidation_below": 135.07,
-        "invalidation_above": 138.04,
+        "invalidation_below": 134.55,
+        "invalidation_above": 137.52,
         "warnings": [
           "תנודתיות גלומה גבוהה מאוד (IV 119.5%) — סיכון קפיצה חד-יומית.",
           "מועד דוח רבעוני קרוב: 2027-02-24 — הימנע מספרד צמוד לפני דוח."
@@ -993,9 +993,6 @@
       ],
       "series": {
         "5m": [
-          136.27,
-          136.19,
-          136.38,
           135.87,
           135.63,
           136.02,
@@ -1012,7 +1009,10 @@
           136.31,
           135.82,
           135.76,
-          135.86
+          135.6,
+          135.9,
+          135.08,
+          135.29
         ],
         "1h": [
           130.6,
@@ -1034,7 +1034,7 @@
           134.26,
           136.27,
           136.9,
-          135.86
+          135.29
         ],
         "1D": [
           173.45,
@@ -1072,10 +1072,10 @@
       "confidence": 70,
       "locked_since_utc": "2026-12-09T22:01:52.598808+00:00",
       "support": 349.51,
-      "resistance": 350.83,
+      "resistance": 350.65,
       "target": "$348.00 / $354.00",
-      "rsi": 39.87,
-      "ema20": 350.0867,
+      "rsi": 45.34,
+      "ema20": 350.0547,
       "probs": {
         "עלייה": 10,
         "עלייה ודשדוש": 15,
@@ -1085,7 +1085,7 @@
         "תנודתי": 0
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת בסביבות ממוצע נע 20 לשעה עם מבנה מחירים יציב ומדדים טכניים ניטרליים. פעילות האופציות מרמזת על התכנסות סביב אזור 350-352 דולר ללא סטייה חדה. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: JSONDecodeError)",
+      "reasoning": "המניה נסחרת בסביבות ממוצע נע 20 לשעה עם מבנה מחירים יציב ומדדים טכניים ניטרליים. פעילות האופציות מרמזת על התכנסות סביב אזור 350-352 דולר ללא סטייה חדה. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: JSONDecodeError) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
@@ -1101,8 +1101,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 349.13,
-        "invalidation_above": 351.21,
+        "invalidation_below": 349.2,
+        "invalidation_above": 350.96,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-01-28 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -1251,9 +1251,6 @@
       ],
       "series": {
         "5m": [
-          350.4,
-          350.35,
-          350.63,
           350.41,
           350.12,
           350.44,
@@ -1270,6 +1267,9 @@
           349.98,
           349.82,
           349.9,
+          349.8,
+          349.99,
+          350.12,
           349.8
         ],
         "1h": [
@@ -1323,17 +1323,17 @@
       "name": "Tesla, Inc.",
       "price": 349.02,
       "changePct": -4.3,
-      "extPct": 1.24,
-      "extPrice": 353.35,
+      "extPct": 1.07,
+      "extPrice": 352.75,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 85,
       "locked_since_utc": "2026-12-09T12:46:19.336407+00:00",
       "support": 352.672,
-      "resistance": 355.0,
+      "resistance": 354.1068,
       "target": "$348.00 / $344.33",
-      "rsi": 50.83,
-      "ema20": 353.2532,
+      "rsi": 40.73,
+      "ema20": 353.1149,
       "probs": {
         "עלייה": 2,
         "עלייה ודשדוש": 3,
@@ -1343,7 +1343,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "المניה נמצאת במגמת ירידה חדה, מתחת לממוצעים הנעים בגרף השעתי ורחוקה מאוד מה־VWAP. מדד ה־RSI השעתי מציג רמות מכירת יתר, אך לחץ המכירות על רקע חדשות השוק ממשיך לדחוף כלפי מטה. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
+      "reasoning": "المניה נמצאת במגמת ירידה חדה, מתחת לממוצעים הנעים בגרף השעתי ורחוקה מאוד מה־VWAP. מדד ה־RSI השעתי מציג רמות מכירת יתר, אך לחץ המכירות על רקע חדשות השוק ממשיך לדחוף כלפי מטה. (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
@@ -1360,8 +1360,8 @@
         "risk_score": 32,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 352.31,
-        "invalidation_above": 355.37,
+        "invalidation_below": 352.38,
+        "invalidation_above": 354.4,
         "warnings": [
           "IV מוגבר (67.6%) — יש להרחיק את נקודת ה-Breakeven.",
           "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
@@ -1515,9 +1515,6 @@
       ],
       "series": {
         "5m": [
-          353.74,
-          354.15,
-          353.45,
           352.84,
           353.49,
           353.3,
@@ -1534,7 +1531,10 @@
           353.4,
           353.36,
           353.2,
-          353.35
+          353.07,
+          352.9,
+          352.75,
+          352.75
         ],
         "1h": [
           363.42,
@@ -1556,7 +1556,7 @@
           351.97,
           353.74,
           353.28,
-          353.35
+          352.77
         ],
         "1D": [
           390.84,
@@ -1587,17 +1587,17 @@
       "name": "Microsoft Corporation",
       "price": 457.89,
       "changePct": -3.98,
-      "extPct": -0.01,
-      "extPrice": 457.83,
+      "extPct": -0.05,
+      "extPrice": 457.65,
       "volRatio": "1.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-09T15:47:07.651624+00:00",
       "support": 457.2,
-      "resistance": 459.9,
+      "resistance": 459.137,
       "target": "$455.00 / $452.00",
-      "rsi": 43.68,
-      "ema20": 458.3239,
+      "rsi": 48.67,
+      "ema20": 458.2408,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 5,
@@ -1607,7 +1607,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה רושמת ירידה חדה של כ-3.92% ונסחרת מתחת לממוצעים הנעים בטווח השעה ומתחת ל-VWAP. מבנה השוק השלילי והמומנטום מצביעים על המשך לחץ מוכורים לקראת סיום המסחר. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: JSONDecodeError) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: JSONDecodeError)",
+      "reasoning": "המניה רושמת ירידה חדה של כ-3.92% ונסחרת מתחת לממוצעים הנעים בטווח השעה ומתחת ל-VWAP. מבנה השוק השלילי והמומנטום מצביעים על המשך לחץ מוכורים לקראת סיום המסחר. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: JSONDecodeError) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: JSONDecodeError) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "דשדוש",
@@ -1625,7 +1625,7 @@
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
         "invalidation_below": 456.68,
-        "invalidation_above": 460.42,
+        "invalidation_above": 459.65,
         "warnings": [
           "IV מוגבר (48.9%) — יש להרחיק את נקודת ה-Breakeven.",
           "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
@@ -1779,8 +1779,6 @@
       ],
       "series": {
         "5m": [
-          458.92,
-          458.97,
           458.79,
           458.5,
           458.59,
@@ -1798,7 +1796,9 @@
           458.52,
           458.0,
           457.8,
-          457.83
+          457.89,
+          458.05,
+          457.65
         ],
         "1h": [
           472.4,
@@ -1820,7 +1820,7 @@
           457.9,
           458.92,
           458.65,
-          457.83
+          457.65
         ],
         "1D": [
           520.13,
@@ -1851,17 +1851,17 @@
       "name": "Advanced Micro Devices, Inc.",
       "price": 437.85,
       "changePct": 4.51,
-      "extPct": 1.12,
-      "extPrice": 442.75,
+      "extPct": 0.86,
+      "extPrice": 441.61,
       "volRatio": "1.0x",
       "category": "עלייה",
       "confidence": 78,
       "locked_since_utc": "2026-12-09T18:31:39.513202+00:00",
       "support": 441.33,
-      "resistance": 447.4,
+      "resistance": 446.0,
       "target": "$435.00 / $440.00",
-      "rsi": 49.35,
-      "ema20": 442.999,
+      "rsi": 37.99,
+      "ema20": 442.6817,
       "probs": {
         "עלייה": 55,
         "עלייה ודשדוש": 20,
@@ -1871,7 +1871,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי (425.17$) ומציגה עלייה יומית של 2.43%. נתוני המסחר מצביעים על מומנטום חיובי להמשך היום בתמיכת מבנה השוק לשעה הקרובה. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
+      "reasoning": "המניה נסחרת מעל ממוצע נעים 20 שעתי (425.17$) ומציגה עלייה יומית של 2.43%. נתוני המסחר מצביעים על מומנטום חיובי להמשך היום בתמיכת מבנה השוק לשעה הקרובה. (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 503) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429) (עומס זמני ב־Gemini: HTTP 429)",
       "expiration_forecast": {
         "expiration_date": "2026-12-09",
         "category": "ירידה ודשדוש",
@@ -1888,8 +1888,8 @@
         "risk_score": 45,
         "risk_level": "בינוני",
         "recommended_max_risk": "עד 2% מהתיק",
-        "invalidation_below": 440.02,
-        "invalidation_above": 448.71,
+        "invalidation_below": 439.97,
+        "invalidation_above": 447.36,
         "warnings": [
           "תנודתיות גלומה גבוהה מאוד (IV 115.1%) — סיכון קפיצה חד-יומית.",
           "מועד דוח רבעוני קרוב: 2027-02-02 — הימנע מספרד צמוד לפני דוח."
@@ -2043,9 +2043,6 @@
       ],
       "series": {
         "5m": [
-          444.3,
-          444.57,
-          443.5,
           442.63,
           442.73,
           442.9,
@@ -2062,7 +2059,10 @@
           444.0,
           442.01,
           442.02,
-          442.75
+          441.79,
+          443.18,
+          441.47,
+          441.61
         ],
         "1h": [
           419.02,
@@ -2084,7 +2084,7 @@
           436.95,
           444.3,
           444.57,
-          442.75
+          441.61
         ],
         "1D": [
           552.9,
@@ -2113,73 +2113,73 @@
   ],
   "alerts": [
     {
-      "id": "NBIS_1796862651431",
+      "id": "NBIS_1796863548187",
       "symbol": "NBIS",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $105.0 (Vol 4,369 / OI 2,061), Call $97.0 (Vol 3,596 / OI 341), Put $97.0 (Vol 829 / OI 358), Put $92.5 (Vol 775 / OI 186)",
-      "timestamp_utc": "2026-12-10T00:30:51.431957+00:00",
+      "timestamp_utc": "2026-12-10T00:45:48.187646+00:00",
       "read": false
     },
     {
-      "id": "BE_1796862654915",
+      "id": "BE_1796863551450",
       "symbol": "BE",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $210.0 (Vol 2,821 / OI 1,045), Call $217.5 (Vol 2,072 / OI 288)",
-      "timestamp_utc": "2026-12-10T00:30:54.915135+00:00",
+      "timestamp_utc": "2026-12-10T00:45:51.450528+00:00",
       "read": false
     },
     {
-      "id": "NVDA_1796862658900",
+      "id": "NVDA_1796863554975",
       "symbol": "NVDA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $135.0 (Vol 38,933 / OI 12,262), Call $132.0 (Vol 24,187 / OI 3,370), Put $117.0 (Vol 20,172 / OI 1,388), Put $132.0 (Vol 10,682 / OI 3,947)",
-      "timestamp_utc": "2026-12-10T00:30:58.900276+00:00",
+      "timestamp_utc": "2026-12-10T00:45:54.975242+00:00",
       "read": false
     },
     {
-      "id": "AAPL_1796862666880",
+      "id": "AAPL_1796863559182",
       "symbol": "AAPL",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $352.5 (Vol 10,041 / OI 3,435), Call $335.0 (Vol 569 / OI 102), Put $337.5 (Vol 6,633 / OI 2,183), Put $347.5 (Vol 6,609 / OI 1,637)",
-      "timestamp_utc": "2026-12-10T00:31:06.880360+00:00",
+      "timestamp_utc": "2026-12-10T00:45:59.182654+00:00",
       "read": false
     },
     {
-      "id": "TSLA_1796862670516",
+      "id": "TSLA_1796863562542",
       "symbol": "TSLA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $375.0 (Vol 18,689 / OI 4,988), Call $360.0 (Vol 14,726 / OI 5,213), Put $350.0 (Vol 12,664 / OI 4,640), Put $340.0 (Vol 7,914 / OI 2,876)",
-      "timestamp_utc": "2026-12-10T00:31:10.516985+00:00",
+      "timestamp_utc": "2026-12-10T00:46:02.542293+00:00",
       "read": false
     },
     {
-      "id": "MSFT_1796862678881",
+      "id": "MSFT_1796863565906",
       "symbol": "MSFT",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $475.0 (Vol 7,044 / OI 2,000), Call $470.0 (Vol 5,274 / OI 2,491), Put $435.0 (Vol 2,106 / OI 997), Put $432.5 (Vol 2,088 / OI 893)",
-      "timestamp_utc": "2026-12-10T00:31:18.881597+00:00",
+      "timestamp_utc": "2026-12-10T00:46:05.906636+00:00",
       "read": false
     },
     {
-      "id": "AMD_1796862682539",
+      "id": "AMD_1796863569352",
       "symbol": "AMD",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $470.0 (Vol 5,465 / OI 2,032), Call $430.0 (Vol 2,985 / OI 1,089), Put $420.0 (Vol 2,213 / OI 810), Put $430.0 (Vol 1,881 / OI 796)",
-      "timestamp_utc": "2026-12-10T00:31:22.539035+00:00",
+      "timestamp_utc": "2026-12-10T00:46:09.352159+00:00",
       "read": false
     }
   ]
