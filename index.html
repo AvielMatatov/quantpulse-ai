@@ -186,10 +186,24 @@
         </div>
       </div>
 
+      <!-- Overview AI Market Brief Strip -->
+      <div id="overview-market-brief" class="hidden bg-slate-900/80 border border-blue-500/30 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="text-xs font-semibold text-blue-300">🧠 סיכום שוק AI להיום</div>
+          <p id="overview-mb-headline" class="text-xs text-slate-100 leading-relaxed"></p>
+        </div>
+        <div id="overview-mb-implication" class="text-[11px] text-emerald-300 font-medium"></div>
+      </div>
+
+      <!-- Mobile Horizontal Watchlist Chips -->
+      <div class="lg:hidden space-y-2">
+        <div id="mobile-watchlist-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
       <!-- Watchlist + Detail Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left/Right Watchlist Column -->
-        <div class="lg:col-span-4 space-y-4">
+        <!-- Left/Right Watchlist Column (Desktop) -->
+        <div class="hidden lg:block lg:col-span-4 space-y-4">
           <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
             <div class="flex items-center justify-between mb-3">
               <h2 class="font-bold text-white text-base">רשימת מעקב (Watchlist)</h2>
@@ -202,18 +216,6 @@
             <div id="watchlist-items" class="space-y-2"></div>
           </div>
 
-          <!-- Import Real JSON Snapshot -->
-          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-semibold text-slate-200">טעינת פלט JSON מהסוכן שלך</span>
-              <i data-lucide="upload" class="w-4 h-4 text-slate-400"></i>
-            </div>
-            <p class="text-xs text-slate-400 mb-2.5">כשתריץ את סקריפט ה־Python עם מפתחות ה־API שלך, תוכל לייבא לכאן את קובץ המצב.</p>
-            <label class="block w-full text-center px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition">
-              בחר קובץ JSON
-              <input id="json-upload" type="file" accept=".json" class="hidden">
-            </label>
-          </div>
         </div>
 
         <!-- Detailed Stock Analysis Column (Clean Expiration-First Layout) -->
@@ -271,8 +273,12 @@
               </div>
             </div>
 
+          </div>
+
+          <!-- 1B. EXPIRATION MAP & SPREAD BREAKEVEN CARD -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
             <!-- Weekly Expirations Table (Mon-to-Mon) -->
-            <div id="stock-weekly-wrap" class="mt-4 pt-4 border-t border-slate-800 hidden">
+            <div id="stock-weekly-wrap" class="hidden">
               <div class="text-xs font-semibold text-slate-200 mb-2">בחר תאריך פקיעה (משני עד שני) לצפייה במגמה:</div>
               <div class="overflow-x-auto">
                 <table class="w-full text-right text-xs">
@@ -520,6 +526,18 @@
           <h3 class="text-sm font-semibold text-white mb-2">יומן החלטות סינון אחרונות (Cooldown &amp; Delta Guard)</h3>
           <div id="scheduler-log" class="space-y-2 text-xs font-mono"></div>
         </div>
+      </div>
+
+      <!-- Import Real JSON Snapshot (Manual / Dev Tool) -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-slate-200">טעינת פלט JSON ידנית (מצב מתקדם)</span>
+          <p class="text-xs text-slate-400 mt-0.5">אפשר לטעון ידנית קובץ `dashboard_state.json` מקומי לבדיקה.</p>
+        </div>
+        <label class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition">
+          בחר קובץ JSON
+          <input id="json-upload" type="file" accept=".json" class="hidden">
+        </label>
       </div>
     </section>
 
@@ -852,6 +870,14 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
       mbDrv.innerHTML = drivers.map((d) => `<li>${d}</li>`).join("");
       mbImp.textContent = parsed.market_brief.trading_implication || "";
     }
+    const ovBox = document.getElementById("overview-market-brief");
+    const ovHead = document.getElementById("overview-mb-headline");
+    const ovImp = document.getElementById("overview-mb-implication");
+    if (ovBox && ovHead && ovImp) {
+      ovBox.classList.remove("hidden");
+      ovHead.textContent = parsed.market_brief.headline;
+      ovImp.textContent = parsed.market_brief.trading_implication || "";
+    }
   }
   if (parsed.weekly_market_outlook) {
     const wk = parsed.weekly_market_outlook;
@@ -1045,6 +1071,21 @@ function renderWatchlist() {
       </div>
     `;
   }).join("");
+
+  const mobileChips = document.getElementById("mobile-watchlist-chips");
+  if (mobileChips) {
+    mobileChips.innerHTML = appState.stocks.map((s) => {
+      const active = s.symbol === appState.selectedSymbol;
+      const chgClass = s.changePct >= 0 ? "text-emerald-400" : "text-rose-400";
+      const sign = s.changePct >= 0 ? "+" : "";
+      return `
+        <button type="button" data-symbol="${s.symbol}" class="watchlist-row shrink-0 px-3 py-1.5 rounded-full border text-xs flex items-center gap-1.5 transition ${active ? "bg-blue-600/25 border-blue-500 text-white font-bold" : "bg-slate-900 border-slate-800 text-slate-300"}">
+          <span class="mono">${s.symbol}</span>
+          <span class="mono ${chgClass}">${sign}${s.changePct.toFixed(1)}%</span>
+        </button>
+      `;
+    }).join("");
+  }
 }
 
 function renderStockDetail() {
