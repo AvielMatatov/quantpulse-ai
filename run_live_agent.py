@@ -41,6 +41,7 @@ WATCHLIST_FILE = Path("watchlist.json")
 STATE_FILE = Path("dashboard_state.json")
 TOKEN_USAGE_FILE = Path("token_usage.json")
 FORECAST_HISTORY_FILE = Path("forecast_history.json")
+AGENT_CACHE_FILE = Path("agent_cache.json")
 DASHBOARD_HTML = Path("stock_agent_dashboard.html")
 
 _STATE_LOCK = threading.Lock()
@@ -791,9 +792,10 @@ def apply_trend_hysteresis(
     new_cat = new_forecast.get("category")
     probs = new_forecast.get("probs") or {}
     strong_move = abs(change_pct) >= 1.5 or abs(ext_pct) >= 1.5
+    invalidation_broken = bool(new_forecast.get("_invalidation_broken"))
 
     if prev_cat and new_cat and prev_cat != new_cat:
-        structural_break = strong_move or any(
+        structural_break = strong_move or invalidation_broken or any(
             t in triggers for t in ("breakout_above_resistance", "breakdown_below_support")
         )
         prev_prob = int(probs.get(prev_cat, 0))
@@ -870,6 +872,377 @@ def translate_headlines_fallback(api_key: str, headlines: list[str]) -> list[str
         pass
     return headlines
 
+
+def load_agent_cache() -> dict[str, Any]:
+    """Load persisted news translations & market brief from agent_cache.json or dashboard_state.json."""
+    if AGENT_CACHE_FILE.exists():
+        try:
+            data = json.loads(AGENT_CACHE_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    if STATE_FILE.exists():
+        try:
+            st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            if isinstance(st, dict) and isinstance(st.get("_agent_cache"), dict):
+                return st["_agent_cache"]
+        except Exception:
+            pass
+    return {"news_translations": {}, "market_brief": {}}
+
+
+def save_agent_cache(cache: dict[str, Any]) -> None:
+    try:
+        nt = cache.get("news_translations") or {}
+        if len(nt) > 80:
+            # Keep newest 80 entries
+            keys = list(nt.keys())[-80:]
+            cache["news_translations"] = {k: nt[k] for k in keys}
+        AGENT_CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _post_gemini_json(api_key: str, model_name: str, prompt_obj: Any, temperature: float = 0.1, timeout: int = 35) -> tuple[Any, str]:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+    text_input = prompt_obj if isinstance(prompt_obj, str) else json.dumps(prompt_obj, ensure_ascii=False)
+    body = {
+        "contents": [{"parts": [{"text": text_input}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
+    }
+    resp = requests.post(
+        url,
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+        json=body,
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    if "usageMetadata" in payload:
+        record_token_usage(payload["usageMetadata"])
+    raw_text = payload["candidates"][0]["content"]["parts"][0]["text"]
+    return json.loads(raw_text), model_name
+
+
+def run_news_agent(
+    api_key: str,
+    news_items: list[dict[str, Any]],
+    cache: dict[str, Any],
+    dry_run: bool = False,
+) -> list[dict[str, Any]]:
+    """
+    Agent 1 (News Translator & Classifier):
+    Translates ONLY uncached headlines into natural Hebrew and tags sentiment (חיובי / שלילי / ניטרלי).
+    """
+    nt_cache = cache.setdefault("news_translations", {})
+    valid = [n for n in news_items if n.get("headline")]
+    missing_indices: list[int] = []
+    missing_headlines: list[str] = []
+
+    for idx, item in enumerate(valid):
+        hl = item["headline"].strip()
+        cached = nt_cache.get(hl)
+        if isinstance(cached, dict) and _has_hebrew(cached.get("he", "")):
+            item["headline_he"] = cached["he"]
+            item["sentiment"] = cached.get("sentiment", "ניטרלי")
+        else:
+            missing_indices.append(idx)
+            missing_headlines.append(hl)
+
+    if missing_headlines and not dry_run and api_key:
+        try:
+            prompt = (
+                "Translate each US stock news headline below to concise natural Hebrew, and classify its short-term impact on the stock as 'חיובי', 'שלילי', or 'ניטרלי'. "
+                "Return ONLY a JSON array of objects [{\"he\": \"...\", \"sentiment\": \"חיובי|שלילי|ניטרלי\"}] in the exact same order:\n"
+                + json.dumps(missing_headlines, ensure_ascii=False)
+            )
+            arr, _ = _post_gemini_json(api_key, "gemini-flash-lite-latest", prompt, temperature=0.1, timeout=20)
+            if isinstance(arr, list):
+                for m_idx, res_obj in zip(missing_indices, arr):
+                    orig_hl = valid[m_idx]["headline"].strip()
+                    if isinstance(res_obj, dict):
+                        he_txt = str(res_obj.get("he") or "").strip() or orig_hl
+                        sent = str(res_obj.get("sentiment") or "ניטרלי").strip()
+                        if sent not in ("חיובי", "שלילי", "ניטרלי"):
+                            sent = "ניטרלי"
+                    else:
+                        he_txt = str(res_obj).strip() or orig_hl
+                        sent = "ניטרלי"
+                    valid[m_idx]["headline_he"] = he_txt
+                    valid[m_idx]["sentiment"] = sent
+                    if _has_hebrew(he_txt):
+                        nt_cache[orig_hl] = {"he": he_txt, "sentiment": sent}
+        except Exception:
+            pass
+
+    for item in valid:
+        if not item.get("headline_he"):
+            item["headline_he"] = item["headline"]
+        if not item.get("sentiment"):
+            item["sentiment"] = "ניטרלי"
+    return valid
+
+
+def run_market_strategist_agent(
+    api_key: str,
+    market_indices: dict[str, Any],
+    sector_perf: dict[str, float],
+    macro_data: list[dict[str, Any]],
+    next_fomc: str,
+    days_to_fomc: int,
+    weekly_outlook: dict[str, Any],
+    cache: dict[str, Any],
+    dry_run: bool = False,
+    force: bool = False,
+) -> dict[str, Any]:
+    """
+    Agent 2 (Market Strategist):
+    Runs once per hour (or on sharp SPY/VIX shift) to produce a crisp 3-line Hebrew Market Brief.
+    """
+    spy_pct = float((market_indices.get("SPY") or {}).get("changePct", 0.0))
+    vix_px = float((market_indices.get("VIX") or {}).get("price", 16.0))
+    if dry_run:
+        return {
+            "headline": f"השוק נסחר במגמה מעורבת (SPY {spy_pct:+.2f}%, VIX {vix_px:.1f}) עם מיקוד בהחלטת הפד ({next_fomc}).",
+            "drivers": [
+                f"מדד הפחד VIX ברמה של {vix_px:.1f} משקף דריכות מתונה לקראת הפקיעות השבועיות.",
+                "רוטציה סלקטיבית בין השבבים לאנרגיה משפיעה על תמחור האופציות.",
+            ],
+            "trading_implication": "מומלץ להעדיף Spreads מוגדרי סיכון עם מרחק ביטחון מרמות תמיכה והתנגדות.",
+            "model_used": "dry-run",
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        }
+
+    cached = cache.get("market_brief") or {}
+    now_dt = datetime.now(timezone.utc)
+    if not force and cached.get("headline") and cached.get("generated_at_utc"):
+        try:
+            age_sec = (now_dt - datetime.fromisoformat(cached["generated_at_utc"])).total_seconds()
+            prev_spy = float(cached.get("_spy_pct", spy_pct))
+            prev_vix = float(cached.get("_vix_px", vix_px))
+            vix_move = abs(vix_px - prev_vix) / max(prev_vix, 1.0) * 100.0
+            if age_sec < 3600 and abs(spy_pct - prev_spy) < 1.0 and vix_move < 5.0:
+                return cached
+        except Exception:
+            pass
+
+    if not api_key:
+        return cached or {
+            "headline": weekly_outlook.get("summary", "סיכום שוק כמותי זמין בטבלת המדדים."),
+            "drivers": [],
+            "trading_implication": "",
+            "model_used": "quant-only",
+            "generated_at_utc": now_dt.isoformat(),
+        }
+
+    prompt = {
+        "market_indices": market_indices,
+        "sector_performance_pct": sector_perf,
+        "macro_indicators": macro_data,
+        "next_fomc_date": next_fomc,
+        "days_to_fomc": days_to_fomc,
+        "weekly_spy_outlook": {
+            "direction": weekly_outlook.get("direction"),
+            "summary": weekly_outlook.get("summary"),
+        },
+        "instructions": (
+            "You are a senior US equity & options strategist writing a concise Hebrew briefing for a weekly Spreads trader. "
+            "Return ONLY valid JSON with keys: "
+            "headline (1 sharp Hebrew sentence summarizing what is driving US markets today), "
+            "drivers (list of 2 short Hebrew bullets with specific index/sector/VIX/FOMC numbers), "
+            "trading_implication (1 practical Hebrew sentence on what this market regime means for weekly options/Spreads)."
+        ),
+    }
+    for model_name in ("gemini-flash-latest", "gemini-flash-lite-latest"):
+        try:
+            parsed, used = _post_gemini_json(api_key, model_name, prompt, temperature=0.15, timeout=25)
+            if isinstance(parsed, dict) and parsed.get("headline"):
+                brief = {
+                    "headline": str(parsed.get("headline", "")).strip(),
+                    "drivers": [str(d).strip() for d in (parsed.get("drivers") or [])[:3] if str(d).strip()],
+                    "trading_implication": str(parsed.get("trading_implication", "")).strip(),
+                    "model_used": used,
+                    "generated_at_utc": now_dt.isoformat(),
+                    "_spy_pct": spy_pct,
+                    "_vix_px": vix_px,
+                }
+                cache["market_brief"] = brief
+                return brief
+        except Exception:
+            continue
+    return cached or {
+        "headline": weekly_outlook.get("summary", "נתוני שוק מעודכנים."),
+        "drivers": [],
+        "trading_implication": "",
+        "model_used": "fallback",
+        "generated_at_utc": now_dt.isoformat(),
+    }
+
+
+def _check_invalidation_breach(price: float, ext_price: float, prev_brief: dict[str, Any] | None) -> bool:
+    if not isinstance(prev_brief, dict):
+        return False
+    inv_px = prev_brief.get("invalidation_price")
+    inv_dir = prev_brief.get("invalidation_direction")
+    if inv_px is None or inv_dir not in ("above", "below"):
+        return False
+    try:
+        lvl = float(inv_px)
+    except Exception:
+        return False
+    ref_px = ext_price if ext_price and ext_price > 0 else price
+    if inv_dir == "above" and (price >= lvl or ref_px >= lvl):
+        return True
+    if inv_dir == "below" and (price <= lvl or ref_px <= lvl):
+        return True
+    return False
+
+
+def run_chief_trend_verifier_agent(
+    api_key: str,
+    symbol: str,
+    price_move: dict[str, Any],
+    tech: dict[str, Any],
+    hourly_ctx: dict[str, Any],
+    swing: dict[str, Any],
+    options: dict[str, Any],
+    news_translated: list[dict[str, Any]],
+    sec_filings: list[dict[str, Any]],
+    market_brief: dict[str, Any],
+    base_forecast: dict[str, Any],
+    prev_stock: dict[str, Any] | None,
+    dry_run: bool = False,
+    force: bool = False,
+) -> dict[str, Any]:
+    """
+    Agent 3 (Chief Trend Verifier & Summarizer):
+    Cross-checks the initial forecast against Pre-Market, technical levels, options, news, and market brief.
+    Produces sharp Bull vs Bear arguments, exact Invalidation price, and sanity checks.
+    Runs hourly, on triggers/strong moves, or when invalidation level is crossed.
+    """
+    px = float(price_move.get("price", 0.0))
+    sup = tech.get("support_20bar", px)
+    res = tech.get("resistance_20bar", px)
+    if dry_run:
+        cat = (base_forecast.get("expiration_forecast") or {}).get("category") or base_forecast.get("category", "דשדוש")
+        is_bear = "ירידה" in cat
+        inv_px = round(float(res), 2) if is_bear else round(float(sup), 2)
+        return {
+            "bottom_line": f"עד הפקיעה הקרובה המגמה המרכזית היא {cat}, עם תמיכה ב-${sup} והתנגדות ב-${res}.",
+            "bull_case": f"פריצה ושמירה מעל ${res} עם יחס נפח {tech.get('volume_ratio_20', 1.0)}x יכולות להוביל להמשך עליות.",
+            "bear_case": f"לחץ מתחת ל-EMA20 (${hourly_ctx.get('ema20_1h', px)}) ו-VIX מוגבר עלולים למשוך חזרה לכיוון ${sup}.",
+            "invalidation": f"סגירה יציבה {'מעל' if is_bear else 'מתחת ל-'}${inv_px} מבטלת את תרחיש ה{cat}.",
+            "invalidation_price": inv_px,
+            "invalidation_direction": "above" if is_bear else "below",
+            "sanity_check": "",
+            "model_used": "dry-run",
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        }
+
+    prev_brief = (prev_stock or {}).get("trend_brief") or {}
+    now_dt = datetime.now(timezone.utc)
+    invalidation_broken = _check_invalidation_breach(
+        px, float(price_move.get("extended_hours_price", px)), prev_brief
+    )
+    strong_move = abs(float(price_move.get("daily_change_pct", 0.0))) >= 1.5 or abs(float(price_move.get("extended_hours_pct", 0.0))) >= 1.5
+    has_triggers = bool(tech.get("triggers") or options.get("unusual"))
+
+    if not force and not invalidation_broken and not strong_move and not has_triggers and prev_brief.get("bottom_line") and prev_brief.get("generated_at_utc"):
+        try:
+            age_sec = (now_dt - datetime.fromisoformat(prev_brief["generated_at_utc"])).total_seconds()
+            if age_sec < 3600:
+                return prev_brief
+        except Exception:
+            pass
+
+    if not api_key:
+        return prev_brief or {
+            "bottom_line": (base_forecast.get("expiration_forecast") or {}).get("reasoning", base_forecast.get("reasoning", "")),
+            "bull_case": f"שמירה מעל תמיכת ${sup} ופריצת התנגדות ${res}.",
+            "bear_case": f"שבירת תמיכת ${sup} תגביר לחץ מכירות.",
+            "invalidation": f"חציית רמת ${res} או ${sup} משנה את המבנה הטכני.",
+            "invalidation_price": None,
+            "invalidation_direction": None,
+            "sanity_check": "",
+            "model_used": "quant-only",
+            "generated_at_utc": now_dt.isoformat(),
+        }
+
+    prompt = {
+        "symbol": symbol,
+        "price_and_session": price_move,
+        "technical_snapshot": tech,
+        "hourly_structure": hourly_ctx,
+        "daily_swing": swing,
+        "options_summary": {
+            "nearest_expiration": options.get("expiration"),
+            "maxPain": options.get("maxPain"),
+            "pc": options.get("pc"),
+            "iv": options.get("iv"),
+            "implied": options.get("implied"),
+            "unusual": options.get("unusual"),
+        },
+        "translated_news": [{"headline_he": n.get("headline_he"), "sentiment": n.get("sentiment")} for n in news_translated],
+        "sec_filings": sec_filings,
+        "market_brief": market_brief,
+        "initial_forecast": {
+            "today_category": base_forecast.get("category"),
+            "expiration_forecast": base_forecast.get("expiration_forecast"),
+        },
+        "invalidation_previously_broken": invalidation_broken,
+        "instructions": (
+            "You are the Chief Research Verifier reviewing the initial forecast for a weekly Spreads trader. "
+            "Check for contradictions (e.g., if Pre-Market is up +1.7% while initial forecast says 'ירידה', clarify clearly whether this is a minor bounce below resistance or a real trend reversal). "
+            "Return ONLY valid JSON with keys: "
+            "bottom_line (1-2 sharp Hebrew sentences explaining the true trend until expiration and why), "
+            "bull_case (1 concrete Hebrew sentence with exact price/indicator numbers supporting upside), "
+            "bear_case (1 concrete Hebrew sentence with exact price/indicator numbers supporting downside), "
+            "invalidation (1 concrete Hebrew sentence naming the exact price level that invalidates the main trend), "
+            "invalidation_price (float price level, e.g. 133.50), "
+            "invalidation_direction ('above' if bearish trend breaks above that price, 'below' if bullish trend breaks below that price), "
+            "sanity_check (1 short Hebrew note ONLY if there is tension between Pre-Market/intraday move and the expiration trend, otherwise empty string '')."
+        ),
+    }
+    for model_name in ("gemini-flash-latest", "gemini-flash-lite-latest"):
+        try:
+            parsed, used = _post_gemini_json(api_key, model_name, prompt, temperature=0.1, timeout=30)
+            if isinstance(parsed, dict) and parsed.get("bottom_line"):
+                inv_px = parsed.get("invalidation_price")
+                try:
+                    inv_px = round(float(inv_px), 2) if inv_px is not None else None
+                except Exception:
+                    inv_px = None
+                inv_dir = parsed.get("invalidation_direction")
+                if inv_dir not in ("above", "below"):
+                    inv_dir = None
+                return {
+                    "bottom_line": str(parsed.get("bottom_line", "")).strip(),
+                    "bull_case": str(parsed.get("bull_case", "")).strip(),
+                    "bear_case": str(parsed.get("bear_case", "")).strip(),
+                    "invalidation": str(parsed.get("invalidation", "")).strip(),
+                    "invalidation_price": inv_px,
+                    "invalidation_direction": inv_dir,
+                    "sanity_check": str(parsed.get("sanity_check", "")).strip(),
+                    "model_used": used,
+                    "generated_at_utc": now_dt.isoformat(),
+                    "_invalidation_broken": invalidation_broken,
+                }
+        except Exception:
+            continue
+    return prev_brief or {
+        "bottom_line": (base_forecast.get("expiration_forecast") or {}).get("reasoning", ""),
+        "bull_case": f"שמירה מעל תמיכת ${sup}.",
+        "bear_case": f"שבירת תמיכת ${sup}.",
+        "invalidation": f"חציית רמת ${res} או ${sup}.",
+        "invalidation_price": None,
+        "invalidation_direction": None,
+        "sanity_check": "",
+        "model_used": "fallback",
+        "generated_at_utc": now_dt.isoformat(),
+    }
+
+
 def call_gemini_forecast(
     api_key: str,
     symbol: str,
@@ -923,8 +1296,7 @@ def call_gemini_forecast(
             "target (string e.g. '$148.50 / $154.00'), "
             "reasoning (2 concise Hebrew sentences grounded ONLY in provided facts), "
             "expiration_forecast (object with keys: expiration_date, category, confidence, expected_range, catalysts (2-3 short Hebrew strings), reasoning), "
-            "per_expiration_forecasts (REQUIRED object mapping EVERY date in expiration_dates_required to {category, confidence, expected_range, catalysts (2 short Hebrew strings), reasoning (2 Hebrew sentences synthesizing news, SEC filings, market_indices, FOMC/macro, daily_swing, AND that date's options)} — do NOT contradict news/sentiment just because Max Pain is higher/lower), "
-            "translated_news (REQUIRED list of plain Hebrew string translations, one for each headline in recent_news in exact order; never leave in English)."
+            "per_expiration_forecasts (REQUIRED object mapping EVERY date in expiration_dates_required to {category, confidence, expected_range, catalysts (2 short Hebrew strings), reasoning (2 Hebrew sentences synthesizing news, SEC filings, market_indices, FOMC/macro, daily_swing, AND that date's options)} — do NOT contradict news/sentiment just because Max Pain is higher/lower)."
         ),
     }
     body = {
@@ -979,6 +1351,7 @@ def run_cycle(
     sector_perf = fetch_sector_performance(dry_run=dry_run)
     scheduler_logs: list[str] = []
     prev_map = load_previous_stocks_map()
+    agent_cache = load_agent_cache()
     forecast_history = load_forecast_history()
     live_prices_for_eval: dict[str, float] = {}
 
@@ -989,6 +1362,20 @@ def run_cycle(
                 macro_data.append(fetch_fred_series(sid, fred_key))
             except Exception as exc:
                 macro_data.append({"series_id": sid, "error": str(exc)})
+
+    weekly_outlook = build_weekly_market_outlook(market_indices, dry_run=dry_run, next_fomc=next_fomc, today_str=today_str)
+    market_brief = run_market_strategist_agent(
+        gemini_key,
+        market_indices,
+        sector_perf,
+        macro_data,
+        next_fomc,
+        days_to_fomc,
+        weekly_outlook,
+        agent_cache,
+        dry_run=dry_run,
+        force=force_llm,
+    )
 
     stocks_out: list[dict[str, Any]] = []
     alerts_out: list[dict[str, Any]] = []
@@ -1054,7 +1441,8 @@ def run_cycle(
                 continue
 
         tech = compute_technical_snapshot(mkt["df_5m"])
-        news = fetch_recent_finnhub_news(sym, finnhub_key, limit=5) if (not dry_run and finnhub_key) else []
+        raw_news = fetch_recent_finnhub_news(sym, finnhub_key, limit=5) if (not dry_run and finnhub_key) else []
+        news = run_news_agent(gemini_key, raw_news, agent_cache, dry_run=dry_run)
         sec_filings = fetch_sec_filings(sym, limit=3) if not dry_run else []
 
         invoke_llm, reason = _GUARD.should_call_llm(
@@ -1115,6 +1503,29 @@ def run_cycle(
                 forecast["reasoning"] = f"{forecast.get('reasoning', '')} (עומס זמני ב־Gemini: {err_code})".strip()
             time.sleep(2)
 
+        trend_brief = run_chief_trend_verifier_agent(
+            gemini_key,
+            sym,
+            {
+                "price": mkt["price"],
+                "daily_change_pct": mkt["changePct"],
+                "extended_hours_price": mkt.get("extPrice", mkt["price"]),
+                "extended_hours_pct": mkt.get("extPct", 0.0),
+            },
+            tech,
+            mkt["hourly_ctx"],
+            mkt["swing"],
+            mkt["options"],
+            news,
+            sec_filings,
+            market_brief,
+            forecast,
+            prev_stock,
+            dry_run=dry_run,
+            force=force_llm,
+        )
+        if trend_brief.get("_invalidation_broken"):
+            forecast["_invalidation_broken"] = True
         forecast = apply_trend_hysteresis(forecast, prev_stock, tech.get("triggers", []), change_pct=mkt["changePct"], ext_pct=mkt.get("extPct", 0.0))
         per_exp = forecast.get("per_expiration_forecasts") or {}
         top_exp = forecast.get("expiration_forecast") or {}
@@ -1170,21 +1581,15 @@ def run_cycle(
                 )
             )
 
-        valid_news = [n for n in news if n.get("headline")]
-        translated_list = _extract_translated_list(forecast.get("translated_news"))
-        if valid_news and (len(translated_list) < len(valid_news) or not any(_has_hebrew(t) for t in translated_list)):
-            if not dry_run and gemini_key:
-                translated_list = translate_headlines_fallback(
-                    gemini_key, [n["headline"] for n in valid_news]
-                )
         facts = [
             {
-                "fact": translated_list[idx] if idx < len(translated_list) and translated_list[idx] else n["headline"],
+                "fact": n.get("headline_he") or n["headline"],
+                "sentiment": n.get("sentiment", "ניטרלי"),
                 "source": n.get("source") or "Finnhub",
                 "url": n.get("url") or "https://finnhub.io",
                 "time": n.get("published_utc") or "",
             }
-            for idx, n in enumerate(valid_news)
+            for n in news
         ]
         for sf in sec_filings:
             facts.append(
@@ -1226,6 +1631,7 @@ def run_cycle(
                 "model_used": forecast.get("model_used", "quant-only"),
                 "reasoning": forecast.get("reasoning", ""),
                 "expiration_forecast": forecast.get("expiration_forecast", {}),
+                "trend_brief": trend_brief,
                 "risk_manager": compute_risk_manager(
                     sym,
                     mkt["price"],
@@ -1251,14 +1657,16 @@ def run_cycle(
     _, backtest_summary = evaluate_forecast_history(forecast_history, live_prices_for_eval)
 
 
-    weekly_outlook = build_weekly_market_outlook(market_indices, dry_run=dry_run, next_fomc=next_fomc, today_str=today_str)
+    save_agent_cache(agent_cache)
     state = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "session_policy": policy.session_name,
         "token_usage": token_usage,
         "backtest": backtest_summary,
         "market_context": market_indices,
+        "market_brief": market_brief,
         "weekly_market_outlook": weekly_outlook,
+        "_agent_cache": agent_cache,
         "sector_performance": sector_perf,
         "scheduler_logs": scheduler_logs,
         "next_fomc": {"date": next_fomc, "days_remaining": days_to_fomc},

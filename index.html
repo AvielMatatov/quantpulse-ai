@@ -250,6 +250,24 @@
               <p id="exp-reasoning" class="text-sm text-slate-200 leading-relaxed"></p>
               <div id="exp-catalysts" class="flex flex-wrap gap-2"></div>
               <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200"></div>
+              <div id="trend-brief-wrap" class="hidden pt-3 mt-2 border-t border-slate-800/80 space-y-2.5">
+                <div id="trend-sanity-note" class="hidden p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200"></div>
+                <p id="trend-bottom-line" class="text-xs text-slate-300 leading-relaxed"></p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                  <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                    <div class="font-semibold text-emerald-300 mb-1">בעד עלייה (שור)</div>
+                    <p id="trend-bull-case" class="text-slate-200 leading-relaxed"></p>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30">
+                    <div class="font-semibold text-rose-300 mb-1">בעד ירידה (דוב)</div>
+                    <p id="trend-bear-case" class="text-slate-200 leading-relaxed"></p>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                    <div class="font-semibold text-amber-300 mb-1">נקודת שבירה (ביטול מגמה)</div>
+                    <p id="trend-invalidation" class="text-slate-200 leading-relaxed"></p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Weekly Expirations Table (Mon-to-Mon) -->
@@ -429,6 +447,14 @@
             <p id="weekly-mkt-summary" class="text-xs text-slate-300 mt-1">חישוב כיוון משוקלל מפקיעות SPY השבועיות ומדד VIX.</p>
           </div>
           <span id="weekly-mkt-badge" class="px-3 py-1 rounded-full text-xs font-bold border bg-slate-700/60 text-slate-200 border-slate-600">דשדוש</span>
+        </div>
+        <div id="market-brief-box" class="hidden mb-3 p-3 rounded-lg bg-slate-950/70 border border-slate-800 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-blue-300">
+            <span>🧠 סיכום שוק AI (סוכן מקרו)</span>
+          </div>
+          <p id="market-brief-headline" class="text-xs text-slate-100 font-medium leading-relaxed"></p>
+          <ul id="market-brief-drivers" class="text-[11px] text-slate-300 space-y-0.5 list-disc list-inside"></ul>
+          <p id="market-brief-implication" class="text-[11px] text-emerald-300 font-medium"></p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-xs">
@@ -774,6 +800,19 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
   if (Array.isArray(parsed.scheduler_logs) && parsed.scheduler_logs.length) {
     appState.schedulerLogs = parsed.scheduler_logs;
   }
+  if (parsed.market_brief && parsed.market_brief.headline) {
+    const mbBox = document.getElementById("market-brief-box");
+    const mbHead = document.getElementById("market-brief-headline");
+    const mbDrv = document.getElementById("market-brief-drivers");
+    const mbImp = document.getElementById("market-brief-implication");
+    if (mbBox && mbHead && mbDrv && mbImp) {
+      mbBox.classList.remove("hidden");
+      mbHead.textContent = parsed.market_brief.headline;
+      const drivers = Array.isArray(parsed.market_brief.drivers) ? parsed.market_brief.drivers : [];
+      mbDrv.innerHTML = drivers.map((d) => `<li>${d}</li>`).join("");
+      mbImp.textContent = parsed.market_brief.trading_implication || "";
+    }
+  }
   if (parsed.weekly_market_outlook) {
     const wk = parsed.weekly_market_outlook;
     const sumEl = document.getElementById("weekly-mkt-summary");
@@ -1022,6 +1061,33 @@ function renderStockDetail() {
     }
   }
 
+  const tbWrap = document.getElementById("trend-brief-wrap");
+  if (tbWrap) {
+    const tb = s.trend_brief || {};
+    if (tb.bull_case || tb.bear_case || tb.invalidation) {
+      tbWrap.classList.remove("hidden");
+      const sanEl = document.getElementById("trend-sanity-note");
+      if (sanEl) {
+        if (tb.sanity_check) {
+          sanEl.textContent = `🔍 בדיקת סתירות: ${tb.sanity_check}`;
+          sanEl.classList.remove("hidden");
+        } else {
+          sanEl.classList.add("hidden");
+        }
+      }
+      const blEl = document.getElementById("trend-bottom-line");
+      if (blEl) blEl.textContent = tb.bottom_line || "";
+      const bullEl = document.getElementById("trend-bull-case");
+      if (bullEl) bullEl.textContent = tb.bull_case || "";
+      const bearEl = document.getElementById("trend-bear-case");
+      if (bearEl) bearEl.textContent = tb.bear_case || "";
+      const invEl = document.getElementById("trend-invalidation");
+      if (invEl) invEl.textContent = tb.invalidation || "";
+    } else {
+      tbWrap.classList.add("hidden");
+    }
+  }
+
   const swWrap = document.getElementById("stock-weekly-wrap");
   const swBody = document.getElementById("stock-weekly-table");
   const wExps = (s.options && Array.isArray(s.options.weekly_expirations)) ? s.options.weekly_expirations : [];
@@ -1085,15 +1151,27 @@ function renderStockDetail() {
 
   // Verified facts
   const factsContainer = document.getElementById("verified-facts-list");
-  factsContainer.innerHTML = s.facts.map((f) => `
+  factsContainer.innerHTML = s.facts.map((f) => {
+    const sent = f.sentiment || "";
+    const sentCls = sent === "חיובי"
+      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+      : sent === "שלילי"
+      ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+      : "bg-slate-800 text-slate-300 border-slate-700";
+    const sentBadge = sent ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-medium shrink-0 ${sentCls}">${sent}</span>` : "";
+    return `
     <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-xs">
-      <span class="text-slate-200">${f.fact}</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        ${sentBadge}
+        <span class="text-slate-200">${f.fact}</span>
+      </div>
       <div class="flex items-center gap-3 shrink-0">
         <span class="text-slate-400 mono">${f.time}</span>
         <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">${f.source} ↗</a>
       </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 
   renderPriceChart(s);
 }

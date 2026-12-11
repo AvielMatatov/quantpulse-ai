@@ -82,22 +82,22 @@ def get_schedule_policy(now_utc: datetime | None = None) -> SchedulePolicy:
     if dt_time(9, 30) <= t < dt_time(16, 0):
         return SchedulePolicy(
             session_name="regular",
-            quant_interval_min=5,
-            llm_interval_min=15,
+            quant_interval_min=15,
+            llm_interval_min=30,
             poll_prices=True,
             poll_options=True,
             run_llm=True,
         )
-    if dt_time(4, 0) <= t < dt_time(9, 30):
+    if dt_time(7, 30) <= t < dt_time(9, 30):
         return SchedulePolicy(
             session_name="pre_market",
             quant_interval_min=15,
-            llm_interval_min=60,
+            llm_interval_min=30,
             poll_prices=True,
             poll_options=False,
             run_llm=True,
         )
-    if dt_time(16, 0) <= t < dt_time(20, 0):
+    if dt_time(16, 0) <= t < dt_time(17, 0):
         return SchedulePolicy(
             session_name="after_hours",
             quant_interval_min=15,
@@ -106,7 +106,7 @@ def get_schedule_policy(now_utc: datetime | None = None) -> SchedulePolicy:
             poll_options=False,
             run_llm=True,
         )
-    # Weeknights 20:00-04:00 ET -> completely idle ($0 tokens)
+    # Weeknights 17:00-07:30 ET -> completely idle ($0 tokens)
     return SchedulePolicy(
         session_name="overnight_closed",
         quant_interval_min=15,
