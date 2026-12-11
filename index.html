@@ -1492,13 +1492,17 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  // Watchlist selection
-  document.getElementById("watchlist-items").addEventListener("click", (e) => {
-    const row = e.target.closest(".watchlist-row");
-    if (!row) return;
-    appState.selectedSymbol = row.dataset.symbol;
-    renderWatchlist();
-    renderStockDetail();
+  // Watchlist selection (Desktop + Mobile chips)
+  ["watchlist-items", "mobile-watchlist-chips"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      const row = e.target.closest(".watchlist-row");
+      if (!row) return;
+      appState.selectedSymbol = row.dataset.symbol;
+      renderWatchlist();
+      renderStockDetail();
+    });
   });
 
   // Add ticker
