@@ -181,7 +181,7 @@
             <span>מצב סשן ותזמון</span>
             <span id="session-pill" class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[11px]">מסחר רגיל</span>
           </div>
-          <div id="session-cadence-display" class="text-sm font-semibold text-white mt-1.5">כמותי: 5 דק' · AI: 15 דק'</div>
+          <div id="session-cadence-display" class="text-sm font-semibold text-white mt-1.5">כמותי: 15 דק' · AI: 30 דק'</div>
           <div class="text-xs text-slate-400 mt-0.5">עדכון: <span class="mono" id="last-sync-time">19:20:00</span> · טוקנים היום: <span class="mono text-blue-300" id="daily-tokens">0</span></div>
         </div>
       </div>
@@ -250,6 +250,7 @@
               <p id="exp-reasoning" class="text-sm text-slate-200 leading-relaxed"></p>
               <div id="exp-catalysts" class="flex flex-wrap gap-2"></div>
               <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200"></div>
+              <div id="active-paper-pill" class="hidden p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200"></div>
               <div id="trend-brief-wrap" class="hidden pt-3 mt-2 border-t border-slate-800/80 space-y-2.5">
                 <div id="trend-sanity-note" class="hidden p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200"></div>
                 <p id="trend-bottom-line" class="text-xs text-slate-300 leading-relaxed"></p>
@@ -558,6 +559,37 @@
           <tbody id="backtest-table-body" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
+
+      <!-- Paper Trading Simulator -->
+      <div class="bg-slate-900/80 border border-indigo-500/30 rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-white text-sm">🎯 סימולטור עסקאות דמה (Paper Trading לפקיעה)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">פתיחת Spread וירטואלי אוטומטית לכל מניה ובדיקת הצלחה בפקיעה + הפקת לקחים.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">אחוז הצלחה: <strong id="pt-winrate" class="text-emerald-400 mono">--</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">סגורות: <strong id="pt-closed" class="text-white mono">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">פתוחות: <strong id="pt-open" class="text-blue-300 mono">0</strong></span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-2">מניה</th>
+                <th class="py-2 px-2">פקיעה</th>
+                <th class="py-2 px-2">אסטרטגיה</th>
+                <th class="py-2 px-2">יעד / סטרייק</th>
+                <th class="py-2 px-2">כניסה</th>
+                <th class="py-2 px-2">סגירה / סטטוס</th>
+                <th class="py-2 px-2">לקח</th>
+              </tr>
+            </thead>
+            <tbody id="paper-trades-body" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -771,6 +803,14 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
       overnight_closed: "שוק סגור"
     };
     if (pill) pill.textContent = labels[parsed.session_policy] || parsed.session_policy;
+    const cad = document.getElementById("session-cadence-display");
+    const cadLabels = {
+      regular: "כמותי: 15 דק' · AI: 30 דק'",
+      pre_market: "כמותי: 15 דק' · AI: 30 דק'",
+      after_hours: "כמותי: 15 דק' · AI: 60 דק'",
+      overnight_closed: "מצב שינה · 0 טוקנים"
+    };
+    if (cad) cad.textContent = cadLabels[parsed.session_policy] || "כמותי: 15 דק' · AI: 30 דק'";
   }
   if (parsed.market_context) {
     const mc = parsed.market_context;
@@ -860,6 +900,39 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
     const d = parsed.next_fomc.days_remaining;
     const dtStr = parsed.next_fomc.date;
     document.getElementById("macro-fed-sub").textContent = d === 0 ? `החלטה היום (${dtStr})` : `החלטה קרובה: בעוד ${d} ימים (${dtStr})`;
+  }
+  if (parsed.paper_trading) {
+    const pt = parsed.paper_trading;
+    const wrEl = document.getElementById("pt-winrate");
+    const clEl = document.getElementById("pt-closed");
+    const opEl = document.getElementById("pt-open");
+    if (wrEl) wrEl.textContent = pt.win_rate_pct !== null && pt.win_rate_pct !== undefined ? `${pt.win_rate_pct}%` : "ממתין לפקיעה";
+    if (clEl) clEl.textContent = `${pt.wins || 0}/${pt.total_closed || 0}`;
+    if (opEl) opEl.textContent = `${pt.open_count || 0}`;
+    const ptBody = document.getElementById("paper-trades-body");
+    if (ptBody && Array.isArray(pt.rows)) {
+      ptBody.innerHTML = pt.rows.length ? pt.rows.map((r) => {
+        let stHtml = '<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">פתוחה</span>';
+        if (r.status === "closed") {
+          stHtml = r.win
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">רווח ($${r.close_price})</span>`
+            : `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">הפסד ($${r.close_price})</span>`;
+        } else if (r.status === "skipped") {
+          stHtml = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">המתנה</span>';
+        }
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2 px-2 font-bold text-white">${r.symbol}</td>
+            <td class="py-2 px-2 mono text-slate-300">${r.expiration}</td>
+            <td class="py-2 px-2 text-indigo-300 font-medium">${r.strategy}</td>
+            <td class="py-2 px-2 mono text-slate-200">${r.rule_desc || ""}</td>
+            <td class="py-2 px-2 mono text-slate-300">$${r.entry_price}</td>
+            <td class="py-2 px-2">${stHtml}</td>
+            <td class="py-2 px-2 text-slate-300">${r.lesson_he || "—"}</td>
+          </tr>
+        `;
+      }).join("") : '<tr><td colspan="7" class="py-4 text-center text-slate-500">עדיין אין עסקאות דמה רשומות.</td></tr>';
+    }
   }
   if (parsed.backtest) {
     const bt = parsed.backtest;
@@ -1061,6 +1134,16 @@ function renderStockDetail() {
     }
   }
 
+  const ptPill = document.getElementById("active-paper-pill");
+  if (ptPill) {
+    const apt = s.active_paper_trade;
+    if (apt && apt.strategy) {
+      ptPill.textContent = `🎯 אימון אופציות (Paper Trade עד ${apt.expiration}): ${apt.strategy} — יעד ${apt.rule_desc}`;
+      ptPill.classList.remove("hidden");
+    } else {
+      ptPill.classList.add("hidden");
+    }
+  }
   const tbWrap = document.getElementById("trend-brief-wrap");
   if (tbWrap) {
     const tb = s.trend_brief || {};

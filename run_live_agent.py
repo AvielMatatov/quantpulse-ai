@@ -42,6 +42,7 @@ STATE_FILE = Path("dashboard_state.json")
 TOKEN_USAGE_FILE = Path("token_usage.json")
 FORECAST_HISTORY_FILE = Path("forecast_history.json")
 AGENT_CACHE_FILE = Path("agent_cache.json")
+PAPER_TRADES_FILE = Path("paper_trades.json")
 DASHBOARD_HTML = Path("stock_agent_dashboard.html")
 
 _STATE_LOCK = threading.Lock()
@@ -233,6 +234,208 @@ def record_forecast_if_new(
         }
     )
     save_forecast_history(history)
+
+
+def load_paper_trades() -> list[dict[str, Any]]:
+    if PAPER_TRADES_FILE.exists():
+        try:
+            data = json.loads(PAPER_TRADES_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data[-150:]
+        except Exception:
+            pass
+    if STATE_FILE.exists():
+        try:
+            st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            if isinstance(st, dict) and isinstance(st.get("_paper_trades_raw"), list):
+                return st["_paper_trades_raw"][-150:]
+        except Exception:
+            pass
+    return []
+
+
+def save_paper_trades(trades: list[dict[str, Any]]) -> None:
+    try:
+        PAPER_TRADES_FILE.write_text(
+            json.dumps(trades[-150:], ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except Exception:
+        pass
+
+
+def open_paper_trade_if_new(
+    trades: list[dict[str, Any]],
+    symbol: str,
+    price: float,
+    forecast: dict[str, Any],
+    tech: dict[str, Any],
+    options: dict[str, Any],
+    vix: float,
+) -> dict[str, Any] | None:
+    """
+    Deterministic Paper Trading engine: opens one simulated weekly Spread per (symbol, expiration).
+    """
+    exp_fc = forecast.get("expiration_forecast") or {}
+    exp_date = str(exp_fc.get("expiration_date") or options.get("expiration") or "").strip()
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", exp_date):
+        return None
+
+    existing = next(
+        (t for t in trades if t.get("symbol") == symbol and t.get("expiration") == exp_date),
+        None,
+    )
+    if existing:
+        return existing
+
+    cat = str(exp_fc.get("category") or forecast.get("category") or "דשדוש")
+    implied_str = str(options.get("implied") or "±3.0%").replace("±", "").replace("%", "").strip()
+    try:
+        implied_pct = float(implied_str)
+    except Exception:
+        implied_pct = 3.0
+
+    sup = float(tech.get("support_20bar") or price * 0.97)
+    res = float(tech.get("resistance_20bar") or price * 1.03)
+
+    if cat in ("עלייה", "עלייה ודשדוש"):
+        strategy = "Bull Put Spread"
+        strike_low = round(min(sup, price * (1.0 - implied_pct * 0.40 / 100.0)), 2)
+        strike_high = None
+        rule_desc = f"מעל ${strike_low:.2f}"
+    elif cat in ("ירידה", "ירידה ודשדוש"):
+        strategy = "Bear Call Spread"
+        strike_low = None
+        strike_high = round(max(res, price * (1.0 + implied_pct * 0.40 / 100.0)), 2)
+        rule_desc = f"מתחת ל-${strike_high:.2f}"
+    elif cat == "דשדוש":
+        strategy = "Iron Condor"
+        strike_low = round(price * (1.0 - implied_pct * 0.65 / 100.0), 2)
+        strike_high = round(price * (1.0 + implied_pct * 0.65 / 100.0), 2)
+        rule_desc = f"בין ${strike_low:.2f} ל-${strike_high:.2f}"
+    else:
+        strategy = "המתנה בצד (Skip)"
+        strike_low = None
+        strike_high = None
+        rule_desc = "ללא פוזיציה עקב תנודתיות חריגה"
+
+    trade = {
+        "opened_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "symbol": symbol,
+        "expiration": exp_date,
+        "category": cat,
+        "confidence": int(exp_fc.get("confidence", forecast.get("confidence", 60))),
+        "entry_price": round(price, 2),
+        "strategy": strategy,
+        "strike_low": strike_low,
+        "strike_high": strike_high,
+        "rule_desc": rule_desc,
+        "rsi_at_entry": tech.get("rsi_14", 50.0),
+        "vix_at_entry": round(vix, 2),
+        "status": "skipped" if strategy.startswith("המתנה") else "open",
+        "close_price": None,
+        "win": None,
+        "lesson_he": "",
+    }
+    trades.append(trade)
+    save_paper_trades(trades)
+    return trade
+
+
+def _generate_paper_lesson(api_key: str, trade: dict[str, Any], dry_run: bool = False) -> str:
+    sym = trade.get("symbol", "")
+    strat = trade.get("strategy", "")
+    win = trade.get("win")
+    entry = trade.get("entry_price")
+    close = trade.get("close_price")
+    rule = trade.get("rule_desc", "")
+    if dry_run or not api_key:
+        if win:
+            return f"עסקת {strat} ב-{sym} הצליחה ({rule}); מכניסה ${entry} לסגירה ${close}."
+        return f"עסקת {strat} ב-{sym} נפרצה ({rule}); המחיר סגר ב-${close} מול כניסה ${entry} — יש להרחיק סטרייק בתנודתיות דומה."
+    try:
+        prompt = (
+            f"Write ONE concise Hebrew post-mortem lesson (max 18 words) for a simulated weekly options trade: "
+            f"symbol={sym}, strategy={strat}, target={rule}, entry_price={entry}, close_price={close}, "
+            f"rsi_at_entry={trade.get('rsi_at_entry')}, vix_at_entry={trade.get('vix_at_entry')}, outcome={'WIN' if win else 'LOSS'}. "
+            'Return ONLY JSON: {"lesson_he": "..."}'
+        )
+        parsed, _ = _post_gemini_json(api_key, "gemini-flash-lite-latest", prompt, temperature=0.1, timeout=15)
+        if isinstance(parsed, dict) and parsed.get("lesson_he"):
+            return str(parsed["lesson_he"]).strip()
+    except Exception:
+        pass
+    return f"{'רווח' if win else 'הפסד'} ב-{strat} ({sym}): כניסה ${entry}, סגירה ${close} ({rule})."
+
+
+def evaluate_paper_trades(
+    trades: list[dict[str, Any]],
+    current_prices: dict[str, float],
+    api_key: str,
+    dry_run: bool = False,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    now_utc = datetime.now(timezone.utc)
+    today_et_str = now_utc.astimezone(ET_TZ).strftime("%Y-%m-%d") if "ET_TZ" in globals() else now_utc.strftime("%Y-%m-%d")
+    updated = False
+
+    for t in trades:
+        if t.get("status") != "open":
+            continue
+        sym = t.get("symbol")
+        exp = t.get("expiration", "")
+        if sym not in current_prices or not exp:
+            continue
+        # Evaluate once expiration date has passed (or after 21:00 UTC on expiration day)
+        is_past = today_et_str > exp or (today_et_str == exp and now_utc.hour >= 21)
+        if not is_past:
+            continue
+        close_px = round(float(current_prices[sym]), 2)
+        strat = t.get("strategy", "")
+        lo = t.get("strike_low")
+        hi = t.get("strike_high")
+        if strat == "Bull Put Spread" and lo is not None:
+            win = close_px >= float(lo)
+        elif strat == "Bear Call Spread" and hi is not None:
+            win = close_px <= float(hi)
+        elif strat == "Iron Condor" and lo is not None and hi is not None:
+            win = float(lo) <= close_px <= float(hi)
+        else:
+            win = None
+        t["close_price"] = close_px
+        t["win"] = win
+        t["status"] = "closed"
+        t["lesson_he"] = _generate_paper_lesson(api_key, t, dry_run=dry_run)
+        updated = True
+
+    if updated:
+        save_paper_trades(trades)
+
+    closed = [t for t in trades if t.get("status") == "closed" and t.get("win") is not None]
+    wins = sum(1 for t in closed if t.get("win"))
+    losses = len(closed) - wins
+    win_rate = round((wins / len(closed)) * 100.0, 1) if closed else None
+    open_cnt = sum(1 for t in trades if t.get("status") == "open")
+
+    return trades, {
+        "win_rate_pct": win_rate,
+        "wins": wins,
+        "losses": losses,
+        "total_closed": len(closed),
+        "open_count": open_cnt,
+        "rows": list(reversed(trades[-25:])),
+    }
+
+
+def build_paper_lessons_for_symbol(trades: list[dict[str, Any]], symbol: str) -> dict[str, Any] | None:
+    sym_closed = [t for t in trades if t.get("symbol") == symbol and t.get("status") == "closed"]
+    if not sym_closed:
+        return None
+    wins = sum(1 for t in sym_closed if t.get("win"))
+    return {
+        "closed_trades": len(sym_closed),
+        "win_rate_pct": round((wins / len(sym_closed)) * 100.0, 1),
+        "recent_lessons": [t.get("lesson_he") for t in sym_closed[-3:] if t.get("lesson_he")],
+    }
+
 
 def load_previous_stocks_map() -> dict[str, dict[str, Any]]:
     if STATE_FILE.exists():
@@ -1112,6 +1315,7 @@ def run_chief_trend_verifier_agent(
     market_brief: dict[str, Any],
     base_forecast: dict[str, Any],
     prev_stock: dict[str, Any] | None,
+    paper_lessons: dict[str, Any] | None = None,
     dry_run: bool = False,
     force: bool = False,
 ) -> dict[str, Any]:
@@ -1190,6 +1394,7 @@ def run_chief_trend_verifier_agent(
             "today_category": base_forecast.get("category"),
             "expiration_forecast": base_forecast.get("expiration_forecast"),
         },
+        "paper_trading_lessons": paper_lessons,
         "invalidation_previously_broken": invalidation_broken,
         "instructions": (
             "You are the Chief Research Verifier reviewing the initial forecast for a weekly Spreads trader. "
@@ -1353,6 +1558,7 @@ def run_cycle(
     prev_map = load_previous_stocks_map()
     agent_cache = load_agent_cache()
     forecast_history = load_forecast_history()
+    paper_trades = load_paper_trades()
     live_prices_for_eval: dict[str, float] = {}
 
     macro_data: list[dict[str, Any]] = []
@@ -1521,6 +1727,7 @@ def run_cycle(
             market_brief,
             forecast,
             prev_stock,
+            paper_lessons=build_paper_lessons_for_symbol(paper_trades, sym),
             dry_run=dry_run,
             force=force_llm,
         )
@@ -1559,6 +1766,10 @@ def run_cycle(
                     f"{top_exp.get('reasoning', '')} (מותאם לפקיעת {edate}: טווח אופציות ±{wk_item.get('implied_pct', 0)}%, P/C {wk_item.get('pc')})."
                 ).strip()
         record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
+        vix_now = float((market_indices.get("VIX") or {}).get("price", 16.0))
+        active_paper_trade = open_paper_trade_if_new(
+            paper_trades, sym, mkt["price"], forecast, tech, mkt["options"], vix_now
+        )
 
         if mkt["options"].get("unusual"):
             alerts_out.append(
@@ -1632,6 +1843,7 @@ def run_cycle(
                 "reasoning": forecast.get("reasoning", ""),
                 "expiration_forecast": forecast.get("expiration_forecast", {}),
                 "trend_brief": trend_brief,
+                "active_paper_trade": active_paper_trade,
                 "risk_manager": compute_risk_manager(
                     sym,
                     mkt["price"],
@@ -1655,6 +1867,9 @@ def run_cycle(
 
     token_usage = load_today_token_usage()
     _, backtest_summary = evaluate_forecast_history(forecast_history, live_prices_for_eval)
+    paper_trades, paper_summary = evaluate_paper_trades(
+        paper_trades, live_prices_for_eval, gemini_key, dry_run=dry_run
+    )
 
 
     save_agent_cache(agent_cache)
@@ -1663,6 +1878,8 @@ def run_cycle(
         "session_policy": policy.session_name,
         "token_usage": token_usage,
         "backtest": backtest_summary,
+        "paper_trading": paper_summary,
+        "_paper_trades_raw": paper_trades[-150:],
         "market_context": market_indices,
         "market_brief": market_brief,
         "weekly_market_outlook": weekly_outlook,
