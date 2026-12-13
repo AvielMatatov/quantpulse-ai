@@ -263,54 +263,35 @@ def save_paper_trades(trades: list[dict[str, Any]]) -> None:
         pass
 
 
-def open_paper_trade_if_new(
-    trades: list[dict[str, Any]],
+def _build_paper_trade_record(
     symbol: str,
+    exp_date: str,
+    horizon_type: str,
+    cat: str,
+    conf: int,
     price: float,
-    forecast: dict[str, Any],
+    implied_pct: float,
+    sup: float,
+    res: float,
     tech: dict[str, Any],
-    options: dict[str, Any],
     vix: float,
-) -> dict[str, Any] | None:
-    """
-    Deterministic Paper Trading engine: opens one simulated weekly Spread per (symbol, expiration).
-    """
-    exp_fc = forecast.get("expiration_forecast") or {}
-    exp_date = str(exp_fc.get("expiration_date") or options.get("expiration") or "").strip()
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", exp_date):
-        return None
-
-    existing = next(
-        (t for t in trades if t.get("symbol") == symbol and t.get("expiration") == exp_date),
-        None,
-    )
-    if existing:
-        return existing
-
-    cat = str(exp_fc.get("category") or forecast.get("category") or "דשדוש")
-    implied_str = str(options.get("implied") or "±3.0%").replace("±", "").replace("%", "").strip()
-    try:
-        implied_pct = float(implied_str)
-    except Exception:
-        implied_pct = 3.0
-
-    sup = float(tech.get("support_20bar") or price * 0.97)
-    res = float(tech.get("resistance_20bar") or price * 1.03)
-
+) -> dict[str, Any]:
+    scale = 0.25 if horizon_type == "תוך-יומי" else 0.40
     if cat in ("עלייה", "עלייה ודשדוש"):
         strategy = "Bull Put Spread"
-        strike_low = round(min(sup, price * (1.0 - implied_pct * 0.40 / 100.0)), 2)
+        strike_low = round(min(sup, price * (1.0 - implied_pct * scale / 100.0)), 2)
         strike_high = None
         rule_desc = f"מעל ${strike_low:.2f}"
     elif cat in ("ירידה", "ירידה ודשדוש"):
         strategy = "Bear Call Spread"
         strike_low = None
-        strike_high = round(max(res, price * (1.0 + implied_pct * 0.40 / 100.0)), 2)
+        strike_high = round(max(res, price * (1.0 + implied_pct * scale / 100.0)), 2)
         rule_desc = f"מתחת ל-${strike_high:.2f}"
     elif cat == "דשדוש":
         strategy = "Iron Condor"
-        strike_low = round(price * (1.0 - implied_pct * 0.65 / 100.0), 2)
-        strike_high = round(price * (1.0 + implied_pct * 0.65 / 100.0), 2)
+        ic_scale = 0.45 if horizon_type == "תוך-יומי" else 0.65
+        strike_low = round(price * (1.0 - implied_pct * ic_scale / 100.0), 2)
+        strike_high = round(price * (1.0 + implied_pct * ic_scale / 100.0), 2)
         rule_desc = f"בין ${strike_low:.2f} ל-${strike_high:.2f}"
     else:
         strategy = "המתנה בצד (Skip)"
@@ -318,12 +299,13 @@ def open_paper_trade_if_new(
         strike_high = None
         rule_desc = "ללא פוזיציה עקב תנודתיות חריגה"
 
-    trade = {
+    return {
         "opened_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "symbol": symbol,
         "expiration": exp_date,
+        "horizon_type": horizon_type,
         "category": cat,
-        "confidence": int(exp_fc.get("confidence", forecast.get("confidence", 60))),
+        "confidence": int(conf),
         "entry_price": round(price, 2),
         "strategy": strategy,
         "strike_low": strike_low,
@@ -336,9 +318,94 @@ def open_paper_trade_if_new(
         "win": None,
         "lesson_he": "",
     }
-    trades.append(trade)
+
+
+def open_paper_trades_multi_horizon(
+    trades: list[dict[str, Any]],
+    symbol: str,
+    price: float,
+    forecast: dict[str, Any],
+    tech: dict[str, Any],
+    options: dict[str, Any],
+    vix: float,
+    dry_run: bool = False,
+) -> list[dict[str, Any]]:
+    """
+    Opens up to 3 simulated trades per symbol:
+      1. תוך-יומי (Intraday, expires today ET)
+      2. קצר טווח (1-3 days out, when stock has mid-week expirations)
+      3. שבועי (Weekly expiration >= 4 days out)
+    """
+    try:
+        from zoneinfo import ZoneInfo
+        now_et = datetime.now(timezone.utc).astimezone(ZoneInfo("America/New_York"))
+    except Exception:
+        now_et = datetime.now(timezone.utc)
+    today_et = now_et.strftime("%Y-%m-%d")
+    sup = float(tech.get("support_20bar") or price * 0.97)
+    res = float(tech.get("resistance_20bar") or price * 1.03)
+    opened_for_symbol: list[dict[str, Any]] = []
+
+    def _find_or_add(exp_date: str, horizon_type: str, cat: str, conf: int, implied_pct: float) -> None:
+        existing = next(
+            (
+                t for t in trades
+                if t.get("symbol") == symbol
+                and t.get("expiration") == exp_date
+                and t.get("horizon_type", "שבועי") == horizon_type
+            ),
+            None,
+        )
+        if existing:
+            opened_for_symbol.append(existing)
+            return
+        rec = _build_paper_trade_record(
+            symbol, exp_date, horizon_type, cat, conf, price, implied_pct, sup, res, tech, vix
+        )
+        trades.append(rec)
+        opened_for_symbol.append(rec)
+
+    # 1. Intraday trade (only on Mon-Fri or dry_run)
+    if dry_run or now_et.weekday() < 5:
+        _find_or_add(
+            today_et,
+            "תוך-יומי",
+            str(forecast.get("category") or "דשדוש"),
+            int(forecast.get("confidence", 60)),
+            1.6,
+        )
+
+    # 2 & 3. Short-term (1-3 days) + Weekly (>= 4 days) from weekly_expirations
+    weekly_exps = options.get("weekly_expirations") or []
+    short_picked = None
+    weekly_picked = None
+    for wk in weekly_exps:
+        ed = str(wk.get("expiration") or "").strip()
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", ed):
+            continue
+        days = int(wk.get("days", 0) or 0)
+        if 1 <= days <= 3 and short_picked is None:
+            short_picked = wk
+        elif days >= 4 and weekly_picked is None:
+            weekly_picked = wk
+
+    # Fallback if stock only has 1 expiration listed
+    if short_picked is None and weekly_picked is None and weekly_exps:
+        weekly_picked = weekly_exps[0]
+
+    for wk, h_label in ((short_picked, "קצר טווח"), (weekly_picked, "שבועי")):
+        if not wk:
+            continue
+        ed = str(wk.get("expiration") or "").strip()
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", ed):
+            continue
+        cat = str(wk.get("bias") or (forecast.get("expiration_forecast") or {}).get("category") or forecast.get("category") or "דשדוש")
+        conf = int(wk.get("ai_confidence") or (forecast.get("expiration_forecast") or {}).get("confidence") or 60)
+        imp = float(wk.get("implied_pct") or 3.5)
+        _find_or_add(ed, h_label, cat, conf, imp)
+
     save_paper_trades(trades)
-    return trade
+    return opened_for_symbol
 
 
 def _generate_paper_lesson(api_key: str, trade: dict[str, Any], dry_run: bool = False) -> str:
@@ -421,7 +488,7 @@ def evaluate_paper_trades(
         "losses": losses,
         "total_closed": len(closed),
         "open_count": open_cnt,
-        "rows": list(reversed(trades[-25:])),
+        "rows": list(reversed(trades[-60:])),
     }
 
 
@@ -736,6 +803,27 @@ def compute_max_pain(calls: pd.DataFrame, puts: pd.DataFrame) -> float | None:
         return None
 
 
+
+def _format_series_labels(df: pd.DataFrame, fmt: str) -> list[str]:
+    if df is None or df.empty:
+        return []
+    tail_idx = df.tail(20).index
+    out: list[str] = []
+    try:
+        from zoneinfo import ZoneInfo
+        il_tz = ZoneInfo("Asia/Jerusalem")
+    except Exception:
+        il_tz = None
+    for ts in tail_idx:
+        try:
+            if hasattr(ts, "tzinfo") and ts.tzinfo is not None and il_tz is not None:
+                ts = ts.tz_convert(il_tz)
+            out.append(ts.strftime(fmt))
+        except Exception:
+            out.append(str(ts)[-5:])
+    return out
+
+
 def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
     import yfinance as yf
 
@@ -879,6 +967,11 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
             "5m": [round(float(x), 2) for x in df_5m["Close"].tail(20)],
             "1h": [round(float(x), 2) for x in df_1h["Close"].tail(20)] if not df_1h.empty else [],
             "1D": [round(float(x), 2) for x in df_1d["Close"].tail(20)] if not df_1d.empty else [],
+        },
+        "series_labels": {
+            "5m": _format_series_labels(df_5m, "%H:%M"),
+            "1h": _format_series_labels(df_1h, "%d/%m %H:%M"),
+            "1D": _format_series_labels(df_1d, "%d/%m"),
         },
         "options": opt_summary,
     }
@@ -1616,6 +1709,11 @@ def run_cycle(
                     "1h": [round(float(x), 2) for x in px[-15:]],
                     "1D": [round(float(x), 2) for x in px[-15:]],
                 },
+                "series_labels": {
+                    "5m": [d.strftime("%H:%M") for d in dates[-15:]],
+                    "1h": [d.strftime("%d/%m %H:%M") for d in dates[-15:]],
+                    "1D": [d.strftime("%d/%m") for d in dates[-15:]],
+                },
                 "options": {
                     "expiration": "2026-12-11",
                     "expirations": ["2026-12-11", "2026-12-18"],
@@ -1625,8 +1723,8 @@ def run_cycle(
                     "implied": "±3.8%",
                     "maxPain": "$140.00",
                     "weekly_expirations": [
-                        {"expiration": "2026-12-11", "weekday": "יום ו'", "days": 4, "pc": 0.75, "iv": 35.0, "implied_pct": 3.8, "max_pain": 140.0, "bias": "דשדוש"},
-                        {"expiration": "2026-12-18", "weekday": "יום ו'", "days": 11, "pc": 0.72, "iv": 36.2, "implied_pct": 5.1, "max_pain": 142.0, "bias": "עלייה ודשדוש"},
+                        {"expiration": "2026-12-15", "weekday": "יום ג'", "days": 2, "pc": 0.75, "iv": 35.0, "implied_pct": 2.4, "max_pain": 140.0, "bias": "עלייה ודשדוש"},
+                        {"expiration": "2026-12-18", "weekday": "יום ו'", "days": 5, "pc": 0.72, "iv": 36.2, "implied_pct": 5.1, "max_pain": 142.0, "bias": "עלייה ודשדוש"},
                     ],
                     "summary": "נתוני סימולציה להרצה יבשה.",
                 },
@@ -1767,8 +1865,8 @@ def run_cycle(
                 ).strip()
         record_forecast_if_new(forecast_history, sym, mkt["price"], forecast)
         vix_now = float((market_indices.get("VIX") or {}).get("price", 16.0))
-        active_paper_trade = open_paper_trade_if_new(
-            paper_trades, sym, mkt["price"], forecast, tech, mkt["options"], vix_now
+        active_paper_trades = open_paper_trades_multi_horizon(
+            paper_trades, sym, mkt["price"], forecast, tech, mkt["options"], vix_now, dry_run=dry_run
         )
 
         if mkt["options"].get("unusual"):
@@ -1843,7 +1941,8 @@ def run_cycle(
                 "reasoning": forecast.get("reasoning", ""),
                 "expiration_forecast": forecast.get("expiration_forecast", {}),
                 "trend_brief": trend_brief,
-                "active_paper_trade": active_paper_trade,
+                "active_paper_trade": active_paper_trades[0] if active_paper_trades else None,
+                "active_paper_trades": active_paper_trades,
                 "risk_manager": compute_risk_manager(
                     sym,
                     mkt["price"],
@@ -1862,6 +1961,7 @@ def run_cycle(
                 "options": mkt["options"],
                 "facts": facts,
                 "series": mkt["series"],
+                "series_labels": mkt.get("series_labels", {}),
             }
         )
 

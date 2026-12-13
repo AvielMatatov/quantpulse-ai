@@ -582,21 +582,32 @@
       <div class="bg-slate-900/80 border border-indigo-500/30 rounded-xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-bold text-white text-sm">🎯 סימולטור עסקאות דמה (Paper Trading לפקיעה)</h3>
-            <p class="text-xs text-slate-400 mt-0.5">פתיחת Spread וירטואלי אוטומטית לכל מניה ובדיקת הצלחה בפקיעה + הפקת לקחים.</p>
+            <h3 class="font-bold text-white text-sm">🎯 סימולטור עסקאות דמה (תוך-יומי, קצר טווח ושבועי)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">מחולק לפי תאריכי פקיעה וטווחי זמן, כולל הפקת לקחים אוטומטית.</p>
           </div>
-          <div class="flex items-center gap-3 text-xs">
+          <div class="flex items-center gap-2.5 text-xs flex-wrap">
             <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">אחוז הצלחה: <strong id="pt-winrate" class="text-emerald-400 mono">--</strong></span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">סגורות: <strong id="pt-closed" class="text-white mono">0</strong></span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">פתוחות: <strong id="pt-open" class="text-blue-300 mono">0</strong></span>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap" id="pt-horizon-filters">
+            <button type="button" data-horizon="all" class="pt-h-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium">הכול</button>
+            <button type="button" data-horizon="תוך-יומי" class="pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">תוך-יומי</button>
+            <button type="button" data-horizon="קצר טווח" class="pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">קצר טווח (1–3 ימים)</button>
+            <button type="button" data-horizon="שבועי" class="pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">שבועי</button>
+          </div>
+          <select id="pt-exp-filter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 mono">
+            <option value="all">כל תאריכי הפקיעה</option>
+          </select>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead>
               <tr class="border-b border-slate-800 text-slate-400">
                 <th class="py-2 px-2">מניה</th>
-                <th class="py-2 px-2">פקיעה</th>
+                <th class="py-2 px-2">טווח</th>
                 <th class="py-2 px-2">אסטרטגיה</th>
                 <th class="py-2 px-2">יעד / סטרייק</th>
                 <th class="py-2 px-2">כניסה</th>
@@ -929,36 +940,22 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
   }
   if (parsed.paper_trading) {
     const pt = parsed.paper_trading;
+    appState.paperTradesRows = Array.isArray(pt.rows) ? pt.rows : [];
+    appState.ptHorizonFilter = appState.ptHorizonFilter || "all";
+    appState.ptExpFilter = appState.ptExpFilter || "all";
     const wrEl = document.getElementById("pt-winrate");
     const clEl = document.getElementById("pt-closed");
     const opEl = document.getElementById("pt-open");
     if (wrEl) wrEl.textContent = pt.win_rate_pct !== null && pt.win_rate_pct !== undefined ? `${pt.win_rate_pct}%` : "ממתין לפקיעה";
     if (clEl) clEl.textContent = `${pt.wins || 0}/${pt.total_closed || 0}`;
     if (opEl) opEl.textContent = `${pt.open_count || 0}`;
-    const ptBody = document.getElementById("paper-trades-body");
-    if (ptBody && Array.isArray(pt.rows)) {
-      ptBody.innerHTML = pt.rows.length ? pt.rows.map((r) => {
-        let stHtml = '<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">פתוחה</span>';
-        if (r.status === "closed") {
-          stHtml = r.win
-            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">רווח ($${r.close_price})</span>`
-            : `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">הפסד ($${r.close_price})</span>`;
-        } else if (r.status === "skipped") {
-          stHtml = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">המתנה</span>';
-        }
-        return `
-          <tr class="hover:bg-slate-800/40">
-            <td class="py-2 px-2 font-bold text-white">${r.symbol}</td>
-            <td class="py-2 px-2 mono text-slate-300">${r.expiration}</td>
-            <td class="py-2 px-2 text-indigo-300 font-medium">${r.strategy}</td>
-            <td class="py-2 px-2 mono text-slate-200">${r.rule_desc || ""}</td>
-            <td class="py-2 px-2 mono text-slate-300">$${r.entry_price}</td>
-            <td class="py-2 px-2">${stHtml}</td>
-            <td class="py-2 px-2 text-slate-300">${r.lesson_he || "—"}</td>
-          </tr>
-        `;
-      }).join("") : '<tr><td colspan="7" class="py-4 text-center text-slate-500">עדיין אין עסקאות דמה רשומות.</td></tr>';
+    const expSel = document.getElementById("pt-exp-filter");
+    if (expSel) {
+      const exps = [...new Set(appState.paperTradesRows.map((r) => r.expiration).filter(Boolean))].sort();
+      expSel.innerHTML = '<option value="all">כל תאריכי הפקיעה</option>' + exps.map((e) => `<option value="${e}">${e}</option>`).join("");
+      expSel.value = exps.includes(appState.ptExpFilter) ? appState.ptExpFilter : "all";
     }
+    if (typeof renderPaperTradesTable === "function") renderPaperTradesTable();
   }
   if (parsed.backtest) {
     const bt = parsed.backtest;
@@ -1046,6 +1043,70 @@ function categoryBadgeStyle(cat) {
   if (cat === "ירידה ודשדוש") return "bg-amber-500/20 text-amber-300 border-amber-500/30";
   if (cat === "תנודתי") return "bg-purple-500/20 text-purple-300 border-purple-500/30";
   return "bg-rose-500/20 text-rose-300 border-rose-500/30";
+}
+
+
+function renderPaperTradesTable() {
+  const ptBody = document.getElementById("paper-trades-body");
+  if (!ptBody) return;
+  const rows = (appState.paperTradesRows || []).filter((r) => {
+    const h = r.horizon_type || "שבועי";
+    if (appState.ptHorizonFilter && appState.ptHorizonFilter !== "all" && h !== appState.ptHorizonFilter) return false;
+    if (appState.ptExpFilter && appState.ptExpFilter !== "all" && r.expiration !== appState.ptExpFilter) return false;
+    return true;
+  });
+  if (!rows.length) {
+    ptBody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">אין עסקאות דמה התואמות לסינון הנוכחי.</td></tr>';
+    return;
+  }
+  const grouped = {};
+  rows.forEach((r) => {
+    const key = r.expiration || "לא ידוע";
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(r);
+  });
+  const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+  ptBody.innerHTML = sortedDates.map((expDate) => {
+    const items = grouped[expDate];
+    const closedItems = items.filter((x) => x.status === "closed" && x.win !== null);
+    const wins = closedItems.filter((x) => x.win).length;
+    const summaryBadge = closedItems.length
+      ? `<span class="text-emerald-300 font-normal mr-2">(${wins}/${closedItems.length} הצלחה)</span>`
+      : `<span class="text-slate-400 font-normal mr-2">(${items.length} עסקאות)</span>`;
+    const headerRow = `
+      <tr class="bg-slate-950/90 border-y border-indigo-500/25">
+        <td colspan="7" class="py-2 px-2 font-bold text-indigo-300 mono">📅 תאריך פקיעה: ${expDate} ${summaryBadge}</td>
+      </tr>
+    `;
+    const itemRows = items.map((r) => {
+      const h = r.horizon_type || "שבועי";
+      const hCls = h === "תוך-יומי"
+        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+        : h === "קצר טווח"
+        ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
+        : "bg-indigo-500/15 text-indigo-300 border-indigo-500/30";
+      let stHtml = '<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">פתוחה</span>';
+      if (r.status === "closed") {
+        stHtml = r.win
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">רווח ($${r.close_price})</span>`
+          : `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">הפסד ($${r.close_price})</span>`;
+      } else if (r.status === "skipped") {
+        stHtml = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">המתנה</span>';
+      }
+      return `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2 px-2 font-bold text-white mono">${r.symbol}</td>
+          <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded border text-[10px] ${hCls}">${h}</span></td>
+          <td class="py-2 px-2 text-indigo-300 font-medium">${r.strategy}</td>
+          <td class="py-2 px-2 mono text-slate-200">${r.rule_desc || ""}</td>
+          <td class="py-2 px-2 mono text-slate-300">$${r.entry_price}</td>
+          <td class="py-2 px-2">${stHtml}</td>
+          <td class="py-2 px-2 text-slate-300">${r.lesson_he || "—"}</td>
+        </tr>
+      `;
+    }).join("");
+    return headerRow + itemRows;
+  }).join("");
 }
 
 function renderWatchlist() {
@@ -1177,9 +1238,12 @@ function renderStockDetail() {
 
   const ptPill = document.getElementById("active-paper-pill");
   if (ptPill) {
-    const apt = s.active_paper_trade;
-    if (apt && apt.strategy) {
-      ptPill.textContent = `🎯 אימון אופציות (Paper Trade עד ${apt.expiration}): ${apt.strategy} — יעד ${apt.rule_desc}`;
+    const pts = Array.isArray(s.active_paper_trades) && s.active_paper_trades.length
+      ? s.active_paper_trades
+      : (s.active_paper_trade ? [s.active_paper_trade] : []);
+    if (pts.length) {
+      ptPill.innerHTML = `<div class="font-semibold text-indigo-300 mb-1">🎯 אימון אופציות פעיל (Paper Trading):</div>` +
+        pts.map((apt) => `<div class="text-[11px] text-slate-200">• <strong>${apt.horizon_type || "שבועי"}</strong> (${apt.expiration}): ${apt.strategy} — יעד ${apt.rule_desc}</div>`).join("");
       ptPill.classList.remove("hidden");
     } else {
       ptPill.classList.add("hidden");
@@ -1303,7 +1367,10 @@ function renderStockDetail() {
 function renderPriceChart(stock) {
   const ctx = document.getElementById("priceChart").getContext("2d");
   const data = stock.series[appState.timeframe] || stock.series["5m"];
-  const labels = data.map((_, i) => `${i + 1}`);
+  const customLabels = stock.series_labels && stock.series_labels[appState.timeframe];
+  const labels = (Array.isArray(customLabels) && customLabels.length === data.length)
+    ? customLabels
+    : data.map((_, i) => `${i + 1}`);
   const supportLine = data.map(() => stock.support);
   const resLine = data.map(() => stock.resistance);
 
@@ -1491,6 +1558,30 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
+
+  // Paper Trading filters
+  const ptHWrap = document.getElementById("pt-horizon-filters");
+  if (ptHWrap) {
+    ptHWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pt-h-btn");
+      if (!btn) return;
+      appState.ptHorizonFilter = btn.dataset.horizon || "all";
+      ptHWrap.querySelectorAll(".pt-h-btn").forEach((b) => {
+        const active = b === btn;
+        b.className = active
+          ? "pt-h-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium"
+          : "pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300";
+      });
+      renderPaperTradesTable();
+    });
+  }
+  const ptExpSel = document.getElementById("pt-exp-filter");
+  if (ptExpSel) {
+    ptExpSel.addEventListener("change", () => {
+      appState.ptExpFilter = ptExpSel.value || "all";
+      renderPaperTradesTable();
+    });
+  }
 
   // Watchlist selection (Desktop + Mobile chips)
   ["watchlist-items", "mobile-watchlist-chips"].forEach((id) => {
