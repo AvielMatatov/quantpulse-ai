@@ -1101,7 +1101,7 @@ function renderPaperTradesTable() {
           <td class="py-2 px-2 mono text-slate-200">${r.rule_desc || ""}</td>
           <td class="py-2 px-2 mono text-slate-300">$${r.entry_price}</td>
           <td class="py-2 px-2">${stHtml}</td>
-          <td class="py-2 px-2 text-slate-300">${r.lesson_he || "—"}</td>
+          <td class="py-2 px-2 text-slate-300">${r.lesson_he || r.selection_reason_he || "—"}</td>
         </tr>
       `;
     }).join("");
@@ -1243,7 +1243,7 @@ function renderStockDetail() {
       : (s.active_paper_trade ? [s.active_paper_trade] : []);
     if (pts.length) {
       ptPill.innerHTML = `<div class="font-semibold text-indigo-300 mb-1">🎯 אימון אופציות פעיל (Paper Trading):</div>` +
-        pts.map((apt) => `<div class="text-[11px] text-slate-200">• <strong>${apt.horizon_type || "שבועי"}</strong> (${apt.expiration}): ${apt.strategy} — יעד ${apt.rule_desc}</div>`).join("");
+        pts.map((apt) => `<div class="text-[11px] text-slate-200">• <strong>${apt.horizon_type || "שבועי"}</strong> (${apt.expiration}): ${apt.strategy} — יעד ${apt.rule_desc} <span class="text-slate-400">(נפתח ${apt.opened_at || ""} ב-$${apt.entry_price ?? ""})</span>${apt.selection_reason_he ? `<div class="text-[10px] text-indigo-200/80 pr-3 mt-0.5">💡 ${apt.selection_reason_he}</div>` : ""}</div>`).join("");
       ptPill.classList.remove("hidden");
     } else {
       ptPill.classList.add("hidden");
