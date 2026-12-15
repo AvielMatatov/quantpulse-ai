@@ -58,7 +58,6 @@
         <button data-tab="macro" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">שוק ומאקרו</button>
         <button data-tab="scheduler" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">מנוע חסכוני</button>
         <button data-tab="backtest" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">דיוק ולמידה</button>
-        <button data-tab="options-entry" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">🎯 כניסה לאופציות</button>
       </nav>
 
       <!-- Actions: Simulate Cycle + In-App Notifications Bell -->
@@ -84,7 +83,6 @@
       <button data-tab="macro" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">שוק ומאקרו</button>
       <button data-tab="scheduler" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">תזמון וטוקנים</button>
       <button data-tab="backtest" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">דיוק ולמידה</button>
-      <button data-tab="options-entry" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">🎯 כניסה לאופציות</button>
     </div>
   </header>
 
@@ -623,37 +621,6 @@
       </div>
     </section>
 
-
-    <!-- TAB 5: OPTIONS ENTRY SCREENER -->
-    <section id="tab-options-entry" class="tab-panel hidden space-y-5">
-      <div class="bg-slate-900/80 border border-emerald-500/30 rounded-xl p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-white">🎯 ניתוח כניסה לאופציות (Options Entry)</h2>
-          <p class="text-xs text-slate-400 mt-0.5">סריקת מומנטום (VWAP + נפח), יווניות Black-Scholes, מחיר Limit מומלץ וציון איכות כניסה 1–10.</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs">
-          <span class="text-slate-400">מקור נתונים:</span>
-          <span id="oe-provider-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">Free Engine (Finnhub + Black-Scholes)</span>
-        </div>
-      </div>
-
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 overflow-x-auto">
-        <table class="w-full text-right text-xs">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400">
-              <th class="py-2.5 px-2">מניה</th>
-              <th class="py-2.5 px-2">כיוון מומלץ</th>
-              <th class="py-2.5 px-2">סטרייק ופקיעה</th>
-              <th class="py-2.5 px-2">מחיר Limit</th>
-              <th class="py-2.5 px-2">יווניות (Δ / Γ / Θ)</th>
-              <th class="py-2.5 px-2">ציון (1–10)</th>
-              <th class="py-2.5 px-2">המלצת AI וניהול סיכון</th>
-            </tr>
-          </thead>
-          <tbody id="options-entry-body" class="divide-y divide-slate-800/70"></tbody>
-        </table>
-      </div>
-    </section>
   </main>
 
 <script>
@@ -989,58 +956,6 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
       expSel.value = exps.includes(appState.ptExpFilter) ? appState.ptExpFilter : "all";
     }
     if (typeof renderPaperTradesTable === "function") renderPaperTradesTable();
-  }
-  if (parsed.options_entry) {
-    const oe = parsed.options_entry;
-    const badge = document.getElementById("oe-provider-badge");
-    if (badge && oe.provider_label) {
-      badge.textContent = oe.provider_label;
-      badge.className = oe.mode === "BROKER"
-        ? "px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-300 font-semibold"
-        : "px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold";
-    }
-    const oeBody = document.getElementById("options-entry-body");
-    if (oeBody && Array.isArray(oe.items)) {
-      oeBody.innerHTML = oe.items.length ? oe.items.map((it) => {
-        const sc = Number(it.entry_score || 5);
-        const scCls = sc >= 8 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-          : sc >= 6 ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-          : "bg-slate-800 text-slate-300 border-slate-700";
-        const dirCls = String(it.direction || "").includes("Bear") ? "text-rose-300" : "text-emerald-300";
-        return `
-          <tr class="hover:bg-slate-800/40 align-top">
-            <td class="py-2.5 px-2">
-              <div class="font-bold text-white mono">${it.symbol}</div>
-              <div class="text-[11px] text-slate-400 mono">$${it.spot}</div>
-            </td>
-            <td class="py-2.5 px-2">
-              <div class="font-semibold ${dirCls}">${it.direction}</div>
-              <div class="text-[11px] text-slate-400">${it.momentum_note || ""}</div>
-            </td>
-            <td class="py-2.5 px-2 mono text-slate-200">
-              <div>$${it.strike} (${it.option_type})</div>
-              <div class="text-[11px] text-slate-400">${it.expiration}</div>
-            </td>
-            <td class="py-2.5 px-2 mono">
-              <div class="font-semibold text-blue-300">$${Number(it.limit_price || 0).toFixed(2)}</div>
-              <div class="text-[10px] text-slate-400">Fair: $${Number(it.fair_price || 0).toFixed(2)}</div>
-            </td>
-            <td class="py-2.5 px-2 mono text-[11px] text-slate-300">
-              <div>Δ ${it.delta} · Γ ${it.gamma}</div>
-              <div class="text-rose-300">Θ ${it.theta}/יום</div>
-            </td>
-            <td class="py-2.5 px-2">
-              <span class="inline-block px-2 py-0.5 rounded border font-bold mono ${scCls}">${sc}/10</span>
-              <div class="text-[11px] text-slate-300 mt-1">${it.signal || ""}</div>
-            </td>
-            <td class="py-2.5 px-2 text-slate-200 max-w-xs">
-              <div>${it.ai_summary_he || ""}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${it.ai_exit_plan_he || ""}</div>
-            </td>
-          </tr>
-        `;
-      }).join("") : '<tr><td colspan="7" class="py-4 text-center text-slate-500">אין נתוני סריקה זמינים כרגע.</td></tr>';
-    }
   }
   if (parsed.backtest) {
     const bt = parsed.backtest;
