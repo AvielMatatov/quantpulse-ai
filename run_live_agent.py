@@ -28,6 +28,7 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
+from options_provider import get_provider_mode, screen_options_entry
 from tradestation_agent_starter import (
     TriggerCooldownGuard,
     compute_technical_snapshot,
@@ -471,6 +472,15 @@ def open_paper_trades_multi_horizon(
     sup = float(tech.get("support_20bar") or price * 0.97)
     res = float(tech.get("resistance_20bar") or price * 1.03)
     opened_for_symbol: list[dict[str, Any]] = []
+
+    # Entry gate: only open NEW paper trades after Regular Market Open (09:30-16:00 ET, Mon-Fri)
+    et_hm = now_et.hour * 60 + now_et.minute
+    is_regular_open = (now_et.weekday() < 5) and (9 * 60 + 30 <= et_hm < 16 * 60)
+    if not dry_run and not is_regular_open:
+        for t in trades:
+            if t.get("symbol") == symbol and t.get("status") == "open":
+                opened_for_symbol.append(t)
+        return opened_for_symbol
 
     def _find_or_add(
         exp_date: str,
@@ -1775,6 +1785,86 @@ def call_gemini_forecast(
     raise last_err or RuntimeError("All Gemini models failed")
 
 
+
+def run_options_entry_gemini_batch(
+    api_key: str,
+    items: list[dict[str, Any]],
+    cache: dict[str, Any],
+    dry_run: bool = False,
+    force: bool = False,
+) -> list[dict[str, Any]]:
+    """
+    Single batched Gemini call (cached 60 min) to summarize entry timing, Limit price, and exit/stop plan for all stocks.
+    """
+    if dry_run or not api_key or not items:
+        return items
+    cached = cache.get("options_entry_batch") or {}
+    now_dt = datetime.now(timezone.utc)
+    if not force and cached.get("generated_at_utc") and isinstance(cached.get("by_symbol"), dict):
+        try:
+            age_sec = (now_dt - datetime.fromisoformat(cached["generated_at_utc"])).total_seconds()
+            if age_sec < 3600:
+                by_sym = cached["by_symbol"]
+                for it in items:
+                    c = by_sym.get(it["symbol"])
+                    if isinstance(c, dict):
+                        if c.get("ai_summary_he"):
+                            it["ai_summary_he"] = c["ai_summary_he"]
+                        if c.get("ai_exit_plan_he"):
+                            it["ai_exit_plan_he"] = c["ai_exit_plan_he"]
+                return items
+        except Exception:
+            pass
+
+    prompt = {
+        "candidates": [
+            {
+                "symbol": it["symbol"],
+                "spot": it["spot"],
+                "direction": it["direction"],
+                "strike": it["strike"],
+                "expiration": it["expiration"],
+                "limit_price": it["limit_price"],
+                "delta": it["delta"],
+                "theta": it["theta"],
+                "vwap": it["vwap"],
+                "vol_ratio": it["vol_ratio"],
+                "entry_score": it["entry_score"],
+                "signal": it["signal"],
+                "momentum_note": it["momentum_note"],
+            }
+            for it in items
+        ],
+        "instructions": (
+            "You are an options entry timing advisor. For EACH symbol in candidates, return a concise Hebrew bottom-line entry recommendation "
+            "and a concrete take-profit / stop-loss plan. "
+            'Return ONLY valid JSON mapping symbol -> {"ai_summary_he": "...", "ai_exit_plan_he": "..."} (max 16 words per field).'
+        ),
+    }
+    try:
+        parsed, _ = _post_gemini_json(api_key, "gemini-flash-lite-latest", prompt, temperature=0.1, timeout=25)
+        if isinstance(parsed, dict):
+            by_sym = {}
+            for it in items:
+                res = parsed.get(it["symbol"])
+                if isinstance(res, dict):
+                    if res.get("ai_summary_he"):
+                        it["ai_summary_he"] = str(res["ai_summary_he"]).strip()
+                    if res.get("ai_exit_plan_he"):
+                        it["ai_exit_plan_he"] = str(res["ai_exit_plan_he"]).strip()
+                    by_sym[it["symbol"]] = {
+                        "ai_summary_he": it["ai_summary_he"],
+                        "ai_exit_plan_he": it["ai_exit_plan_he"],
+                    }
+            cache["options_entry_batch"] = {
+                "generated_at_utc": now_dt.isoformat(),
+                "by_symbol": by_sym,
+            }
+    except Exception:
+        pass
+    return items
+
+
 def run_cycle(
     dry_run: bool = False,
     output_file: str = str(STATE_FILE),
@@ -1825,6 +1915,7 @@ def run_cycle(
 
     stocks_out: list[dict[str, Any]] = []
     alerts_out: list[dict[str, Any]] = []
+    options_entry_items: list[dict[str, Any]] = []
 
     for sym in watchlist:
         prev_stock = prev_map.get(sym)
@@ -2067,6 +2158,18 @@ def run_cycle(
                 }
             ]
 
+        opt_entry_item = screen_options_entry(
+            sym,
+            mkt["price"],
+            tech,
+            mkt["hourly_ctx"],
+            mkt["options"],
+            (forecast.get("expiration_forecast") or {}).get("category") or forecast.get("category", "דשדוש"),
+            finnhub_key=finnhub_key,
+            dry_run=dry_run,
+        )
+        options_entry_items.append(opt_entry_item)
+
         stocks_out.append(
             {
                 "symbol": sym,
@@ -2120,8 +2223,18 @@ def run_cycle(
     )
 
 
+    prov_mode, prov_label = get_provider_mode()
+    options_entry_items = run_options_entry_gemini_batch(
+        gemini_key, options_entry_items, agent_cache, dry_run=dry_run, force=force_llm
+    )
     save_agent_cache(agent_cache)
     state = {
+        "options_entry": {
+            "mode": prov_mode,
+            "provider_label": prov_label,
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "items": options_entry_items,
+        },
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "session_policy": policy.session_name,
         "token_usage": token_usage,
