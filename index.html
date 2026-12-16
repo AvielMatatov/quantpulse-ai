@@ -833,6 +833,15 @@ let appState = {
   schedulerLogs: JSON.parse(JSON.stringify(DEMO_STATE.schedulerLogs))
 };
 
+function numOr(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+function setElText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
 let priceChartInstance = null;
 let sectorChartInstance = null;
 
@@ -886,9 +895,9 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
       if (!mc[key]) return;
       const pxEl = document.getElementById(pxId);
       const chgEl = document.getElementById(chgId);
-      if (pxEl) pxEl.textContent = `${prefix}${Number(mc[key].price).toFixed(2)}`;
+      if (pxEl) pxEl.textContent = `${prefix}${numOr(mc[key].price).toFixed(2)}`;
       if (chgEl) {
-        const c = Number(mc[key].changePct);
+        const c = numOr(mc[key].changePct);
         chgEl.textContent = `${c >= 0 ? "+" : ""}${c.toFixed(2)}%`;
         chgEl.className = `mono ${c >= 0 ? "text-emerald-400" : "text-rose-400"}`;
       }
@@ -957,25 +966,25 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
   if (Array.isArray(parsed.macro)) {
     const byId = Object.fromEntries(parsed.macro.map((m) => [m.series_id, m]));
     if (byId.CPIAUCSL && byId.CPIAUCSL.value !== undefined) {
-      document.getElementById("macro-cpi").textContent = `${byId.CPIAUCSL.value}`;
-      document.getElementById("macro-cpi-sub").textContent = `מדד FRED נכון ל־${byId.CPIAUCSL.date}`;
+      setElText("macro-cpi", `${byId.CPIAUCSL.value}`);
+      setElText("macro-cpi-sub", `מדד FRED נכון ל־${byId.CPIAUCSL.date || ""}`);
     }
     if (byId.FEDFUNDS && byId.FEDFUNDS.value !== undefined) {
-      document.getElementById("macro-fed").textContent = `${byId.FEDFUNDS.value}%`;
+      setElText("macro-fed", `${byId.FEDFUNDS.value}%`);
     }
     if (byId.UNRATE && byId.UNRATE.value !== undefined) {
-      document.getElementById("macro-unrate").textContent = `${byId.UNRATE.value}%`;
-      document.getElementById("macro-unrate-sub").textContent = `FRED נכון ל־${byId.UNRATE.date}`;
+      setElText("macro-unrate", `${byId.UNRATE.value}%`);
+      setElText("macro-unrate-sub", `FRED נכון ל־${byId.UNRATE.date || ""}`);
     }
     if (byId.DGS10 && byId.DGS10.value !== undefined) {
-      document.getElementById("macro-dgs10").textContent = `${byId.DGS10.value}%`;
-      document.getElementById("macro-dgs10-sub").textContent = `FRED נכון ל־${byId.DGS10.date}`;
+      setElText("macro-dgs10", `${byId.DGS10.value}%`);
+      setElText("macro-dgs10-sub", `FRED נכון ל־${byId.DGS10.date || ""}`);
     }
   }
   if (parsed.next_fomc) {
     const d = parsed.next_fomc.days_remaining;
-    const dtStr = parsed.next_fomc.date;
-    document.getElementById("macro-fed-sub").textContent = d === 0 ? `החלטה היום (${dtStr})` : `החלטה קרובה: בעוד ${d} ימים (${dtStr})`;
+    const dtStr = parsed.next_fomc.date || "";
+    setElText("macro-fed-sub", d === 0 ? `החלטה היום (${dtStr})` : `החלטה קרובה: בעוד ${d} ימים (${dtStr})`);
   }
   if (parsed.paper_trading) {
     const pt = parsed.paper_trading;
@@ -1058,10 +1067,10 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
     if (cntEl) cntEl.textContent = `נבדקו ${bt.total_evaluated || 0} מתוך ${bt.total_logged || 0} תחזיות מתועדות`;
     if (brEl) brEl.textContent = bt.brier_score !== null && bt.brier_score !== undefined ? `${bt.brier_score}` : "—";
   }
-  renderWatchlist();
-  renderStockDetail();
-  renderAlerts();
-  renderBacktestAndLogs();
+  try { renderWatchlist(); } catch (e) { console.error("renderWatchlist error:", e); }
+  try { renderStockDetail(); } catch (e) { console.error("renderStockDetail error:", e); }
+  try { renderAlerts(); } catch (e) { console.error("renderAlerts error:", e); }
+  try { renderBacktestAndLogs(); } catch (e) { console.error("renderBacktestAndLogs error:", e); }
 }
 
 const isGitHubPages = window.location.hostname.endsWith("github.io");
@@ -1202,38 +1211,44 @@ function renderPaperTradesTable() {
 
 function renderWatchlist() {
   const container = document.getElementById("watchlist-items");
-  document.getElementById("watchlist-count").textContent = `${appState.stocks.length} מניות`;
-  container.innerHTML = appState.stocks.map((s) => {
-    const active = s.symbol === appState.selectedSymbol;
-    const chgClass = s.changePct >= 0 ? "text-emerald-400" : "text-rose-400";
-    const sign = s.changePct >= 0 ? "+" : "";
-    return `
-      <div data-symbol="${s.symbol}" class="watchlist-row cursor-pointer p-3 rounded-lg border transition flex items-center justify-between gap-2 ${active ? "bg-blue-600/15 border-blue-500/60" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-white mono text-sm">${s.symbol}</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] border ${categoryBadgeStyle(s.category)}">${s.category}</span>
+  const stocks = Array.isArray(appState.stocks) ? appState.stocks : [];
+  setElText("watchlist-count", `${stocks.length} מניות`);
+  if (container) {
+    container.innerHTML = stocks.map((s) => {
+      const active = s.symbol === appState.selectedSymbol;
+      const chg = numOr(s.changePct, 0);
+      const px = numOr(s.price, 0);
+      const chgClass = chg >= 0 ? "text-emerald-400" : "text-rose-400";
+      const sign = chg >= 0 ? "+" : "";
+      return `
+        <div data-symbol="${s.symbol}" class="watchlist-row cursor-pointer p-3 rounded-lg border transition flex items-center justify-between gap-2 ${active ? "bg-blue-600/15 border-blue-500/60" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white mono text-sm">${s.symbol || ""}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] border ${categoryBadgeStyle(s.category)}">${s.category || "דשדוש"}</span>
+            </div>
+            <span class="text-xs text-slate-400 truncate block max-w-[140px]">${s.name || ""}</span>
           </div>
-          <span class="text-xs text-slate-400 truncate block max-w-[140px]">${s.name}</span>
+          <div class="text-left">
+            <div class="font-semibold text-white mono text-sm">$${px.toFixed(2)}</div>
+            <div class="text-xs mono ${chgClass}">${sign}${chg.toFixed(2)}%</div>
+          </div>
         </div>
-        <div class="text-left">
-          <div class="font-semibold text-white mono text-sm">$${s.price.toFixed(2)}</div>
-          <div class="text-xs mono ${chgClass}">${sign}${s.changePct.toFixed(2)}%</div>
-        </div>
-      </div>
-    `;
-  }).join("");
+      `;
+    }).join("");
+  }
 
   const mobileChips = document.getElementById("mobile-watchlist-chips");
   if (mobileChips) {
-    mobileChips.innerHTML = appState.stocks.map((s) => {
+    mobileChips.innerHTML = stocks.map((s) => {
       const active = s.symbol === appState.selectedSymbol;
-      const chgClass = s.changePct >= 0 ? "text-emerald-400" : "text-rose-400";
-      const sign = s.changePct >= 0 ? "+" : "";
+      const chg = numOr(s.changePct, 0);
+      const chgClass = chg >= 0 ? "text-emerald-400" : "text-rose-400";
+      const sign = chg >= 0 ? "+" : "";
       return `
         <button type="button" data-symbol="${s.symbol}" class="watchlist-row shrink-0 px-3 py-1.5 rounded-full border text-xs flex items-center gap-1.5 transition ${active ? "bg-blue-600/25 border-blue-500 text-white font-bold" : "bg-slate-900 border-slate-800 text-slate-300"}">
-          <span class="mono">${s.symbol}</span>
-          <span class="mono ${chgClass}">${sign}${s.changePct.toFixed(1)}%</span>
+          <span class="mono">${s.symbol || ""}</span>
+          <span class="mono ${chgClass}">${sign}${chg.toFixed(1)}%</span>
         </button>
       `;
     }).join("");
@@ -1259,26 +1274,36 @@ function renderStockDetail() {
     }
   }
 
-  document.getElementById("detail-price").textContent = `$${s.price.toFixed(2)}`;
-  const extSign = s.extPct >= 0 ? "+" : "";
+  const sPrice = numOr(s.price, 0);
+  const sExtPct = numOr(s.extPct, 0);
+  const sExtPrice = numOr(s.extPrice, sPrice);
+  const sSup = numOr(s.support, sPrice);
+  const sRes = numOr(s.resistance, sPrice);
+  const sEma20 = numOr(s.ema20, sPrice);
+  const opt = s.options || {};
+
+  setElText("detail-price", `$${sPrice.toFixed(2)}`);
+  const extSign = sExtPct >= 0 ? "+" : "";
   const extEl = document.getElementById("detail-ext");
-  extEl.textContent = `${extSign}${s.extPct.toFixed(2)}% ($${s.extPrice.toFixed(2)})`;
-  extEl.className = `mono ${s.extPct >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+  if (extEl) {
+    extEl.textContent = `${extSign}${sExtPct.toFixed(2)}% ($${sExtPrice.toFixed(2)})`;
+    extEl.className = `mono ${sExtPct >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+  }
 
-  document.getElementById("detail-vol-ratio").textContent = s.volRatio;
-  document.getElementById("detail-confidence").textContent = `${s.confidence}%`;
-  document.getElementById("detail-support").textContent = `$${s.support.toFixed(2)}`;
-  document.getElementById("detail-resistance").textContent = `$${s.resistance.toFixed(2)}`;
-  document.getElementById("detail-target").textContent = s.target;
-  document.getElementById("detail-rsi-ema").textContent = `${s.rsi} / $${s.ema20.toFixed(2)}`;
+  setElText("detail-vol-ratio", s.volRatio ?? "—");
+  setElText("detail-confidence", `${s.confidence ?? 0}%`);
+  setElText("detail-support", `$${sSup.toFixed(2)}`);
+  setElText("detail-resistance", `$${sRes.toFixed(2)}`);
+  setElText("detail-target", s.target || "—");
+  setElText("detail-rsi-ema", `${s.rsi ?? "—"} / $${sEma20.toFixed(2)}`);
   const modelTag = s.model_used && s.model_used !== "quant-only" ? ` · מודל: ${s.model_used}` : "";
-  document.getElementById("detail-reasoning").textContent = `${s.reasoning || ""}${modelTag}`;
+  setElText("detail-reasoning", `${s.reasoning || ""}${modelTag}`);
 
-  document.getElementById("opt-pc").textContent = s.options.pc;
-  document.getElementById("opt-iv").textContent = s.options.iv;
-  document.getElementById("opt-implied").textContent = s.options.implied;
-  document.getElementById("opt-maxpain").textContent = s.options.maxPain;
-  document.getElementById("opt-summary").textContent = s.options.summary;
+  setElText("opt-pc", opt.pc ?? "—");
+  setElText("opt-iv", opt.iv ?? "—");
+  setElText("opt-implied", opt.implied ?? "—");
+  setElText("opt-maxpain", opt.maxPain ?? "—");
+  setElText("opt-summary", opt.summary ?? "");
 
   // Probability bars
   const probContainer = document.getElementById("prob-bars");
@@ -1290,7 +1315,7 @@ function renderStockDetail() {
     "ירידה": "bg-rose-500",
     "תנודתי": "bg-purple-500"
   };
-  probContainer.innerHTML = Object.entries(s.probs).map(([label, pct]) => `
+  if (probContainer) probContainer.innerHTML = Object.entries(s.probs || {}).map(([label, pct]) => `
     <div>
       <div class="flex justify-between text-xs mb-1">
         <span class="text-slate-200">${label}</span>
@@ -1399,7 +1424,7 @@ function renderStockDetail() {
     beExp.innerHTML = exps.map((d) => `<option value="${d}">${d}</option>`).join("");
   }
   if (bePrice && !bePrice.dataset.userEdited) {
-    bePrice.value = (s.price * 1.035).toFixed(2);
+    bePrice.value = (sPrice * 1.035).toFixed(2);
   }
   calcBreakevenProb();
 
@@ -1408,8 +1433,8 @@ function renderStockDetail() {
     risk_score: 40,
     risk_level: "בינוני",
     recommended_max_risk: "עד 2% מהתיק",
-    invalidation_below: +(s.support * 0.99).toFixed(2),
-    invalidation_above: +(s.resistance * 1.01).toFixed(2),
+    invalidation_below: +(sSup * 0.99).toFixed(2),
+    invalidation_above: +(sRes * 1.01).toFixed(2),
     warnings: ["שמור על גודל פוזיציה מבוקר והימנע ממינוף יתר לפני אירועי מאקרו."]
   };
   const rBadge = document.getElementById("risk-badge");
@@ -1420,18 +1445,19 @@ function renderStockDetail() {
       : "bg-rose-500/20 text-rose-300 border-rose-500/30";
     rBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${rCls}`;
   }
-  document.getElementById("risk-score").textContent = `${rm.risk_score}/100`;
-  document.getElementById("risk-max-alloc").textContent = rm.recommended_max_risk;
-  document.getElementById("risk-inv-below").textContent = `$${Number(rm.invalidation_below).toFixed(2)}`;
-  document.getElementById("risk-inv-above").textContent = `$${Number(rm.invalidation_above).toFixed(2)}`;
-  document.getElementById("risk-warnings-list").innerHTML = (rm.warnings || []).map((w) => `<li>${w}</li>`).join("");
+  setElText("risk-score", `${rm.risk_score ?? 40}/100`);
+  setElText("risk-max-alloc", rm.recommended_max_risk || "עד 2% מהתיק");
+  setElText("risk-inv-below", `$${numOr(rm.invalidation_below, sSup * 0.99).toFixed(2)}`);
+  setElText("risk-inv-above", `$${numOr(rm.invalidation_above, sRes * 1.01).toFixed(2)}`);
+  const rWarnEl = document.getElementById("risk-warnings-list");
+  if (rWarnEl) rWarnEl.innerHTML = (Array.isArray(rm.warnings) ? rm.warnings : []).map((w) => `<li>${w}</li>`).join("");
   const chatLbl = document.getElementById("chat-stock-context-label");
-  if (chatLbl) chatLbl.textContent = `הקשר פעיל: ${s.symbol} ($${s.price.toFixed(2)})`;
+  if (chatLbl) chatLbl.textContent = `הקשר פעיל: ${s.symbol} ($${sPrice.toFixed(2)})`;
   calcPositionSizing();
 
   // Verified facts
   const factsContainer = document.getElementById("verified-facts-list");
-  factsContainer.innerHTML = s.facts.map((f) => {
+  if (factsContainer) factsContainer.innerHTML = (Array.isArray(s.facts) ? s.facts : []).map((f) => {
     const sent = f.sentiment || "";
     const sentCls = sent === "חיובי"
       ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
@@ -1457,14 +1483,20 @@ function renderStockDetail() {
 }
 
 function renderPriceChart(stock) {
-  const ctx = document.getElementById("priceChart").getContext("2d");
-  const data = stock.series[appState.timeframe] || stock.series["5m"];
+  if (typeof Chart === "undefined") return;
+  const canvas = document.getElementById("priceChart");
+  if (!canvas || !stock) return;
+  const ctx = canvas.getContext("2d");
+  const ser = stock.series || {};
+  const data = Array.isArray(ser[appState.timeframe]) ? ser[appState.timeframe]
+    : (Array.isArray(ser["5m"]) ? ser["5m"] : []);
+  if (!data.length) return;
   const customLabels = stock.series_labels && stock.series_labels[appState.timeframe];
   const labels = (Array.isArray(customLabels) && customLabels.length === data.length)
     ? customLabels
     : data.map((_, i) => `${i + 1}`);
-  const supportLine = data.map(() => stock.support);
-  const resLine = data.map(() => stock.resistance);
+  const supportLine = data.map(() => numOr(stock.support, 0));
+  const resLine = data.map(() => numOr(stock.resistance, 0));
 
   if (priceChartInstance) {
     priceChartInstance.destroy();
@@ -1527,6 +1559,7 @@ function renderPriceChart(stock) {
 }
 
 function renderSectorChart() {
+  if (typeof Chart === "undefined") return;
   const canvas = document.getElementById("sectorChart");
   if (!canvas || sectorChartInstance) return;
   sectorChartInstance = new Chart(canvas.getContext("2d"), {
@@ -1575,20 +1608,32 @@ function renderAlerts() {
 }
 
 function renderBacktestAndLogs() {
-  document.getElementById("backtest-table-body").innerHTML = appState.backtest.map((r) => `
-    <tr>
-      <td class="py-2.5 px-2 mono text-slate-300">${r.date}</td>
-      <td class="py-2.5 px-2 mono font-bold text-white">${r.symbol}</td>
-      <td class="py-2.5 px-2 text-slate-200">${r.pred}</td>
-      <td class="py-2.5 px-2 mono text-slate-300">${r.prob}</td>
-      <td class="py-2.5 px-2 mono ${r.actual.startsWith("+") ? "text-emerald-400" : "text-rose-400"}">${r.actual}</td>
-      <td class="py-2.5 px-2">${r.hit === null || r.hit === undefined ? '<span class="text-slate-400">ממתין ⏳</span>' : (r.hit ? '<span class="text-emerald-400 font-semibold">פגיעה ✓</span>' : '<span class="text-rose-400">החמצה ✗</span>')}</td>
-    </tr>
-  `).join("");
+  const btBody = document.getElementById("backtest-table-body");
+  if (btBody) {
+    const btRows = Array.isArray(appState.backtest) ? appState.backtest : [];
+    btBody.innerHTML = btRows.map((r) => {
+      const actualStr = r && r.actual !== null && r.actual !== undefined ? String(r.actual) : "ממתין";
+      const actualCls = actualStr.startsWith("+") ? "text-emerald-400" : (actualStr.startsWith("-") ? "text-rose-400" : "text-slate-400");
+      return `
+        <tr>
+          <td class="py-2.5 px-2 mono text-slate-300">${r.date || ""}</td>
+          <td class="py-2.5 px-2 mono font-bold text-white">${r.symbol || ""}</td>
+          <td class="py-2.5 px-2 text-slate-200">${r.pred || ""}</td>
+          <td class="py-2.5 px-2 mono text-slate-300">${r.prob ?? ""}</td>
+          <td class="py-2.5 px-2 mono ${actualCls}">${actualStr}</td>
+          <td class="py-2.5 px-2">${r.hit === null || r.hit === undefined ? '<span class="text-slate-400">ממתין ⏳</span>' : (r.hit ? '<span class="text-emerald-400 font-semibold">פגיעה ✓</span>' : '<span class="text-rose-400">החמצה ✗</span>')}</td>
+        </tr>
+      `;
+    }).join("");
+  }
 
-  document.getElementById("scheduler-log").innerHTML = appState.schedulerLogs.map((line) => `
-    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300" dir="ltr">${line}</div>
-  `).join("");
+  const logEl = document.getElementById("scheduler-log");
+  if (logEl) {
+    const logs = Array.isArray(appState.schedulerLogs) ? appState.schedulerLogs : [];
+    logEl.innerHTML = logs.map((line) => `
+      <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300" dir="ltr">${line}</div>
+    `).join("");
+  }
 }
 
 function showToast(title, detail) {
@@ -1652,8 +1697,12 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .catch((err) => {
         console.error("Failed to load dashboard_state.json:", err);
+        const badgeEl = document.getElementById("data-mode-badge");
+        const dotEl = document.getElementById("data-mode-dot");
         const textEl = document.getElementById("data-mode-text");
-        if (textEl) textEl.textContent = "נתוני דמו (שגיאת טעינה)";
+        if (badgeEl) badgeEl.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        if (dotEl) dotEl.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        if (textEl) textEl.textContent = `נתוני דמו (${err && err.message ? err.message : "שגיאת טעינה"})`;
       });
     loadStatic();
     setInterval(loadStatic, 60000);

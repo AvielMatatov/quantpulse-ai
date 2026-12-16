@@ -58,6 +58,7 @@
         <button data-tab="macro" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">שוק ומאקרו</button>
         <button data-tab="scheduler" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">מנוע חסכוני</button>
         <button data-tab="backtest" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">דיוק ולמידה</button>
+        <button data-tab="options-entry" class="nav-tab px-3 py-1.5 rounded-md text-sm font-medium transition text-slate-300 hover:text-white">🎯 כניסה לאופציות</button>
       </nav>
 
       <!-- Actions: Simulate Cycle + In-App Notifications Bell -->
@@ -83,6 +84,7 @@
       <button data-tab="macro" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">שוק ומאקרו</button>
       <button data-tab="scheduler" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">תזמון וטוקנים</button>
       <button data-tab="backtest" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">דיוק ולמידה</button>
+      <button data-tab="options-entry" class="nav-tab flex-1 px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-300">🎯 כניסה לאופציות</button>
     </div>
   </header>
 
@@ -181,15 +183,34 @@
             <span>מצב סשן ותזמון</span>
             <span id="session-pill" class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[11px]">מסחר רגיל</span>
           </div>
-          <div id="session-cadence-display" class="text-sm font-semibold text-white mt-1.5">כמותי: 5 דק' · AI: 15 דק'</div>
+          <div id="session-cadence-display" class="text-sm font-semibold text-white mt-1.5">כמותי: 15 דק' · AI: 30 דק'</div>
           <div class="text-xs text-slate-400 mt-0.5">עדכון: <span class="mono" id="last-sync-time">19:20:00</span> · טוקנים היום: <span class="mono text-blue-300" id="daily-tokens">0</span></div>
         </div>
       </div>
 
+      <!-- Overview AI Market Brief Strip -->
+      <div id="overview-market-brief" class="hidden bg-slate-900/80 border border-blue-500/30 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="text-xs font-semibold text-blue-300">🧠 סיכום שוק AI להיום</div>
+          <p id="overview-mb-headline" class="text-xs text-slate-100 leading-relaxed"></p>
+        </div>
+        <div id="overview-mb-implication" class="text-[11px] text-emerald-300 font-medium"></div>
+      </div>
+
+      <!-- Mobile Horizontal Watchlist Chips + Quick Add -->
+      <div class="lg:hidden space-y-2">
+        <form id="mobile-add-ticker-form" class="flex gap-2">
+          <input id="mobile-new-ticker-input" type="text" maxlength="6" placeholder="הוסף מניה למעקב (למשל META)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 uppercase">
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition shrink-0">+ הוסף</button>
+          <button type="button" id="btn-gh-sync-cfg" title="הגדרת סנכרון גיטהאב" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs shrink-0">⚙️</button>
+        </form>
+        <div id="mobile-watchlist-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
       <!-- Watchlist + Detail Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left/Right Watchlist Column -->
-        <div class="lg:col-span-4 space-y-4">
+        <!-- Left/Right Watchlist Column (Desktop) -->
+        <div class="hidden lg:block lg:col-span-4 space-y-4">
           <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
             <div class="flex items-center justify-between mb-3">
               <h2 class="font-bold text-white text-base">רשימת מעקב (Watchlist)</h2>
@@ -198,22 +219,11 @@
             <form id="add-ticker-form" class="flex gap-2 mb-3">
               <input id="new-ticker-input" type="text" maxlength="6" placeholder="הוסף סימול (למשל META)" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 uppercase">
               <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition">הוסף</button>
+              <button type="button" id="btn-gh-sync-cfg-desk" title="הגדרת סנכרון לגיטהאב" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition">⚙️</button>
             </form>
             <div id="watchlist-items" class="space-y-2"></div>
           </div>
 
-          <!-- Import Real JSON Snapshot -->
-          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-semibold text-slate-200">טעינת פלט JSON מהסוכן שלך</span>
-              <i data-lucide="upload" class="w-4 h-4 text-slate-400"></i>
-            </div>
-            <p class="text-xs text-slate-400 mb-2.5">כשתריץ את סקריפט ה־Python עם מפתחות ה־API שלך, תוכל לייבא לכאן את קובץ המצב.</p>
-            <label class="block w-full text-center px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition">
-              בחר קובץ JSON
-              <input id="json-upload" type="file" accept=".json" class="hidden">
-            </label>
-          </div>
         </div>
 
         <!-- Detailed Stock Analysis Column (Clean Expiration-First Layout) -->
@@ -250,10 +260,33 @@
               <p id="exp-reasoning" class="text-sm text-slate-200 leading-relaxed"></p>
               <div id="exp-catalysts" class="flex flex-wrap gap-2"></div>
               <div id="exp-event-risk" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200"></div>
+              <div id="active-paper-pill" class="hidden p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200"></div>
+              <div id="trend-brief-wrap" class="hidden pt-3 mt-2 border-t border-slate-800/80 space-y-2.5">
+                <div id="trend-sanity-note" class="hidden p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200"></div>
+                <p id="trend-bottom-line" class="text-xs text-slate-300 leading-relaxed"></p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                  <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                    <div class="font-semibold text-emerald-300 mb-1">בעד עלייה (שור)</div>
+                    <p id="trend-bull-case" class="text-slate-200 leading-relaxed"></p>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30">
+                    <div class="font-semibold text-rose-300 mb-1">בעד ירידה (דוב)</div>
+                    <p id="trend-bear-case" class="text-slate-200 leading-relaxed"></p>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                    <div class="font-semibold text-amber-300 mb-1">נקודת שבירה (ביטול מגמה)</div>
+                    <p id="trend-invalidation" class="text-slate-200 leading-relaxed"></p>
+                  </div>
+                </div>
+              </div>
             </div>
 
+          </div>
+
+          <!-- 1B. EXPIRATION MAP & SPREAD BREAKEVEN CARD -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
             <!-- Weekly Expirations Table (Mon-to-Mon) -->
-            <div id="stock-weekly-wrap" class="mt-4 pt-4 border-t border-slate-800 hidden">
+            <div id="stock-weekly-wrap" class="hidden">
               <div class="text-xs font-semibold text-slate-200 mb-2">בחר תאריך פקיעה (משני עד שני) לצפייה במגמה:</div>
               <div class="overflow-x-auto">
                 <table class="w-full text-right text-xs">
@@ -430,6 +463,14 @@
           </div>
           <span id="weekly-mkt-badge" class="px-3 py-1 rounded-full text-xs font-bold border bg-slate-700/60 text-slate-200 border-slate-600">דשדוש</span>
         </div>
+        <div id="market-brief-box" class="hidden mb-3 p-3 rounded-lg bg-slate-950/70 border border-slate-800 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-blue-300">
+            <span>🧠 סיכום שוק AI (סוכן מקרו)</span>
+          </div>
+          <p id="market-brief-headline" class="text-xs text-slate-100 font-medium leading-relaxed"></p>
+          <ul id="market-brief-drivers" class="text-[11px] text-slate-300 space-y-0.5 list-disc list-inside"></ul>
+          <p id="market-brief-implication" class="text-[11px] text-emerald-300 font-medium"></p>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead>
@@ -494,6 +535,18 @@
           <div id="scheduler-log" class="space-y-2 text-xs font-mono"></div>
         </div>
       </div>
+
+      <!-- Import Real JSON Snapshot (Manual / Dev Tool) -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-slate-200">טעינת פלט JSON ידנית (מצב מתקדם)</span>
+          <p class="text-xs text-slate-400 mt-0.5">אפשר לטעון ידנית קובץ `dashboard_state.json` מקומי לבדיקה.</p>
+        </div>
+        <label class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition">
+          בחר קובץ JSON
+          <input id="json-upload" type="file" accept=".json" class="hidden">
+        </label>
+      </div>
     </section>
 
     <!-- TAB 4: BACKTESTING & CALIBRATION -->
@@ -532,8 +585,81 @@
           <tbody id="backtest-table-body" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
+
+      <!-- Paper Trading Simulator -->
+      <div class="bg-slate-900/80 border border-indigo-500/30 rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-white text-sm">🎯 סימולטור עסקאות דמה (תוך-יומי, קצר טווח ושבועי)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">מחולק לפי תאריכי פקיעה וטווחי זמן, כולל הפקת לקחים אוטומטית.</p>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs flex-wrap">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">אחוז הצלחה: <strong id="pt-winrate" class="text-emerald-400 mono">--</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">סגורות: <strong id="pt-closed" class="text-white mono">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">פתוחות: <strong id="pt-open" class="text-blue-300 mono">0</strong></span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap" id="pt-horizon-filters">
+            <button type="button" data-horizon="all" class="pt-h-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium">הכול</button>
+            <button type="button" data-horizon="תוך-יומי" class="pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">תוך-יומי</button>
+            <button type="button" data-horizon="קצר טווח" class="pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">קצר טווח (1–3 ימים)</button>
+            <button type="button" data-horizon="שבועי" class="pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">שבועי</button>
+          </div>
+          <select id="pt-exp-filter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 mono">
+            <option value="all">כל תאריכי הפקיעה</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-2">מניה</th>
+                <th class="py-2 px-2">טווח</th>
+                <th class="py-2 px-2">אסטרטגיה</th>
+                <th class="py-2 px-2">יעד / סטרייק</th>
+                <th class="py-2 px-2">כניסה</th>
+                <th class="py-2 px-2">סגירה / סטטוס</th>
+                <th class="py-2 px-2">לקח</th>
+              </tr>
+            </thead>
+            <tbody id="paper-trades-body" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
+
+    <!-- TAB 5: OPTIONS ENTRY SCREENER -->
+    <section id="tab-options-entry" class="tab-panel hidden space-y-5">
+      <div class="bg-slate-900/80 border border-emerald-500/30 rounded-xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">🎯 ניתוח כניסה לאופציות (Options Entry)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">סריקת מומנטום (VWAP + נפח), יווניות Black-Scholes, מחיר Limit מומלץ וציון איכות כניסה 1–10.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-400">מקור נתונים:</span>
+          <span id="oe-provider-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">Free Engine (Finnhub + Black-Scholes)</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 overflow-x-auto">
+        <table class="w-full text-right text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2.5 px-2">מניה</th>
+              <th class="py-2.5 px-2">כיוון מומלץ</th>
+              <th class="py-2.5 px-2">סטרייק ופקיעה</th>
+              <th class="py-2.5 px-2">מחיר Limit</th>
+              <th class="py-2.5 px-2">יווניות (Δ / Γ / Θ)</th>
+              <th class="py-2.5 px-2">ציון (1–10)</th>
+              <th class="py-2.5 px-2">המלצת AI וניהול סיכון</th>
+            </tr>
+          </thead>
+          <tbody id="options-entry-body" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
 <script>
@@ -707,6 +833,15 @@ let appState = {
   schedulerLogs: JSON.parse(JSON.stringify(DEMO_STATE.schedulerLogs))
 };
 
+function numOr(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+function setElText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
 let priceChartInstance = null;
 let sectorChartInstance = null;
 
@@ -745,6 +880,14 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
       overnight_closed: "שוק סגור"
     };
     if (pill) pill.textContent = labels[parsed.session_policy] || parsed.session_policy;
+    const cad = document.getElementById("session-cadence-display");
+    const cadLabels = {
+      regular: "כמותי: 15 דק' · AI: 30 דק'",
+      pre_market: "כמותי: 15 דק' · AI: 30 דק'",
+      after_hours: "כמותי: 15 דק' · AI: 60 דק'",
+      overnight_closed: "מצב שינה · 0 טוקנים"
+    };
+    if (cad) cad.textContent = cadLabels[parsed.session_policy] || "כמותי: 15 דק' · AI: 30 דק'";
   }
   if (parsed.market_context) {
     const mc = parsed.market_context;
@@ -752,9 +895,9 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
       if (!mc[key]) return;
       const pxEl = document.getElementById(pxId);
       const chgEl = document.getElementById(chgId);
-      if (pxEl) pxEl.textContent = `${prefix}${Number(mc[key].price).toFixed(2)}`;
+      if (pxEl) pxEl.textContent = `${prefix}${numOr(mc[key].price).toFixed(2)}`;
       if (chgEl) {
-        const c = Number(mc[key].changePct);
+        const c = numOr(mc[key].changePct);
         chgEl.textContent = `${c >= 0 ? "+" : ""}${c.toFixed(2)}%`;
         chgEl.className = `mono ${c >= 0 ? "text-emerald-400" : "text-rose-400"}`;
       }
@@ -773,6 +916,27 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
   }
   if (Array.isArray(parsed.scheduler_logs) && parsed.scheduler_logs.length) {
     appState.schedulerLogs = parsed.scheduler_logs;
+  }
+  if (parsed.market_brief && parsed.market_brief.headline) {
+    const mbBox = document.getElementById("market-brief-box");
+    const mbHead = document.getElementById("market-brief-headline");
+    const mbDrv = document.getElementById("market-brief-drivers");
+    const mbImp = document.getElementById("market-brief-implication");
+    if (mbBox && mbHead && mbDrv && mbImp) {
+      mbBox.classList.remove("hidden");
+      mbHead.textContent = parsed.market_brief.headline;
+      const drivers = Array.isArray(parsed.market_brief.drivers) ? parsed.market_brief.drivers : [];
+      mbDrv.innerHTML = drivers.map((d) => `<li>${d}</li>`).join("");
+      mbImp.textContent = parsed.market_brief.trading_implication || "";
+    }
+    const ovBox = document.getElementById("overview-market-brief");
+    const ovHead = document.getElementById("overview-mb-headline");
+    const ovImp = document.getElementById("overview-mb-implication");
+    if (ovBox && ovHead && ovImp) {
+      ovBox.classList.remove("hidden");
+      ovHead.textContent = parsed.market_brief.headline;
+      ovImp.textContent = parsed.market_brief.trading_implication || "";
+    }
   }
   if (parsed.weekly_market_outlook) {
     const wk = parsed.weekly_market_outlook;
@@ -802,25 +966,96 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
   if (Array.isArray(parsed.macro)) {
     const byId = Object.fromEntries(parsed.macro.map((m) => [m.series_id, m]));
     if (byId.CPIAUCSL && byId.CPIAUCSL.value !== undefined) {
-      document.getElementById("macro-cpi").textContent = `${byId.CPIAUCSL.value}`;
-      document.getElementById("macro-cpi-sub").textContent = `מדד FRED נכון ל־${byId.CPIAUCSL.date}`;
+      setElText("macro-cpi", `${byId.CPIAUCSL.value}`);
+      setElText("macro-cpi-sub", `מדד FRED נכון ל־${byId.CPIAUCSL.date || ""}`);
     }
     if (byId.FEDFUNDS && byId.FEDFUNDS.value !== undefined) {
-      document.getElementById("macro-fed").textContent = `${byId.FEDFUNDS.value}%`;
+      setElText("macro-fed", `${byId.FEDFUNDS.value}%`);
     }
     if (byId.UNRATE && byId.UNRATE.value !== undefined) {
-      document.getElementById("macro-unrate").textContent = `${byId.UNRATE.value}%`;
-      document.getElementById("macro-unrate-sub").textContent = `FRED נכון ל־${byId.UNRATE.date}`;
+      setElText("macro-unrate", `${byId.UNRATE.value}%`);
+      setElText("macro-unrate-sub", `FRED נכון ל־${byId.UNRATE.date || ""}`);
     }
     if (byId.DGS10 && byId.DGS10.value !== undefined) {
-      document.getElementById("macro-dgs10").textContent = `${byId.DGS10.value}%`;
-      document.getElementById("macro-dgs10-sub").textContent = `FRED נכון ל־${byId.DGS10.date}`;
+      setElText("macro-dgs10", `${byId.DGS10.value}%`);
+      setElText("macro-dgs10-sub", `FRED נכון ל־${byId.DGS10.date || ""}`);
     }
   }
   if (parsed.next_fomc) {
     const d = parsed.next_fomc.days_remaining;
-    const dtStr = parsed.next_fomc.date;
-    document.getElementById("macro-fed-sub").textContent = d === 0 ? `החלטה היום (${dtStr})` : `החלטה קרובה: בעוד ${d} ימים (${dtStr})`;
+    const dtStr = parsed.next_fomc.date || "";
+    setElText("macro-fed-sub", d === 0 ? `החלטה היום (${dtStr})` : `החלטה קרובה: בעוד ${d} ימים (${dtStr})`);
+  }
+  if (parsed.paper_trading) {
+    const pt = parsed.paper_trading;
+    appState.paperTradesRows = Array.isArray(pt.rows) ? pt.rows : [];
+    appState.ptHorizonFilter = appState.ptHorizonFilter || "all";
+    appState.ptExpFilter = appState.ptExpFilter || "all";
+    const wrEl = document.getElementById("pt-winrate");
+    const clEl = document.getElementById("pt-closed");
+    const opEl = document.getElementById("pt-open");
+    if (wrEl) wrEl.textContent = pt.win_rate_pct !== null && pt.win_rate_pct !== undefined ? `${pt.win_rate_pct}%` : "ממתין לפקיעה";
+    if (clEl) clEl.textContent = `${pt.wins || 0}/${pt.total_closed || 0}`;
+    if (opEl) opEl.textContent = `${pt.open_count || 0}`;
+    const expSel = document.getElementById("pt-exp-filter");
+    if (expSel) {
+      const exps = [...new Set(appState.paperTradesRows.map((r) => r.expiration).filter(Boolean))].sort();
+      expSel.innerHTML = '<option value="all">כל תאריכי הפקיעה</option>' + exps.map((e) => `<option value="${e}">${e}</option>`).join("");
+      expSel.value = exps.includes(appState.ptExpFilter) ? appState.ptExpFilter : "all";
+    }
+    if (typeof renderPaperTradesTable === "function") renderPaperTradesTable();
+  }
+  if (parsed.options_entry) {
+    const oe = parsed.options_entry;
+    const badge = document.getElementById("oe-provider-badge");
+    if (badge && oe.provider_label) {
+      badge.textContent = oe.provider_label;
+      badge.className = oe.mode === "BROKER"
+        ? "px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-300 font-semibold"
+        : "px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold";
+    }
+    const oeBody = document.getElementById("options-entry-body");
+    if (oeBody && Array.isArray(oe.items)) {
+      oeBody.innerHTML = oe.items.length ? oe.items.map((it) => {
+        const sc = Number(it.entry_score || 5);
+        const scCls = sc >= 8 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+          : sc >= 6 ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+          : "bg-slate-800 text-slate-300 border-slate-700";
+        const dirCls = String(it.direction || "").includes("Bear") ? "text-rose-300" : "text-emerald-300";
+        return `
+          <tr class="hover:bg-slate-800/40 align-top">
+            <td class="py-2.5 px-2">
+              <div class="font-bold text-white mono">${it.symbol}</div>
+              <div class="text-[11px] text-slate-400 mono">$${it.spot}</div>
+            </td>
+            <td class="py-2.5 px-2">
+              <div class="font-semibold ${dirCls}">${it.direction}</div>
+              <div class="text-[11px] text-slate-400">${it.momentum_note || ""}</div>
+            </td>
+            <td class="py-2.5 px-2 mono text-slate-200">
+              <div>$${it.strike} (${it.option_type})</div>
+              <div class="text-[11px] text-slate-400">${it.expiration}</div>
+            </td>
+            <td class="py-2.5 px-2 mono">
+              <div class="font-semibold text-blue-300">$${Number(it.limit_price || 0).toFixed(2)}</div>
+              <div class="text-[10px] text-slate-400">Fair: $${Number(it.fair_price || 0).toFixed(2)}</div>
+            </td>
+            <td class="py-2.5 px-2 mono text-[11px] text-slate-300">
+              <div>Δ ${it.delta} · Γ ${it.gamma}</div>
+              <div class="text-rose-300">Θ ${it.theta}/יום</div>
+            </td>
+            <td class="py-2.5 px-2">
+              <span class="inline-block px-2 py-0.5 rounded border font-bold mono ${scCls}">${sc}/10</span>
+              <div class="text-[11px] text-slate-300 mt-1">${it.signal || ""}</div>
+            </td>
+            <td class="py-2.5 px-2 text-slate-200 max-w-xs">
+              <div>${it.ai_summary_he || ""}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${it.ai_exit_plan_he || ""}</div>
+            </td>
+          </tr>
+        `;
+      }).join("") : '<tr><td colspan="7" class="py-4 text-center text-slate-500">אין נתוני סריקה זמינים כרגע.</td></tr>';
+    }
   }
   if (parsed.backtest) {
     const bt = parsed.backtest;
@@ -832,10 +1067,10 @@ function applyLivePayload(parsed, labelText = "נתוני אמת (Live)") {
     if (cntEl) cntEl.textContent = `נבדקו ${bt.total_evaluated || 0} מתוך ${bt.total_logged || 0} תחזיות מתועדות`;
     if (brEl) brEl.textContent = bt.brier_score !== null && bt.brier_score !== undefined ? `${bt.brier_score}` : "—";
   }
-  renderWatchlist();
-  renderStockDetail();
-  renderAlerts();
-  renderBacktestAndLogs();
+  try { renderWatchlist(); } catch (e) { console.error("renderWatchlist error:", e); }
+  try { renderStockDetail(); } catch (e) { console.error("renderStockDetail error:", e); }
+  try { renderAlerts(); } catch (e) { console.error("renderAlerts error:", e); }
+  try { renderBacktestAndLogs(); } catch (e) { console.error("renderBacktestAndLogs error:", e); }
 }
 
 const isGitHubPages = window.location.hostname.endsWith("github.io");
@@ -910,29 +1145,114 @@ function categoryBadgeStyle(cat) {
   return "bg-rose-500/20 text-rose-300 border-rose-500/30";
 }
 
+
+function renderPaperTradesTable() {
+  const ptBody = document.getElementById("paper-trades-body");
+  if (!ptBody) return;
+  const rows = (appState.paperTradesRows || []).filter((r) => {
+    const h = r.horizon_type || "שבועי";
+    if (appState.ptHorizonFilter && appState.ptHorizonFilter !== "all" && h !== appState.ptHorizonFilter) return false;
+    if (appState.ptExpFilter && appState.ptExpFilter !== "all" && r.expiration !== appState.ptExpFilter) return false;
+    return true;
+  });
+  if (!rows.length) {
+    ptBody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">אין עסקאות דמה התואמות לסינון הנוכחי.</td></tr>';
+    return;
+  }
+  const grouped = {};
+  rows.forEach((r) => {
+    const key = r.expiration || "לא ידוע";
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(r);
+  });
+  const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+  ptBody.innerHTML = sortedDates.map((expDate) => {
+    const items = grouped[expDate];
+    const closedItems = items.filter((x) => x.status === "closed" && x.win !== null);
+    const wins = closedItems.filter((x) => x.win).length;
+    const summaryBadge = closedItems.length
+      ? `<span class="text-emerald-300 font-normal mr-2">(${wins}/${closedItems.length} הצלחה)</span>`
+      : `<span class="text-slate-400 font-normal mr-2">(${items.length} עסקאות)</span>`;
+    const headerRow = `
+      <tr class="bg-slate-950/90 border-y border-indigo-500/25">
+        <td colspan="7" class="py-2 px-2 font-bold text-indigo-300 mono">📅 תאריך פקיעה: ${expDate} ${summaryBadge}</td>
+      </tr>
+    `;
+    const itemRows = items.map((r) => {
+      const h = r.horizon_type || "שבועי";
+      const hCls = h === "תוך-יומי"
+        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+        : h === "קצר טווח"
+        ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
+        : "bg-indigo-500/15 text-indigo-300 border-indigo-500/30";
+      let stHtml = '<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">פתוחה</span>';
+      if (r.status === "closed") {
+        stHtml = r.win
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">רווח ($${r.close_price})</span>`
+          : `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">הפסד ($${r.close_price})</span>`;
+      } else if (r.status === "skipped") {
+        stHtml = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">המתנה</span>';
+      }
+      return `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2 px-2 font-bold text-white mono">${r.symbol}</td>
+          <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded border text-[10px] ${hCls}">${h}</span></td>
+          <td class="py-2 px-2 text-indigo-300 font-medium">${r.strategy}</td>
+          <td class="py-2 px-2 mono text-slate-200">${r.rule_desc || ""}</td>
+          <td class="py-2 px-2 mono text-slate-300">$${r.entry_price}</td>
+          <td class="py-2 px-2">${stHtml}</td>
+          <td class="py-2 px-2 text-slate-300">${r.lesson_he || r.selection_reason_he || "—"}</td>
+        </tr>
+      `;
+    }).join("");
+    return headerRow + itemRows;
+  }).join("");
+}
+
 function renderWatchlist() {
   const container = document.getElementById("watchlist-items");
-  document.getElementById("watchlist-count").textContent = `${appState.stocks.length} מניות`;
-  container.innerHTML = appState.stocks.map((s) => {
-    const active = s.symbol === appState.selectedSymbol;
-    const chgClass = s.changePct >= 0 ? "text-emerald-400" : "text-rose-400";
-    const sign = s.changePct >= 0 ? "+" : "";
-    return `
-      <div data-symbol="${s.symbol}" class="watchlist-row cursor-pointer p-3 rounded-lg border transition flex items-center justify-between gap-2 ${active ? "bg-blue-600/15 border-blue-500/60" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-white mono text-sm">${s.symbol}</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] border ${categoryBadgeStyle(s.category)}">${s.category}</span>
+  const stocks = Array.isArray(appState.stocks) ? appState.stocks : [];
+  setElText("watchlist-count", `${stocks.length} מניות`);
+  if (container) {
+    container.innerHTML = stocks.map((s) => {
+      const active = s.symbol === appState.selectedSymbol;
+      const chg = numOr(s.changePct, 0);
+      const px = numOr(s.price, 0);
+      const chgClass = chg >= 0 ? "text-emerald-400" : "text-rose-400";
+      const sign = chg >= 0 ? "+" : "";
+      return `
+        <div data-symbol="${s.symbol}" class="watchlist-row cursor-pointer p-3 rounded-lg border transition flex items-center justify-between gap-2 ${active ? "bg-blue-600/15 border-blue-500/60" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white mono text-sm">${s.symbol || ""}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] border ${categoryBadgeStyle(s.category)}">${s.category || "דשדוש"}</span>
+            </div>
+            <span class="text-xs text-slate-400 truncate block max-w-[140px]">${s.name || ""}</span>
           </div>
-          <span class="text-xs text-slate-400 truncate block max-w-[140px]">${s.name}</span>
+          <div class="text-left">
+            <div class="font-semibold text-white mono text-sm">$${px.toFixed(2)}</div>
+            <div class="text-xs mono ${chgClass}">${sign}${chg.toFixed(2)}%</div>
+          </div>
         </div>
-        <div class="text-left">
-          <div class="font-semibold text-white mono text-sm">$${s.price.toFixed(2)}</div>
-          <div class="text-xs mono ${chgClass}">${sign}${s.changePct.toFixed(2)}%</div>
-        </div>
-      </div>
-    `;
-  }).join("");
+      `;
+    }).join("");
+  }
+
+  const mobileChips = document.getElementById("mobile-watchlist-chips");
+  if (mobileChips) {
+    mobileChips.innerHTML = stocks.map((s) => {
+      const active = s.symbol === appState.selectedSymbol;
+      const chg = numOr(s.changePct, 0);
+      const chgClass = chg >= 0 ? "text-emerald-400" : "text-rose-400";
+      const sign = chg >= 0 ? "+" : "";
+      return `
+        <button type="button" data-symbol="${s.symbol}" class="watchlist-row shrink-0 px-3 py-1.5 rounded-full border text-xs flex items-center gap-1.5 transition ${active ? "bg-blue-600/25 border-blue-500 text-white font-bold" : "bg-slate-900 border-slate-800 text-slate-300"}">
+          <span class="mono">${s.symbol || ""}</span>
+          <span class="mono ${chgClass}">${sign}${chg.toFixed(1)}%</span>
+        </button>
+      `;
+    }).join("");
+  }
 }
 
 function renderStockDetail() {
@@ -954,26 +1274,36 @@ function renderStockDetail() {
     }
   }
 
-  document.getElementById("detail-price").textContent = `$${s.price.toFixed(2)}`;
-  const extSign = s.extPct >= 0 ? "+" : "";
+  const sPrice = numOr(s.price, 0);
+  const sExtPct = numOr(s.extPct, 0);
+  const sExtPrice = numOr(s.extPrice, sPrice);
+  const sSup = numOr(s.support, sPrice);
+  const sRes = numOr(s.resistance, sPrice);
+  const sEma20 = numOr(s.ema20, sPrice);
+  const opt = s.options || {};
+
+  setElText("detail-price", `$${sPrice.toFixed(2)}`);
+  const extSign = sExtPct >= 0 ? "+" : "";
   const extEl = document.getElementById("detail-ext");
-  extEl.textContent = `${extSign}${s.extPct.toFixed(2)}% ($${s.extPrice.toFixed(2)})`;
-  extEl.className = `mono ${s.extPct >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+  if (extEl) {
+    extEl.textContent = `${extSign}${sExtPct.toFixed(2)}% ($${sExtPrice.toFixed(2)})`;
+    extEl.className = `mono ${sExtPct >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+  }
 
-  document.getElementById("detail-vol-ratio").textContent = s.volRatio;
-  document.getElementById("detail-confidence").textContent = `${s.confidence}%`;
-  document.getElementById("detail-support").textContent = `$${s.support.toFixed(2)}`;
-  document.getElementById("detail-resistance").textContent = `$${s.resistance.toFixed(2)}`;
-  document.getElementById("detail-target").textContent = s.target;
-  document.getElementById("detail-rsi-ema").textContent = `${s.rsi} / $${s.ema20.toFixed(2)}`;
+  setElText("detail-vol-ratio", s.volRatio ?? "—");
+  setElText("detail-confidence", `${s.confidence ?? 0}%`);
+  setElText("detail-support", `$${sSup.toFixed(2)}`);
+  setElText("detail-resistance", `$${sRes.toFixed(2)}`);
+  setElText("detail-target", s.target || "—");
+  setElText("detail-rsi-ema", `${s.rsi ?? "—"} / $${sEma20.toFixed(2)}`);
   const modelTag = s.model_used && s.model_used !== "quant-only" ? ` · מודל: ${s.model_used}` : "";
-  document.getElementById("detail-reasoning").textContent = `${s.reasoning || ""}${modelTag}`;
+  setElText("detail-reasoning", `${s.reasoning || ""}${modelTag}`);
 
-  document.getElementById("opt-pc").textContent = s.options.pc;
-  document.getElementById("opt-iv").textContent = s.options.iv;
-  document.getElementById("opt-implied").textContent = s.options.implied;
-  document.getElementById("opt-maxpain").textContent = s.options.maxPain;
-  document.getElementById("opt-summary").textContent = s.options.summary;
+  setElText("opt-pc", opt.pc ?? "—");
+  setElText("opt-iv", opt.iv ?? "—");
+  setElText("opt-implied", opt.implied ?? "—");
+  setElText("opt-maxpain", opt.maxPain ?? "—");
+  setElText("opt-summary", opt.summary ?? "");
 
   // Probability bars
   const probContainer = document.getElementById("prob-bars");
@@ -985,7 +1315,7 @@ function renderStockDetail() {
     "ירידה": "bg-rose-500",
     "תנודתי": "bg-purple-500"
   };
-  probContainer.innerHTML = Object.entries(s.probs).map(([label, pct]) => `
+  if (probContainer) probContainer.innerHTML = Object.entries(s.probs || {}).map(([label, pct]) => `
     <div>
       <div class="flex justify-between text-xs mb-1">
         <span class="text-slate-200">${label}</span>
@@ -1022,6 +1352,47 @@ function renderStockDetail() {
     }
   }
 
+  const ptPill = document.getElementById("active-paper-pill");
+  if (ptPill) {
+    const pts = Array.isArray(s.active_paper_trades) && s.active_paper_trades.length
+      ? s.active_paper_trades
+      : (s.active_paper_trade ? [s.active_paper_trade] : []);
+    if (pts.length) {
+      ptPill.innerHTML = `<div class="font-semibold text-indigo-300 mb-1">🎯 אימון אופציות פעיל (Paper Trading):</div>` +
+        pts.map((apt) => `<div class="text-[11px] text-slate-200">• <strong>${apt.horizon_type || "שבועי"}</strong> (${apt.expiration}): ${apt.strategy} — יעד ${apt.rule_desc} <span class="text-slate-400">(נפתח ${apt.opened_at || ""} ב-$${apt.entry_price ?? ""})</span>${apt.selection_reason_he ? `<div class="text-[10px] text-indigo-200/80 pr-3 mt-0.5">💡 ${apt.selection_reason_he}</div>` : ""}</div>`).join("");
+      ptPill.classList.remove("hidden");
+    } else {
+      ptPill.innerHTML = `<div class="text-[11px] text-slate-300">⏳ סימולטור הדמה (Paper Trading) ממתין לפתיחת המסחר (16:30 ישראל) כדי לפתוח עסקאות על מחירי שוק אמיתיים.</div>`;
+      ptPill.classList.remove("hidden");
+    }
+  }
+  const tbWrap = document.getElementById("trend-brief-wrap");
+  if (tbWrap) {
+    const tb = s.trend_brief || {};
+    if (tb.bull_case || tb.bear_case || tb.invalidation) {
+      tbWrap.classList.remove("hidden");
+      const sanEl = document.getElementById("trend-sanity-note");
+      if (sanEl) {
+        if (tb.sanity_check) {
+          sanEl.textContent = `🔍 בדיקת סתירות: ${tb.sanity_check}`;
+          sanEl.classList.remove("hidden");
+        } else {
+          sanEl.classList.add("hidden");
+        }
+      }
+      const blEl = document.getElementById("trend-bottom-line");
+      if (blEl) blEl.textContent = tb.bottom_line || "";
+      const bullEl = document.getElementById("trend-bull-case");
+      if (bullEl) bullEl.textContent = tb.bull_case || "";
+      const bearEl = document.getElementById("trend-bear-case");
+      if (bearEl) bearEl.textContent = tb.bear_case || "";
+      const invEl = document.getElementById("trend-invalidation");
+      if (invEl) invEl.textContent = tb.invalidation || "";
+    } else {
+      tbWrap.classList.add("hidden");
+    }
+  }
+
   const swWrap = document.getElementById("stock-weekly-wrap");
   const swBody = document.getElementById("stock-weekly-table");
   const wExps = (s.options && Array.isArray(s.options.weekly_expirations)) ? s.options.weekly_expirations : [];
@@ -1053,7 +1424,7 @@ function renderStockDetail() {
     beExp.innerHTML = exps.map((d) => `<option value="${d}">${d}</option>`).join("");
   }
   if (bePrice && !bePrice.dataset.userEdited) {
-    bePrice.value = (s.price * 1.035).toFixed(2);
+    bePrice.value = (sPrice * 1.035).toFixed(2);
   }
   calcBreakevenProb();
 
@@ -1062,8 +1433,8 @@ function renderStockDetail() {
     risk_score: 40,
     risk_level: "בינוני",
     recommended_max_risk: "עד 2% מהתיק",
-    invalidation_below: +(s.support * 0.99).toFixed(2),
-    invalidation_above: +(s.resistance * 1.01).toFixed(2),
+    invalidation_below: +(sSup * 0.99).toFixed(2),
+    invalidation_above: +(sRes * 1.01).toFixed(2),
     warnings: ["שמור על גודל פוזיציה מבוקר והימנע ממינוף יתר לפני אירועי מאקרו."]
   };
   const rBadge = document.getElementById("risk-badge");
@@ -1074,36 +1445,58 @@ function renderStockDetail() {
       : "bg-rose-500/20 text-rose-300 border-rose-500/30";
     rBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${rCls}`;
   }
-  document.getElementById("risk-score").textContent = `${rm.risk_score}/100`;
-  document.getElementById("risk-max-alloc").textContent = rm.recommended_max_risk;
-  document.getElementById("risk-inv-below").textContent = `$${Number(rm.invalidation_below).toFixed(2)}`;
-  document.getElementById("risk-inv-above").textContent = `$${Number(rm.invalidation_above).toFixed(2)}`;
-  document.getElementById("risk-warnings-list").innerHTML = (rm.warnings || []).map((w) => `<li>${w}</li>`).join("");
+  setElText("risk-score", `${rm.risk_score ?? 40}/100`);
+  setElText("risk-max-alloc", rm.recommended_max_risk || "עד 2% מהתיק");
+  setElText("risk-inv-below", `$${numOr(rm.invalidation_below, sSup * 0.99).toFixed(2)}`);
+  setElText("risk-inv-above", `$${numOr(rm.invalidation_above, sRes * 1.01).toFixed(2)}`);
+  const rWarnEl = document.getElementById("risk-warnings-list");
+  if (rWarnEl) rWarnEl.innerHTML = (Array.isArray(rm.warnings) ? rm.warnings : []).map((w) => `<li>${w}</li>`).join("");
   const chatLbl = document.getElementById("chat-stock-context-label");
-  if (chatLbl) chatLbl.textContent = `הקשר פעיל: ${s.symbol} ($${s.price.toFixed(2)})`;
+  if (chatLbl) chatLbl.textContent = `הקשר פעיל: ${s.symbol} ($${sPrice.toFixed(2)})`;
   calcPositionSizing();
 
   // Verified facts
   const factsContainer = document.getElementById("verified-facts-list");
-  factsContainer.innerHTML = s.facts.map((f) => `
+  if (factsContainer) factsContainer.innerHTML = (Array.isArray(s.facts) ? s.facts : []).map((f) => {
+    const sent = f.sentiment || "";
+    const sentCls = sent === "חיובי"
+      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+      : sent === "שלילי"
+      ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+      : "bg-slate-800 text-slate-300 border-slate-700";
+    const sentBadge = sent ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-medium shrink-0 ${sentCls}">${sent}</span>` : "";
+    return `
     <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-xs">
-      <span class="text-slate-200">${f.fact}</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        ${sentBadge}
+        <span class="text-slate-200">${f.fact}</span>
+      </div>
       <div class="flex items-center gap-3 shrink-0">
         <span class="text-slate-400 mono">${f.time}</span>
         <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">${f.source} ↗</a>
       </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 
   renderPriceChart(s);
 }
 
 function renderPriceChart(stock) {
-  const ctx = document.getElementById("priceChart").getContext("2d");
-  const data = stock.series[appState.timeframe] || stock.series["5m"];
-  const labels = data.map((_, i) => `${i + 1}`);
-  const supportLine = data.map(() => stock.support);
-  const resLine = data.map(() => stock.resistance);
+  if (typeof Chart === "undefined") return;
+  const canvas = document.getElementById("priceChart");
+  if (!canvas || !stock) return;
+  const ctx = canvas.getContext("2d");
+  const ser = stock.series || {};
+  const data = Array.isArray(ser[appState.timeframe]) ? ser[appState.timeframe]
+    : (Array.isArray(ser["5m"]) ? ser["5m"] : []);
+  if (!data.length) return;
+  const customLabels = stock.series_labels && stock.series_labels[appState.timeframe];
+  const labels = (Array.isArray(customLabels) && customLabels.length === data.length)
+    ? customLabels
+    : data.map((_, i) => `${i + 1}`);
+  const supportLine = data.map(() => numOr(stock.support, 0));
+  const resLine = data.map(() => numOr(stock.resistance, 0));
 
   if (priceChartInstance) {
     priceChartInstance.destroy();
@@ -1166,6 +1559,7 @@ function renderPriceChart(stock) {
 }
 
 function renderSectorChart() {
+  if (typeof Chart === "undefined") return;
   const canvas = document.getElementById("sectorChart");
   if (!canvas || sectorChartInstance) return;
   sectorChartInstance = new Chart(canvas.getContext("2d"), {
@@ -1214,20 +1608,32 @@ function renderAlerts() {
 }
 
 function renderBacktestAndLogs() {
-  document.getElementById("backtest-table-body").innerHTML = appState.backtest.map((r) => `
-    <tr>
-      <td class="py-2.5 px-2 mono text-slate-300">${r.date}</td>
-      <td class="py-2.5 px-2 mono font-bold text-white">${r.symbol}</td>
-      <td class="py-2.5 px-2 text-slate-200">${r.pred}</td>
-      <td class="py-2.5 px-2 mono text-slate-300">${r.prob}</td>
-      <td class="py-2.5 px-2 mono ${r.actual.startsWith("+") ? "text-emerald-400" : "text-rose-400"}">${r.actual}</td>
-      <td class="py-2.5 px-2">${r.hit === null || r.hit === undefined ? '<span class="text-slate-400">ממתין ⏳</span>' : (r.hit ? '<span class="text-emerald-400 font-semibold">פגיעה ✓</span>' : '<span class="text-rose-400">החמצה ✗</span>')}</td>
-    </tr>
-  `).join("");
+  const btBody = document.getElementById("backtest-table-body");
+  if (btBody) {
+    const btRows = Array.isArray(appState.backtest) ? appState.backtest : [];
+    btBody.innerHTML = btRows.map((r) => {
+      const actualStr = r && r.actual !== null && r.actual !== undefined ? String(r.actual) : "ממתין";
+      const actualCls = actualStr.startsWith("+") ? "text-emerald-400" : (actualStr.startsWith("-") ? "text-rose-400" : "text-slate-400");
+      return `
+        <tr>
+          <td class="py-2.5 px-2 mono text-slate-300">${r.date || ""}</td>
+          <td class="py-2.5 px-2 mono font-bold text-white">${r.symbol || ""}</td>
+          <td class="py-2.5 px-2 text-slate-200">${r.pred || ""}</td>
+          <td class="py-2.5 px-2 mono text-slate-300">${r.prob ?? ""}</td>
+          <td class="py-2.5 px-2 mono ${actualCls}">${actualStr}</td>
+          <td class="py-2.5 px-2">${r.hit === null || r.hit === undefined ? '<span class="text-slate-400">ממתין ⏳</span>' : (r.hit ? '<span class="text-emerald-400 font-semibold">פגיעה ✓</span>' : '<span class="text-rose-400">החמצה ✗</span>')}</td>
+        </tr>
+      `;
+    }).join("");
+  }
 
-  document.getElementById("scheduler-log").innerHTML = appState.schedulerLogs.map((line) => `
-    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300" dir="ltr">${line}</div>
-  `).join("");
+  const logEl = document.getElementById("scheduler-log");
+  if (logEl) {
+    const logs = Array.isArray(appState.schedulerLogs) ? appState.schedulerLogs : [];
+    logEl.innerHTML = logs.map((line) => `
+      <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300" dir="ltr">${line}</div>
+    `).join("");
+  }
 }
 
 function showToast(title, detail) {
@@ -1278,9 +1684,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 30000);
   } else if (isGitHubPages) {
     const loadStatic = () => fetch(`./dashboard_state.json?t=${Date.now()}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => { if (data && Array.isArray(data.stocks) && data.stocks.length) applyLivePayload(data, "נתוני אמת (ענן GitHub)"); })
-      .catch(() => {});
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      })
+      .then((txt) => {
+        const cleanTxt = txt.replace(/\bNaN\b|-?\bInfinity\b/g, "null");
+        const data = JSON.parse(cleanTxt);
+        if (data && Array.isArray(data.stocks) && data.stocks.length) {
+          applyLivePayload(data, "נתוני אמת (ענן GitHub)");
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load dashboard_state.json:", err);
+        const badgeEl = document.getElementById("data-mode-badge");
+        const dotEl = document.getElementById("data-mode-dot");
+        const textEl = document.getElementById("data-mode-text");
+        if (badgeEl) badgeEl.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        if (dotEl) dotEl.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        if (textEl) textEl.textContent = `נתוני דמו (${err && err.message ? err.message : "שגיאת טעינה"})`;
+      });
     loadStatic();
     setInterval(loadStatic, 60000);
   }
@@ -1290,26 +1713,123 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  // Watchlist selection
-  document.getElementById("watchlist-items").addEventListener("click", (e) => {
-    const row = e.target.closest(".watchlist-row");
-    if (!row) return;
-    appState.selectedSymbol = row.dataset.symbol;
-    renderWatchlist();
-    renderStockDetail();
+  // Paper Trading filters
+  const ptHWrap = document.getElementById("pt-horizon-filters");
+  if (ptHWrap) {
+    ptHWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pt-h-btn");
+      if (!btn) return;
+      appState.ptHorizonFilter = btn.dataset.horizon || "all";
+      ptHWrap.querySelectorAll(".pt-h-btn").forEach((b) => {
+        const active = b === btn;
+        b.className = active
+          ? "pt-h-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium"
+          : "pt-h-btn px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300";
+      });
+      renderPaperTradesTable();
+    });
+  }
+  const ptExpSel = document.getElementById("pt-exp-filter");
+  if (ptExpSel) {
+    ptExpSel.addEventListener("change", () => {
+      appState.ptExpFilter = ptExpSel.value || "all";
+      renderPaperTradesTable();
+    });
+  }
+
+  // Watchlist selection (Desktop + Mobile chips)
+  ["watchlist-items", "mobile-watchlist-chips"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      const row = e.target.closest(".watchlist-row");
+      if (!row) return;
+      appState.selectedSymbol = row.dataset.symbol;
+      renderWatchlist();
+      renderStockDetail();
+    });
   });
 
-  // Add ticker
-  document.getElementById("add-ticker-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = document.getElementById("new-ticker-input");
-    const sym = input.value.trim().toUpperCase();
-    if (!sym || appState.stocks.some((s) => s.symbol === sym)) {
-      input.value = "";
+  // GitHub Watchlist Sync helpers (works on GitHub Pages with optional browser token)
+  function getGitHubRepoSlug() {
+    const host = window.location.hostname || "";
+    const parts = (window.location.pathname || "").split("/").filter(Boolean);
+    if (host.endsWith(".github.io") && parts.length >= 1) {
+      return `${host.split(".")[0]}/${parts[0]}`;
+    }
+    return "AvielMatatov/quantpulse-ai";
+  }
+
+  function promptGitHubToken() {
+    const cur = localStorage.getItem("qp_gh_token") || "";
+    const entered = window.prompt(
+      "כדי לשמור מניות חדשות ישירות לקובץ watchlist.json בגיטהאב מהטלפון/דפדפן, הדבק GitHub Token (נשמר רק בדפדפן שלך):",
+      cur
+    );
+    if (entered !== null) {
+      const cleaned = entered.trim();
+      if (cleaned) {
+        localStorage.setItem("qp_gh_token", cleaned);
+        showToast("הטוקן נשמר בדפדפן", "כעת ניתן להוסיף מניות ישירות לגיטהאב.");
+      } else {
+        localStorage.removeItem("qp_gh_token");
+      }
+    }
+  }
+
+  ["btn-gh-sync-cfg", "btn-gh-sync-cfg-desk"].forEach((id) => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener("click", promptGitHubToken);
+  });
+
+  async function syncTickerToGitHub(sym) {
+    const token = (localStorage.getItem("qp_gh_token") || "").trim();
+    const repo = getGitHubRepoSlug();
+    if (!token) {
+      showToast(`${sym} נוספה זמנית לתצוגה`, "לשמירה קבועה בגיטהאב לחץ ⚙️ והדבק GitHub Token, או הוסף ל-watchlist.json.");
       return;
     }
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/watchlist.json`;
+    try {
+      let sha = null;
+      let list = appState.stocks.map((s) => s.symbol);
+      const getResp = await fetch(apiUrl, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+      });
+      if (getResp.ok) {
+        const meta = await getResp.json();
+        sha = meta.sha;
+        const decoded = JSON.parse(atob((meta.content || "").replace(/\n/g, "")));
+        if (Array.isArray(decoded)) list = decoded;
+      }
+      if (!list.includes(sym)) list.push(sym);
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(list, null, 2) + "\n")));
+      const putResp = await fetch(apiUrl, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Add ${sym} to watchlist via dashboard`,
+          content: encoded,
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!putResp.ok) throw new Error(`HTTP ${putResp.status}`);
+      showToast(`✅ ${sym} נשמרה בגיטהאב!`, "המניה תופיע עם נתוני אמת בריצה הקרובה של הסוכן.");
+    } catch (err) {
+      showToast("שגיאה בשמירה לגיטהאב", "בדוק שהטוקן תקין ובעל הרשאת repo.");
+    }
+  }
+
+  function handleAddTicker(inputEl) {
+    const sym = (inputEl.value || "").trim().toUpperCase().replace(/[^A-Z0-9.-]/g, "");
+    inputEl.value = "";
+    if (!sym || appState.stocks.some((s) => s.symbol === sym)) return;
+
     if (isLocalServer) {
-      input.value = "";
       showToast(`טוען נתוני אמת עבור ${sym}...`, "הסוכן שואב מחירים, אופציות וניתוח Gemini.");
       fetch("/api/watchlist", {
         method: "POST",
@@ -1325,37 +1845,47 @@ document.addEventListener("DOMContentLoaded", () => {
         .catch(() => showToast("שגיאה בהוספת מניה", "ודא שהשרת המקומי פעיל."));
       return;
     }
-    const base = 100 + Math.round(Math.random() * 150);
+
+    const base = 100;
     appState.stocks.unshift({
       symbol: sym,
-      name: `${sym} Equity (דמו)`,
+      name: `${sym} (ממתין לריצה הבאה)`,
       price: base,
-      changePct: 0.55,
-      extPct: 0.12,
-      extPrice: base * 1.0012,
-      volRatio: "1.10x",
+      changePct: 0.0,
+      extPct: 0.0,
+      extPrice: base,
+      volRatio: "0.0x",
       category: "דשדוש",
-      confidence: 65,
+      confidence: 60,
       support: base * 0.97,
       resistance: base * 1.03,
-      target: `$${(base * 1.04).toFixed(2)}`,
-      rsi: 51.0,
-      ema20: base * 0.99,
+      target: "ממתין לסריקה",
+      rsi: 50.0,
+      ema20: base,
       probs: { "עלייה": 20, "עלייה ודשדוש": 25, "דשדוש": 35, "ירידה ודשדוש": 12, "ירידה": 8 },
-      reasoning: "מניה נוספה למעקב כמותי. המערכת תפעיל ניתוח AI מלא במחזור ה־15 דקות הקרוב או בפריצה.",
-      options: { pc: "0.85", iv: "28.0%", implied: "±3.0%", maxPain: `$${base}`, summary: "ממתין לשליפת שרשרת אופציות מ־TradeStation." },
-      facts: [{ fact: `המניה ${sym} נוספה לרשימת המעקב האוטונומית.`, source: "מנוע המערכת", url: "https://api.tradestation.com/docs/specification/", time: "עכשיו" }],
-      series: {
-        "5m": Array.from({ length: 11 }, (_, i) => +(base + (i - 5) * 0.3).toFixed(2)),
-        "1h": Array.from({ length: 11 }, (_, i) => +(base + (i - 5) * 0.8).toFixed(2)),
-        "1D": Array.from({ length: 11 }, (_, i) => +(base + (i - 5) * 1.5).toFixed(2))
-      }
+      reasoning: "המניה נוספה לרשימת המעקב ותנותח עם נתוני אמת בריצה הקרובה של הסוכן בגיטהאב.",
+      options: { pc: "1.00", iv: "30.0%", implied: "±3.0%", maxPain: `$${base}`, summary: "ממתין לשליפת שרשרת אופציות." },
+      facts: [{ fact: "המניה נוספה למעקב וממתינה לריצת הסוכן הקרובה.", source: "Watchlist", url: "#", time: "עכשיו" }],
+      series: { "5m": [base], "1h": [base], "1D": [base] }
     });
     appState.selectedSymbol = sym;
-    input.value = "";
     renderWatchlist();
     renderStockDetail();
-    showToast(`נוספה מניה ${sym}`, "המעקב הכמותי כל 5 דקות הופעל.");
+    syncTickerToGitHub(sym);
+  }
+
+  [
+    ["add-ticker-form", "new-ticker-input"],
+    ["mobile-add-ticker-form", "mobile-new-ticker-input"]
+  ].forEach(([formId, inpId]) => {
+    const formEl = document.getElementById(formId);
+    const inpEl = document.getElementById(inpId);
+    if (formEl && inpEl) {
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleAddTicker(inpEl);
+      });
+    }
   });
 
   // Timeframe switcher
