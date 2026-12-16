@@ -1639,9 +1639,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 30000);
   } else if (isGitHubPages) {
     const loadStatic = () => fetch(`./dashboard_state.json?t=${Date.now()}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => { if (data && Array.isArray(data.stocks) && data.stocks.length) applyLivePayload(data, "נתוני אמת (ענן GitHub)"); })
-      .catch(() => {});
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      })
+      .then((txt) => {
+        const cleanTxt = txt.replace(/\bNaN\b|-?\bInfinity\b/g, "null");
+        const data = JSON.parse(cleanTxt);
+        if (data && Array.isArray(data.stocks) && data.stocks.length) {
+          applyLivePayload(data, "נתוני אמת (ענן GitHub)");
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load dashboard_state.json:", err);
+        const textEl = document.getElementById("data-mode-text");
+        if (textEl) textEl.textContent = "נתוני דמו (שגיאת טעינה)";
+      });
     loadStatic();
     setInterval(loadStatic, 60000);
   }

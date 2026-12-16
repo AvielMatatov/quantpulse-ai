@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import socket
@@ -1865,6 +1866,22 @@ def run_options_entry_gemini_batch(
     return items
 
 
+
+def _sanitize_json_obj(obj: Any) -> Any:
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, dict):
+        return {k: _sanitize_json_obj(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_json_obj(v) for v in obj]
+    if hasattr(obj, "item") and callable(getattr(obj, "item")):
+        try:
+            return _sanitize_json_obj(obj.item())
+        except Exception:
+            return None
+    return obj
+
+
 def run_cycle(
     dry_run: bool = False,
     output_file: str = str(STATE_FILE),
@@ -2252,7 +2269,7 @@ def run_cycle(
         "stocks": stocks_out,
         "alerts": alerts_out,
     }
-    raw_json = json.dumps(state, ensure_ascii=False, indent=2)
+    raw_json = json.dumps(_sanitize_json_obj(state), ensure_ascii=False, indent=2, allow_nan=False)
     raw_json = re.sub(r"AIza[0-9A-Za-z_\-]{20,}", "[REDACTED]", raw_json)
     raw_json = re.sub(r'([?&](?:key|token|api_key)=)[^&\s"\x27]+', r'\1[REDACTED]', raw_json)
     with _STATE_LOCK:
