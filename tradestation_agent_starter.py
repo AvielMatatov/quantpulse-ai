@@ -337,11 +337,22 @@ def compute_technical_snapshot(df: pd.DataFrame) -> dict[str, Any]:
     macd_signal = macd_line.ewm(span=9, adjust=False).mean()
     macd_hist = macd_line - macd_signal
 
-    # Intraday VWAP (over available session bars)
+    # Intraday Session VWAP (current US Eastern trading day, fallback to all bars)
     typical_price = (high + low + close) / 3.0
-    cum_vol = vol.cumsum().replace(0, np.nan)
-    vwap_series = (typical_price * vol).cumsum() / cum_vol
-    last_vwap = float(vwap_series.iloc[-1]) if pd.notna(vwap_series.iloc[-1]) else float(close.iloc[-1])
+    try:
+        et_dates = pd.to_datetime(df["TimeStamp"], utc=True).dt.tz_convert("America/New_York").dt.date
+        session_mask = et_dates == et_dates.iloc[-1]
+        sess_vol = vol[session_mask]
+        if sess_vol.sum() > 0:
+            last_vwap = float((typical_price[session_mask] * sess_vol).sum() / sess_vol.sum())
+        else:
+            cum_vol = vol.cumsum().replace(0, np.nan)
+            vwap_series = (typical_price * vol).cumsum() / cum_vol
+            last_vwap = float(vwap_series.iloc[-1]) if pd.notna(vwap_series.iloc[-1]) else float(close.iloc[-1])
+    except Exception:
+        cum_vol = vol.cumsum().replace(0, np.nan)
+        vwap_series = (typical_price * vol).cumsum() / cum_vol
+        last_vwap = float(vwap_series.iloc[-1]) if pd.notna(vwap_series.iloc[-1]) else float(close.iloc[-1])
 
     avg_vol_20 = vol.iloc[-21:-1].mean()
     vol_ratio = float(vol.iloc[-1] / avg_vol_20) if avg_vol_20 > 0 else 1.0

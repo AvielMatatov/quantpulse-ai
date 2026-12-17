@@ -1099,8 +1099,22 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
 
     name = symbol
     earnings_date = None
+    sector_etf = None
     try:
-        name = tk.info.get("shortName") or symbol
+        info_dict = tk.info or {}
+        name = info_dict.get("shortName") or symbol
+        ind = str(info_dict.get("industry") or "").lower()
+        sec = str(info_dict.get("sector") or "").lower()
+        if "semiconductor" in ind:
+            sector_etf = "SMH"
+        elif "technology" in sec or "communication" in sec:
+            sector_etf = "XLK"
+        elif "financial" in sec:
+            sector_etf = "XLF"
+        elif "energy" in sec:
+            sector_etf = "XLE"
+        elif "health" in sec:
+            sector_etf = "XLV"
     except Exception:
         pass
     try:
@@ -1117,6 +1131,7 @@ def fetch_yfinance_market_data(symbol: str) -> dict[str, Any]:
         "hourly_ctx": hourly_ctx,
         "swing": swing_summary,
         "earnings_date": earnings_date,
+        "sector_etf": sector_etf,
         "price": round(last_price, 2),
         "changePct": round(change_pct, 2),
         "extPrice": round(ext_last, 2),
@@ -2059,7 +2074,8 @@ def run_cycle(
             except Exception as exc:
                 status = getattr(getattr(exc, "response", None), "status_code", None)
                 err_code = f"HTTP {status}" if status else type(exc).__name__
-                forecast["reasoning"] = f"{forecast.get('reasoning', '')} (עומס זמני ב־Gemini: {err_code})".strip()
+                base_reason = re.sub(r"\s*\(עומס זמני ב[־-]Gemini:[^)]*\)", "", str(forecast.get("reasoning", ""))).strip()
+                forecast["reasoning"] = f"{base_reason} (עומס זמני ב־Gemini: {err_code})".strip()
             time.sleep(2)
 
         trend_brief = run_chief_trend_verifier_agent(
@@ -2204,6 +2220,10 @@ def run_cycle(
                 "target": forecast.get("target", ""),
                 "rsi": tech.get("rsi_14", 50.0),
                 "ema20": tech.get("ema_20", mkt["price"]),
+                "vwap": tech.get("vwap"),
+                "earnings_date": mkt.get("earnings_date"),
+                "sector_etf": mkt.get("sector_etf"),
+                "ema50_daily": (mkt.get("swing") or {}).get("ema50_daily"),
                 "probs": forecast.get("probs", {}),
                 "model_used": forecast.get("model_used", "quant-only"),
                 "reasoning": forecast.get("reasoning", ""),
