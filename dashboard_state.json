@@ -2,179 +2,187 @@
   "options_entry": {
     "mode": "FREE",
     "provider_label": "Free Engine (Finnhub + Black-Scholes)",
-    "generated_at_utc": "2026-12-23T16:02:53.887414+00:00",
+    "generated_at_utc": "2026-12-23T16:17:20.033375+00:00",
     "items": [
       {
         "symbol": "NBIS",
-        "spot": 92.37,
+        "spot": 93.12,
         "direction": "Bull Put / Call",
         "option_type": "CALL",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 94.0,
-        "limit_price": 0.99,
-        "fair_price": 0.67,
+        "limit_price": 1.02,
+        "fair_price": 0.74,
         "spread_pct": 29.7,
-        "delta": 0.319,
-        "gamma": 0.1086,
-        "theta": -0.591,
-        "vwap": 92.43,
+        "delta": 0.384,
+        "gamma": 0.1369,
+        "theta": -0.537,
+        "vwap": 92.45,
         "vol_ratio": 1.0,
-        "entry_score": 3,
-        "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · מרווח Bid-Ask רחב",
-        "ai_summary_he": "המתן לתזמון: סטרייק $94.0 לפקיעת 2026-12-24 במחיר Limit סביב $0.99.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$90.715."
+        "entry_score": 7,
+        "signal": "כניסה סלקטיבית",
+        "momentum_note": "מיושר עם VWAP · RSI מאוזן (49) · מרווח Bid-Ask רחב",
+        "ai_summary_he": "מומנטום חיובי מעל VWAP אך נדרשת זהירות עקב מרווח Bid-Ask רחב.",
+        "ai_exit_plan_he": "קחת רווח ב-50% פרמיה. עצירת הפסד בפריצת ספוט 92.50."
       },
       {
         "symbol": "BE",
-        "spot": 207.29,
+        "spot": 208.74,
         "direction": "Bear Call / Put",
         "option_type": "PUT",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 205.0,
-        "limit_price": 1.89,
-        "fair_price": 1.3,
-        "spread_pct": 4.9,
-        "delta": -0.337,
-        "gamma": 0.0637,
-        "theta": -1.039,
-        "vwap": 207.96,
-        "vol_ratio": 0.04,
-        "entry_score": 7,
-        "signal": "כניסה סלקטיבית",
-        "momentum_note": "מיושר עם VWAP · נפח חלש · RSI מאוזן (49)",
-        "ai_summary_he": "כניסה סלקטיבית: סטרייק $205.0 לפקיעת 2026-12-24 במחיר Limit סביב $1.89.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מעל $210.94."
+        "limit_price": 1.88,
+        "fair_price": 1.19,
+        "spread_pct": 4.8,
+        "delta": -0.281,
+        "gamma": 0.0501,
+        "theta": -1.127,
+        "vwap": 207.13,
+        "vol_ratio": 1.0,
+        "entry_score": 5,
+        "signal": "המתן לתזמון",
+        "momentum_note": "ממתין לחציית VWAP · RSI מאוזן (45)",
+        "ai_summary_he": "המתן להستقرار המחיר מתחת ל-VWAP ולאישור כיוון שלילי ברור.",
+        "ai_exit_plan_he": "יעד רווח 50%. סטופ לוס בעליית ספוט מעל 208.0."
       },
       {
         "symbol": "NVDA",
-        "spot": 135.61,
+        "spot": 135.85,
         "direction": "Bull Put / Call",
         "option_type": "CALL",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 137.0,
-        "limit_price": 0.73,
-        "fair_price": 0.5,
-        "spread_pct": 2.3,
-        "delta": 0.304,
-        "gamma": 0.1339,
-        "theta": -0.461,
-        "vwap": 135.45,
-        "vol_ratio": 0.05,
+        "limit_price": 0.68,
+        "fair_price": 0.47,
+        "spread_pct": 2.5,
+        "delta": 0.316,
+        "gamma": 0.1536,
+        "theta": -0.417,
+        "vwap": 135.43,
+        "vol_ratio": 0.03,
         "entry_score": 7,
         "signal": "כניסה סלקטיבית",
-        "momentum_note": "מיושר עם VWAP · נפח חלש · RSI מאוזן (52)",
-        "ai_summary_he": "כניסה סלקטיבית: סטרייק $137.0 לפקיעת 2026-12-24 במחיר Limit סביב $0.73.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$133.6065."
+        "momentum_note": "מיושר עם VWAP · נפח חלש · RSI מאוזן (46)",
+        "ai_summary_he": "מגמה חיובית עדינה אך נפח מסחר חלש מאוד מחייב משנה זהירות.",
+        "ai_exit_plan_he": "יעד רווח של 50% מהפרמיה. עצירת הפסד בירידה מתחת ל-135.0."
       },
       {
         "symbol": "AAPL",
-        "spot": 341.03,
+        "spot": 341.05,
         "direction": "Bull Put / Call",
         "option_type": "CALL",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 342.5,
-        "limit_price": 0.9,
-        "fair_price": 0.6,
-        "spread_pct": 1.9,
-        "delta": 0.316,
-        "gamma": 0.1203,
-        "theta": -0.539,
-        "vwap": 341.93,
-        "vol_ratio": 0.1,
+        "limit_price": 0.75,
+        "fair_price": 0.52,
+        "spread_pct": 3.4,
+        "delta": 0.302,
+        "gamma": 0.1294,
+        "theta": -0.482,
+        "vwap": 341.76,
+        "vol_ratio": 0.11,
         "entry_score": 3,
         "signal": "המתן לתזמון",
         "momentum_note": "ממתין לחציית VWAP · נפח חלש",
-        "ai_summary_he": "המתן לתזמון: סטרייק $342.5 לפקיעת 2026-12-24 במחיר Limit סביב $0.90.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$340.38."
+        "ai_summary_he": "ממתין לחציית VWAP ולנפח מסחר משמעותי יותר לפני כניסה.",
+        "ai_exit_plan_he": "יעד רווח 50% מהפרמיה. סטופ לוס בפריצת 341.5."
       },
       {
         "symbol": "TSLA",
-        "spot": 391.15,
+        "spot": 390.91,
         "direction": "Bear Call / Put",
         "option_type": "PUT",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 387.5,
-        "limit_price": 1.9,
-        "fair_price": 1.25,
-        "spread_pct": 2.6,
-        "delta": -0.29,
-        "gamma": 0.0502,
-        "theta": -1.155,
-        "vwap": 388.03,
-        "vol_ratio": 0.12,
+        "limit_price": 1.44,
+        "fair_price": 0.87,
+        "spread_pct": 2.3,
+        "delta": -0.261,
+        "gamma": 0.0593,
+        "theta": -0.878,
+        "vwap": 388.41,
+        "vol_ratio": 0.09,
         "entry_score": 3,
         "signal": "המתן לתזמון",
         "momentum_note": "ממתין לחציית VWAP · נפח חלש",
-        "ai_summary_he": "המתן לתזמון: סטרייק $387.5 לפקיעת 2026-12-24 במחיר Limit סביב $1.90.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מעל $392.0."
+        "ai_summary_he": "אין כניסה כרגע; יש להמתין לחציית VWAP ואישור תנועת מחיר.",
+        "ai_exit_plan_he": "יעד רווח ב-50% פרמיה. סטופ לוס בעליית ספוט מעל 390.0."
       },
       {
         "symbol": "MSFT",
-        "spot": 455.97,
+        "spot": 456.17,
         "direction": "Bull Put / Call",
         "option_type": "CALL",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 457.5,
-        "limit_price": 2.01,
-        "fair_price": 1.49,
-        "spread_pct": 6.4,
-        "delta": 0.394,
-        "gamma": 0.0716,
-        "theta": -1.055,
-        "vwap": 456.98,
-        "vol_ratio": 0.44,
+        "limit_price": 1.61,
+        "fair_price": 1.23,
+        "spread_pct": 13.4,
+        "delta": 0.39,
+        "gamma": 0.0853,
+        "theta": -0.884,
+        "vwap": 456.92,
+        "vol_ratio": 0.13,
         "entry_score": 3,
         "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · נפח חלש",
-        "ai_summary_he": "המתן לתזמון: סטרייק $457.5 לפקיעת 2026-12-24 במחיר Limit סביב $2.01.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$454.6."
+        "momentum_note": "ממתין לחציית VWAP · נפח חלש · RSI מאוזן (42) · מרווח Bid-Ask רחב",
+        "ai_summary_he": "מרווח רחב ונפח חלש דורשים המתנה לשיפור בתנאי הנזילות.",
+        "ai_exit_plan_he": "יעד רווח 50% מהפרמיה. סטופ לוס בפריצת 456.0."
       },
       {
         "symbol": "AMD",
-        "spot": 475.19,
+        "spot": 476.05,
         "direction": "Bull Put / Call",
         "option_type": "CALL",
         "expiration": "2026-12-24",
         "days_out": 1,
         "strike": 480.0,
-        "limit_price": 4.01,
-        "fair_price": 2.82,
-        "spread_pct": 8.2,
+        "limit_price": 3.35,
+        "fair_price": 2.32,
+        "spread_pct": 9.8,
         "delta": 0.352,
-        "gamma": 0.0308,
-        "theta": -2.255,
-        "vwap": 474.68,
-        "vol_ratio": 0.12,
+        "gamma": 0.0374,
+        "theta": -1.857,
+        "vwap": 474.8,
+        "vol_ratio": 0.22,
         "entry_score": 7,
         "signal": "כניסה סלקטיבית",
-        "momentum_note": "מיושר עם VWAP · נפח חלש · RSI מאוזן (51)",
-        "ai_summary_he": "כניסה סלקטיבית: סטרייק $480.0 לפקיעת 2026-12-24 במחיר Limit סביב $4.01.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$467.3965."
+        "momentum_note": "מיושר עם VWAP · נפח חלש · RSI מאוזן (44)",
+        "ai_summary_he": "מיושר היטב עם VWAP, אך נפח המסחר חלש ודורש מעקב צמוד.",
+        "ai_exit_plan_he": "יעד רווח 50% פרמיה. סטופ לוס בירידת ספוט מתחת ל-474.0."
       }
     ]
   },
-  "generated_at_utc": "2026-12-23T16:02:53.887430+00:00",
+  "generated_at_utc": "2026-12-23T16:17:20.033382+00:00",
   "session_policy": "regular",
   "token_usage": {
     "date": "2026-12-23",
-    "calls": 138,
-    "input_tokens": 273528,
-    "output_tokens": 85075,
-    "total_tokens": 359618
+    "calls": 148,
+    "input_tokens": 295616,
+    "output_tokens": 92585,
+    "total_tokens": 389216
   },
   "backtest": {
-    "directional_accuracy_pct": 49.8,
-    "brier_score": 0.307,
-    "total_evaluated": 225,
-    "total_logged": 245,
+    "directional_accuracy_pct": 50.0,
+    "brier_score": 0.306,
+    "total_evaluated": 226,
+    "total_logged": 246,
     "rows": [
+      {
+        "date": "2026-12-23",
+        "symbol": "TSLA",
+        "pred": "דשדוש",
+        "prob": "35% / ביטחון 65%",
+        "actual": "ממתין לבדיקה",
+        "hit": null
+      },
       {
         "date": "2026-12-23",
         "symbol": "MSFT",
@@ -332,8 +340,8 @@
         "symbol": "AAPL",
         "pred": "ירידה ודשדוש",
         "prob": "35% / ביטחון 72%",
-        "actual": "ממתין לבדיקה",
-        "hit": null
+        "actual": "-0.12%",
+        "hit": true
       },
       {
         "date": "2026-12-22",
@@ -364,14 +372,6 @@
         "symbol": "NVDA",
         "pred": "ירידה ודשדוש",
         "prob": "45% / ביטחון 75%",
-        "actual": "nan%",
-        "hit": false
-      },
-      {
-        "date": "2026-12-22",
-        "symbol": "BE",
-        "pred": "ירידה ודשדוש",
-        "prob": "45% / ביטחון 74%",
         "actual": "nan%",
         "hit": false
       }
@@ -3917,16 +3917,16 @@
   ],
   "market_context": {
     "SPY": {
-      "price": 728.89,
-      "changePct": -0.35
+      "price": 729.01,
+      "changePct": -0.34
     },
     "QQQ": {
-      "price": 671.1,
-      "changePct": -1.02
+      "price": 671.38,
+      "changePct": -0.98
     },
     "VIX": {
-      "price": 16.73,
-      "changePct": -1.59
+      "price": 16.84,
+      "changePct": -0.94
     }
   },
   "market_brief": {
@@ -3943,7 +3943,7 @@
   },
   "weekly_market_outlook": {
     "direction": "דשדוש",
-    "vix": 16.73,
+    "vix": 16.84,
     "avg_spy_pc": 0.83,
     "summary": "שיווי משקל בין קולים לפוטים בפקיעות השבוע (P/C ממוצע 0.83) תומך בטווח דשדוש. שים לב: החלטת ריבית הפד (2027-01-27) צפויה לייצר תנודתיות בפקיעות שמחצות את התאריך.",
     "spy_expirations": [
@@ -3952,7 +3952,7 @@
         "weekday": "יום ד'",
         "days": 0,
         "pc": 0.86,
-        "iv": 10.8,
+        "iv": 6.5,
         "implied_pct": 0.3,
         "max_pain": 727.0,
         "bias": "דשדוש"
@@ -3962,8 +3962,8 @@
         "weekday": "יום ה'",
         "days": 1,
         "pc": 0.9,
-        "iv": 12.9,
-        "implied_pct": 0.6,
+        "iv": 9.9,
+        "implied_pct": 0.5,
         "max_pain": 722.0,
         "bias": "דשדוש"
       },
@@ -3972,8 +3972,8 @@
         "weekday": "יום ב'",
         "days": 5,
         "pc": 0.82,
-        "iv": 10.2,
-        "implied_pct": 0.9,
+        "iv": 8.7,
+        "implied_pct": 0.8,
         "max_pain": 723.0,
         "bias": "דשדוש"
       },
@@ -3982,8 +3982,8 @@
         "weekday": "יום ג'",
         "days": 6,
         "pc": 0.73,
-        "iv": 11.2,
-        "implied_pct": 1.1,
+        "iv": 9.9,
+        "implied_pct": 1.0,
         "max_pain": 720.0,
         "bias": "דשדוש"
       },
@@ -3992,7 +3992,7 @@
         "weekday": "יום ד'",
         "days": 7,
         "pc": 0.56,
-        "iv": 12.2,
+        "iv": 11.1,
         "implied_pct": 1.2,
         "max_pain": 717.0,
         "bias": "דשדוש"
@@ -4002,7 +4002,7 @@
         "weekday": "יום ה'",
         "days": 8,
         "pc": 1.09,
-        "iv": 13.8,
+        "iv": 12.8,
         "implied_pct": 1.5,
         "max_pain": 725.0,
         "bias": "דשדוש"
@@ -4011,54 +4011,6 @@
   },
   "_agent_cache": {
     "news_translations": {
-      "IREN Sinks 10% as Chip Bill Targets GPU Rentals: China Warns U.S. Is “Hurting Itself”": {
-        "he": "IREN צונחת ב-10% בעוד חוק השבבים מכוון להשכרת מעבדים גרפיים: סין מזהירה שארה\"ב \"פוגעת בעצמה\"",
-        "sentiment": "שלילי"
-      },
-      "S&P cuts Nvidia credit rating, slaps negative outlook amid governance concerns": {
-        "he": "S&P מורידה את דירוג האשראי של אנבידיה ומצמידה תחזית שלילית על רקע חששות ממשל תאגידי",
-        "sentiment": "שלילי"
-      },
-      "AI investors are getting way too comfortable with a spending boom that could go wrong": {
-        "he": "משקיעי הבינה המלאכותית מרגישים בנוח מדי עם זינוק בהוצאות שעלול להשתבש",
-        "sentiment": "שלילי"
-      },
-      "Morgan Stanley Sees a 2027 Twist for SpaceX and Tesla Stocks": {
-        "he": "מורגן סטנלי צופה תפנית ב-2027 עבור מניות ספייסX וטסלה",
-        "sentiment": "ניטרלי"
-      },
-      "What Is The Best Case For Rivian Stock Now?": {
-        "he": "מהו התרחיש האופטימלי ביותר עבור מניית ריביאן כעת?",
-        "sentiment": "ניטרלי"
-      },
-      "Why Did General Motors Stock Move?": {
-        "he": "למה מניית ג'נרל מוטורס זזה?",
-        "sentiment": "ניטרלי"
-      },
-      "What Moved Ford Motor Stock On Monday?": {
-        "he": "מה הניע את מניית פורד מוטור ביום שני?",
-        "sentiment": "ניטרלי"
-      },
-      "Nebius Sinks 7% as Chip Export Curbs Overshadow $778 Million Israel Deal: “Critical Milestone”": {
-        "he": "נביוס צוללת ב-7% עקב הגבלות ייצוא שבבים שמאפילות על עסקת ענק בישראל בסך 778 מיליון דולר: \"אבן דרך קריטית\"",
-        "sentiment": "שלילי"
-      },
-      "Nvidia stock extends losses as S&P cuts chip giant's credit rating": {
-        "he": "מניית נבידיה ממשיכה לרדת בעוד S&P מורידה את דירוג האשראי של ענקית השבבים",
-        "sentiment": "שלילי"
-      },
-      "Anthropic Makes Bold Move Amid Stock Selloff": {
-        "he": "אנתרופיק עושה צעד נוجّע בעיצומו של גל מכירות במניות",
-        "sentiment": "שלילי"
-      },
-      "Acora One Launches Four New AI Services to Help UK SMEs Adopt Microsoft Copilot Safely": {
-        "he": "אקורה ון משיקה ארבעה שירותי בינה מלאכותית חדשים כדי לסייע לעסקים קטנים ובינוניים בבריטניה לאמץ את Microsoft Copilot בבטחה",
-        "sentiment": "חיובי"
-      },
-      "Prediction: These Will Be SpaceX's and Tesla's Stock Prices by Year-End 2027 (Hint: Only 1 Is a Buy)": {
-        "he": "תחזית: אלו יהיו מחירי המניות של ספייס אקס וטסלה בסוף שנת 2027 (רמז: רק אחת מהן מומלצת לקנייה)",
-        "sentiment": "ניטרלי"
-      },
       "Morgan Stanley’s 2027 Outlook: What’s Next for SpaceX and Tesla?": {
         "he": "התחזית של מורגן סטנלי ל-2027: מה הלאה עבור ספייס אקס וטסלה?",
         "sentiment": "ניטרלי"
@@ -4330,6 +4282,54 @@
       "Ranking the Best \"Magnificent Seven\" Stocks to Buy for 2027. Here's My No. 2.": {
         "he": "דירוג מניות 'שבעת המופלאים' הטובות ביותר לקנייה לשנת 2027. הנה המניה במקום השני שלי.",
         "sentiment": "חיובי"
+      },
+      "Renewable Energy & Storage Stocks to Buy Ahead of a Record '27 AI-Driven Surge": {
+        "he": "מניות אנרגיה מתחדשת ואגירה שכדאי לקנות לקראת זינוק שיא בהובלת בינה מלאכותית ב-2027",
+        "sentiment": "חיובי"
+      },
+      "Bloom Energy Is Up 16% in a Week, Even After Oracle’s Jupiter Pipeline Slipped 3 Months. Time to Buy?": {
+        "he": "בלום אנרגיה עולה 16% בשבוע, למרות עיכוב של 3 חודשים בצינור ג'ופיטר של אורקל. האם זה הזמן לקנות?",
+        "sentiment": "חיובי"
+      },
+      "Musk: Adding Grok Bot to iMessage Is “Super Easy.” SpaceX’s AI Agent Now Rides on Apple’s iPhone": {
+        "he": "מאסק: הוספת בוט Grok ל-iMessage קלה מאוד; סוכן הבינה המלאכותית של SpaceX זמין כעת באייפון",
+        "sentiment": "חיובי"
+      },
+      "Warren Buffett’s Apple Bet Turned $100,000 Into $1.2 Million. Berkshire’s Stake Was Worth $76 Billion at Last Count": {
+        "he": "ההימור של באפט על אפל הפך 100,000 דולר ל-1.2 מיליון; האחזקה של ברקשייר עמדה על 76 מיליארד דולר בספירה האחרונה",
+        "sentiment": "חיובי"
+      },
+      "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Today": {
+        "he": "מדד הפחד VIX: מה מדד הפחד של וול סטריט אומר למשקיעים היום",
+        "sentiment": "ניטרלי"
+      },
+      "S&P 500 Today: What Investors Need to Know as Rate Hike Fears Grow": {
+        "he": "מדד S&P 500: מה שמשקיעים צריכים לדעת על רקע החששות הגוברים מהעלת ריבית",
+        "sentiment": "שלילי"
+      },
+      "MoonPay Launches Stablecoin Visa Card For Businesses": {
+        "he": "MoonPay משיקה כרטיס ויזה המבוסס על מטבע יציב עבור עסקים",
+        "sentiment": "חיובי"
+      },
+      "AMD Could Win Big Even if It Never Becomes the Next Nvidia": {
+        "he": "AMD עשויה להزدכות בגדול גם אם לעולם לא תהפוך לאנבידיה הבאה",
+        "sentiment": "חיובי"
+      },
+      "“I Just Cannot Supply Enough”: Intel Is Up 52% in a Year. Take Profits, or Buy More?": {
+        "he": "״אני פשוט לא יכול לספק מספיק״: אינטל עלתה ב-52% בשנה. לממש רווחים או לקנות עוד?",
+        "sentiment": "ניטרלי"
+      },
+      "Trump on Nvidia’s China Chips: “Sell Them Everything Else.” The House Passed the Curbs 331-0. Who Wins?": {
+        "he": "טראמפ על שבבי אנבידיה לסין: ״תמכרו להם כל דבר אחר״. הבית האסור העביר את המגבלות פה אחד. מי מרוויח?",
+        "sentiment": "ניטרלי"
+      },
+      "Stock Market Today: Dow, S&P 500, and Nasdaq in Focus in Morning Trading": {
+        "he": "שוק המניות היום: הדאו, S&P 500 והנאסד״ק במוקד המסחר בבוקר",
+        "sentiment": "ניטרלי"
+      },
+      "Analyst Says OpenAI Hit Chip Stocks Harder Than Congress Did. Here’s Why AMD Could Benefit": {
+        "he": "אנליסט טוען ש-OpenAI פגעה במניות השבבים יותר מהקונגרס. הנה הסיבה ש-AMD עשויה להרוויח",
+        "sentiment": "חיובי"
       }
     },
     "market_brief": {
@@ -4345,54 +4345,54 @@
       "_vix_px": 16.73
     },
     "options_entry_batch": {
-      "generated_at_utc": "2026-12-23T15:47:21.929900+00:00",
+      "generated_at_utc": "2026-12-23T16:17:18.127472+00:00",
       "by_symbol": {
         "NBIS": {
-          "ai_summary_he": "מומלצת כניסה סלקטיבית בלבד עקב מרווח ביד-אסק רחב ונפח מסחר חלש.",
-          "ai_exit_plan_he": "יעד רווח: מימוש ב-50% רווח. סטופ לנוס: פקיעה מתחת לסטרייק או סטייה ב-VWAP."
+          "ai_summary_he": "מומנטום חיובי מעל VWAP אך נדרשת זהירות עקב מרווח Bid-Ask רחב.",
+          "ai_exit_plan_he": "קחת רווח ב-50% פרמיה. עצירת הפסד בפריצת ספוט 92.50."
         },
         "BE": {
-          "ai_summary_he": "המתן לתזמון מדויק ולחציית מחיר סביב ה-VWAP בטרם פתיחת פוזיציה.",
-          "ai_exit_plan_he": "יעד רווח: 40% מהפרימיום. סטופ לנוס: סגירה מעל VWAP או עלייה חדה בנפח."
+          "ai_summary_he": "המתן להستقرار המחיר מתחת ל-VWAP ולאישור כיוון שלילי ברור.",
+          "ai_exit_plan_he": "יעד רווח 50%. סטופ לוס בעליית ספוט מעל 208.0."
         },
         "NVDA": {
-          "ai_summary_he": "ציון כניסה טובה יחסית, אך יש לקחת בחשבון נפח מסחר חלש בשוק.",
-          "ai_exit_plan_he": "יעד רווח: 50% מהפרימיום. סטופ לנוס: ירידה מתחת ל-VWAP בנפח גבוה."
+          "ai_summary_he": "מגמה חיובית עדינה אך נפח מסחר חלש מאוד מחייב משנה זהירות.",
+          "ai_exit_plan_he": "יעד רווח של 50% מהפרמיה. עצירת הפסד בירידה מתחת ל-135.0."
         },
         "AAPL": {
-          "ai_summary_he": "המתן להמשך כיוון ברור וחציית VWAP לפני כניסה לעסקה.",
-          "ai_exit_plan_he": "יעד רווח: 45% מהפרימיום. סטופ לנוס: פריצת רמת התמיכה או התנגדות בנפח."
+          "ai_summary_he": "ממתין לחציית VWAP ולנפח מסחר משמעותי יותר לפני כניסה.",
+          "ai_exit_plan_he": "יעד רווח 50% מהפרמיה. סטופ לוס בפריצת 341.5."
         },
         "TSLA": {
-          "ai_summary_he": "ממתין לתזמון בשל חוסר התאמה כרגע לרמות ה-VWAP ולנפח נמוך.",
-          "ai_exit_plan_he": "יעד רווח: 50% רווח מהיר. סטופ לנוס: תנועה חדה נגדית מעבר למחיר ספוט."
+          "ai_summary_he": "אין כניסה כרגע; יש להמתין לחציית VWAP ואישור תנועת מחיר.",
+          "ai_exit_plan_he": "יעד רווח ב-50% פרמיה. סטופ לוס בעליית ספוט מעל 390.0."
         },
         "MSFT": {
-          "ai_summary_he": "מומלץ להמתין לחציית VWAP ואישור מומנטום חזק יותר לפני כניסה.",
-          "ai_exit_plan_he": "יעד רווח: 40% מהפרימיום. סטופ לנוס: סטייה שלילית במדדי RSI ו-VWAP."
+          "ai_summary_he": "מרווח רחב ונפח חלש דורשים המתנה לשיפור בתנאי הנזילות.",
+          "ai_exit_plan_he": "יעד רווח 50% מהפרמיה. סטופ לוס בפריצת 456.0."
         },
         "AMD": {
-          "ai_summary_he": "כניסה סלקטיבית אפשרית, זהירות נדרשת עקב מרווח ביד-אסק רחב.",
-          "ai_exit_plan_he": "יעד רווח: 50% מפרמיית הכניסה. סטופ לנוס: שבירת VWAP או תנודתיות חריגה."
+          "ai_summary_he": "מיושר היטב עם VWAP, אך נפח המסחר חלש ודורש מעקב צמוד.",
+          "ai_exit_plan_he": "יעד רווח 50% פרמיה. סטופ לוס בירידת ספוט מתחת ל-474.0."
         }
       }
     }
   },
   "sector_performance": {
-    "XLK": -2.4,
-    "SMH": -5.28,
-    "XLF": 0.69,
-    "XLE": 1.39,
-    "XLV": 0.78
+    "XLK": -2.31,
+    "SMH": -5.07,
+    "XLF": 0.7,
+    "XLE": 1.69,
+    "XLV": 0.69
   },
   "scheduler_logs": [
-    "[16:01] NBIS: מחיר $92.35 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[16:01] BE: מחיר $207.29 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[16:01] NVDA: מחיר $135.54 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[16:01] AAPL: מחיר $341.15 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[16:01] TSLA: מחיר $391.2 | הפעלת Gemini (critical_trigger:rsi_overbought)",
-    "[16:02] MSFT: מחיר $455.93 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[16:02] AMD: מחיר $475.27 | הפעלת Gemini (scheduled_checkpoint_with_delta)"
+    "[16:15] NBIS: מחיר $93.11 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[16:16] BE: מחיר $208.62 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[16:16] NVDA: מחיר $135.82 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[16:16] AAPL: מחיר $341.0 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[16:16] TSLA: מחיר $390.58 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[16:16] MSFT: מחיר $456.2 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[16:17] AMD: מחיר $476.52 | הפעלת Gemini (scheduled_checkpoint_with_delta)"
   ],
   "next_fomc": {
     "date": "2027-01-27",
@@ -4428,23 +4428,23 @@
     {
       "symbol": "NBIS",
       "name": "Nebius Group N.V.",
-      "price": 92.35,
-      "changePct": -7.06,
+      "price": 93.11,
+      "changePct": -6.3,
       "extPct": 0.0,
-      "extPrice": 92.35,
+      "extPrice": 93.11,
       "volRatio": "0.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-23T14:45:57.432926+00:00",
-      "support": 90.715,
+      "support": 91.04,
       "resistance": 94.43,
       "target": "$90.00 / $92.00",
-      "rsi": 37.79,
-      "ema20": 92.5642,
-      "vwap": 92.4265,
+      "rsi": 49.0,
+      "ema20": 92.7146,
+      "vwap": 92.4538,
       "earnings_date": "2027-02-11",
       "sector_etf": "XLK",
-      "ema50_daily": 125.8,
+      "ema50_daily": 125.83,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 10,
@@ -4468,15 +4468,15 @@
         "reasoning": "הורדת הדירוג האחרונה של קנטור פיצג'ראלד מדגישה את הפער הגובר בין שוורים לדובים בסקטור ה-AI. למרות שרמת ה-Max Pain נמצאת ב-$100.00, המניה נתונה בלחץ מומנטום שלילי מובהק לקראת הפקיעה הקרובה."
       },
       "trend_brief": {
-        "bottom_line": "מניית נביוס נמצאת במומנטום שלילי מובהק עם ירידה יומית של 7.06% לרמה של 92.35 דולר ומתחת ל-VWAP, אך קרבתה לתמיכת 20 הברזים (90.71 דולר) ומרחקה מרמת ה-Max Pain (100.00 דולר) עשויים לייצר התכנסות ודשדוש לקראת פקיעת האופציות מחר.",
-        "bull_case": "פריצה והחזקת רמת התמיכה ב-90.71 דולר בשילוב עם תנועה לעבר רמת ה-Max Pain ב-$100.00 עשויים לדחוף את המניה לתיקון עולה קצר טווח.",
-        "bear_case": "שבירת רמת התמיכה הקרובה של 90.71 דולר תאשר את לחץ המכירות המונע מהורדת הדירוג של קנטור פיצג'ראלד ותפיל את המניה לעבר תחום ה-87.00 דולר.",
-        "invalidation": "עליית המחיר ופריצה של רמת ההתנגדות ב-94.43 דולר (או מעבר ה-EMA20 השעתי ב-94.02) תבטל את תסריט הדשדוש/ירידה ותעיד על היפוך מגמה קצר טווח.",
+        "bottom_line": "למרות ירידה יומית של 6.3% למחיר של 93.11 דולר ולחץ מצד קנטור פיצג'ראלד, מבנה המסחר מצביע על התכנסות בטווח רחב עד לפקיעה מחר. האופק לטווח הקצר נותר מדושדש סביב אזור התמיכה.",
+        "bull_case": "קרבה לרמת ה-Max Pain ב-100.00 דולר לצד פעילות אופציות ערה ב-Call 92.0 ו-Call 101.0 עשויים לייצר כוח משיכה כלפי מעלה בטווח הקצר.",
+        "bear_case": "המומנטום השלילי המובהק, ירידה מתחת לממוצע נע 20 שעתי (94.09 דולר) וחששות המשקיעים לשנת 2027 שומרים על לחץ המכירות בסקטור.",
+        "invalidation": "פריצה איתנה של התנגדות ה-20 בר סביב 94.43 דולר תבטל את התרחיש הדובי ותאותת על מעבר למומנטום עולה.",
         "invalidation_price": 94.43,
         "invalidation_direction": "above",
-        "sanity_check": "למרות שהמחיר והמסחר התוך-יומי מראים ירידה חדה של 7.06%, מדובר בהתאמה להורדת ההמלצה של קנטור פיצג'ראלד ולא בריتد חריג שסותר את תחזית הדשדוש לקראת הפקיעה מחר.",
+        "sanity_check": "למרות שהמחיר המורחב ללא שינוי, הירידה החדה ביומי (-6.3%) תואמת את תחזית הדשדוש/ירידה לפקיעה מבלי ליצור סתירה מהותית.",
         "model_used": "gemini-flash-lite-latest",
-        "generated_at_utc": "2026-12-23T16:01:17.535018+00:00",
+        "generated_at_utc": "2026-12-23T16:15:48.931349+00:00",
         "_invalidation_broken": false
       },
       "active_paper_trade": {
@@ -4562,13 +4562,13 @@
         }
       ],
       "risk_manager": {
-        "risk_score": 45,
-        "risk_level": "בינוני",
-        "recommended_max_risk": "עד 2% מהתיק",
-        "invalidation_below": 90.15,
-        "invalidation_above": 95.0,
+        "risk_score": 32,
+        "risk_level": "נמוך",
+        "recommended_max_risk": "עד 2%–3% מהתיק",
+        "invalidation_below": 90.51,
+        "invalidation_above": 94.96,
         "warnings": [
-          "תנודתיות גלומה גבוהה מאוד (IV 74.6%) — סיכון קפיצה חד-יומית.",
+          "IV מוגבר (50.6%) — יש להרחיק את נקודת ה-Breakeven.",
           "מועד דוח רבעוני קרוב: 2027-02-11 — הימנע מספרד צמוד לפני דוח."
         ]
       },
@@ -4581,14 +4581,14 @@
           "2027-01-08",
           "2027-01-15"
         ],
-        "iv_num": 74.6,
+        "iv_num": 50.6,
         "pc": "0.7",
-        "iv": "74.6%",
+        "iv": "50.6%",
         "implied": "±4.0%",
         "maxPain": "$100.00",
         "unusual": [
-          "Call $92.0 (Vol 785 / OI 56)",
-          "Call $101.0 (Vol 735 / OI 156)"
+          "Call $92.0 (Vol 933 / OI 56)",
+          "Call $101.0 (Vol 737 / OI 156)"
         ],
         "weekly_expirations": [
           {
@@ -4596,7 +4596,7 @@
             "weekday": "יום ה'",
             "days": 1,
             "pc": 0.7,
-            "iv": 74.6,
+            "iv": 50.6,
             "implied_pct": 4.0,
             "max_pain": 100.0,
             "bias": "דשדוש",
@@ -4614,21 +4614,21 @@
             "weekday": "יום ה'",
             "days": 8,
             "pc": 0.6,
-            "iv": 78.4,
-            "implied_pct": 9.6,
+            "iv": 69.8,
+            "implied_pct": 9.5,
             "max_pain": 95.0,
             "bias": "דשדוש",
             "ai_confidence": 70,
-            "ai_range": "$83.48 – $101.22 (±9.6%)",
+            "ai_range": "$84.26 – $101.96 (±9.5%)",
             "ai_catalysts": [
               "הורדת דירוג והמלצה מצד קנטור פיצג'ראלד למניות התשתיות של AI",
               "לחץ מכירות עקב חששות משקיעים מבעיות מימון ותפעול ב-2027",
               "מרחק רב מה-Max Pain שברמה של $100.00 המייצר מתח אופציונלי"
             ],
-            "ai_reasoning": "הורדת הדירוג האחרונה של קנטור פיצג'ראלד מדגישה את הפער הגובר בין שוורים לדובים בסקטור ה-AI. למרות שרמת ה-Max Pain נמצאת ב-$100.00, המניה נתונה בלחץ מומנטום שלילי מובהק לקראת הפקיעה הקרובה. (מותאם לפקיעת 2026-12-31: טווח אופציות ±9.6%, P/C 0.6)."
+            "ai_reasoning": "הורדת הדירוג האחרונה של קנטור פיצג'ראלד מדגישה את הפער הגובר בין שוורים לדובים בסקטור ה-AI. למרות שרמת ה-Max Pain נמצאת ב-$100.00, המניה נתונה בלחץ מומנטום שלילי מובהק לקראת הפקיעה הקרובה. (מותאם לפקיעת 2026-12-31: טווח אופציות ±9.5%, P/C 0.6)."
           }
         ],
-        "summary": "פקיעה 2026-12-24: Max Pain ב־$100.00, יחס Put/Call 0.7, תנועה משתמעת ±4.0% | חריגות: Call $92.0 (Vol 785 / OI 56), Call $101.0 (Vol 735 / OI 156)."
+        "summary": "פקיעה 2026-12-24: Max Pain ב־$100.00, יחס Put/Call 0.7, תנועה משתמעת ±4.0% | חריגות: Call $92.0 (Vol 933 / OI 56), Call $101.0 (Vol 737 / OI 156)."
       },
       "facts": [
         {
@@ -4687,9 +4687,6 @@
       ],
       "series": {
         "5m": [
-          92.0,
-          91.25,
-          91.53,
           93.24,
           94.2,
           93.2,
@@ -4706,7 +4703,10 @@
           92.26,
           92.26,
           92.29,
-          92.35
+          92.71,
+          92.91,
+          93.1,
+          93.11
         ],
         "1h": [
           95.19,
@@ -4728,7 +4728,7 @@
           92.4,
           92.0,
           92.36,
-          92.35
+          93.11
         ],
         "1D": [
           87.31,
@@ -4750,14 +4750,11 @@
           102.34,
           106.17,
           99.37,
-          92.35
+          93.11
         ]
       },
       "series_labels": {
         "5m": [
-          "16:25",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -4774,7 +4771,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -4825,23 +4825,23 @@
     {
       "symbol": "BE",
       "name": "Bloom Energy Corporation",
-      "price": 207.29,
-      "changePct": -1.63,
-      "extPct": 0.06,
-      "extPrice": 207.4,
-      "volRatio": "0.04x",
+      "price": 208.62,
+      "changePct": -0.99,
+      "extPct": 0.0,
+      "extPrice": 208.62,
+      "volRatio": "0.0x",
       "category": "עלייה",
       "confidence": 75,
       "locked_since_utc": "2026-12-23T15:16:05.424846+00:00",
-      "support": 201.08,
+      "support": 203.0301,
       "resistance": 210.94,
       "target": "$212.00 / $215.00",
-      "rsi": 48.63,
-      "ema20": 207.2227,
-      "vwap": 207.9586,
+      "rsi": 45.04,
+      "ema20": 207.5845,
+      "vwap": 207.1258,
       "earnings_date": "2027-02-04",
       "sector_etf": null,
-      "ema50_daily": 204.13,
+      "ema50_daily": 204.18,
       "probs": {
         "עלייה": 55,
         "עלייה ודשדוש": 20,
@@ -4864,15 +4864,15 @@
         "reasoning": "התחזית הרב-יומית לקראת פקיעת 24 בדצמבר נתמכת בסנטימנט חדשותי חיובי חזק המדגיש את היתרון של החברה באספקת חשמל למרכזי נתונים. מבנה המסחר היומי והיציבות מעל ממוצע 50 יומי תומכים בהמשך העליות לקენת סוף השבוע."
       },
       "trend_brief": {
-        "bottom_line": "למרות ירידה יומית קלה של 1.63% ודשדוש רחב בשווקים, מניית BE נשמעת היטב מעל תמיכות מפתח עם סנטימנט חדשותי חזק בתחום האנרגיה לבינה מלאכותית, מה שתומך בהתייצבות לקראת הפקיעה.",
-        "bull_case": "התמיכה הטכנית החזקה מעל ממוצע 50 יומי ב-204.13 דולר וממוצע 20 שעתי ב-205.44 דולר מספקים בסיס איתן למהלך חיובי חזרה לעבר אזור ההתנגדות ב-210.94 דולר.",
-        "bear_case": "היсוס בשוק הרחב ופריצת רמת התמיכה הקרובה ב-201.08 דולר עלולים לדחוף את המחיר מטה לעבר אזור הכאב המקסימלי (Max Pain) סביב 192.50 דולר.",
-        "invalidation": "שבירה וסגירה מתחת לרמת התמיכה הקריטית של 201.08 דולר תבטל את התחזית השורית ותאותת על מעבר למומנטום דובי.",
-        "invalidation_price": 201.08,
+        "bottom_line": "למרות ירידה יומית קלה של 0.99%, מניית BE שומרת על מבנה טכני חזק מעל ממוצע 20 ו-50 יומי עם סנטימנט חדשותי חיובי חזק לתשתיות בינה מלאכותית, מה שתומך בדשדוש חיובי עד פקיעת 24 בדצמבר.",
+        "bull_case": "המחזיקים נתמכים ביציבות מעל ה-VWAP (207.12) ובקרבה להתנגדות 210.94, לצד חדשות חיוביות על אספקת חשמל למרכזי נתונים.",
+        "bear_case": "לחץ טכנולוגי רוחבי בשווקים ויחס פוט-קอล של 0.93 עלולים לדחוף את המחיר חזרה לעבר תמיכת 20bar ברמה של 203.03 דולר.",
+        "invalidation": "שבירה מתחת לרמת התמיכה הקריטית וקו ממוצע 50 יומי ב-204.18 דולר תבטל את תחזית הדשדוש-עליה ותאותת על מעבר למומנטום שלילי.",
+        "invalidation_price": 204.18,
         "invalidation_direction": "below",
-        "sanity_check": "למרות ירידה יומית של 1.63%, המסחר נשאר מעל ממוצע 50 היומי (204.13$) ומוגן על ידי סנטימנט אנרגיה חיובי חזק למרכזי נתונים.",
+        "sanity_check": "",
         "model_used": "gemini-flash-lite-latest",
-        "generated_at_utc": "2026-12-23T16:01:32.130973+00:00",
+        "generated_at_utc": "2026-12-23T16:16:18.571022+00:00",
         "_invalidation_broken": false
       },
       "active_paper_trade": {
@@ -4958,13 +4958,12 @@
         }
       ],
       "risk_manager": {
-        "risk_score": 32,
+        "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 199.64,
-        "invalidation_above": 212.38,
+        "invalidation_below": 201.8,
+        "invalidation_above": 212.17,
         "warnings": [
-          "IV מוגבר (60.1%) — יש להרחיק את נקודת ה-Breakeven.",
           "מועד דוח רבעוני קרוב: 2027-02-04 — הימנע מספרד צמוד לפני דוח."
         ]
       },
@@ -4977,15 +4976,15 @@
           "2027-01-08",
           "2027-01-15"
         ],
-        "iv_num": 60.1,
+        "iv_num": 43.9,
         "pc": "0.93",
-        "iv": "60.1%",
-        "implied": "±3.3%",
+        "iv": "43.9%",
+        "implied": "±3.2%",
         "maxPain": "$192.50",
         "unusual": [
-          "Call $212.5 (Vol 716 / OI 186)",
-          "Put $210.0 (Vol 1,723 / OI 349)",
-          "Put $205.0 (Vol 901 / OI 169)"
+          "Call $212.5 (Vol 743 / OI 186)",
+          "Put $210.0 (Vol 1,832 / OI 349)",
+          "Put $205.0 (Vol 927 / OI 169)"
         ],
         "weekly_expirations": [
           {
@@ -4993,8 +4992,8 @@
             "weekday": "יום ה'",
             "days": 1,
             "pc": 0.93,
-            "iv": 60.1,
-            "implied_pct": 3.3,
+            "iv": 43.9,
+            "implied_pct": 3.2,
             "max_pain": 192.5,
             "bias": "ירידה ודשדוש",
             "ai_confidence": 72,
@@ -5010,22 +5009,29 @@
             "weekday": "יום ה'",
             "days": 8,
             "pc": 0.47,
-            "iv": 68.6,
-            "implied_pct": 8.2,
+            "iv": 58.7,
+            "implied_pct": 7.8,
             "max_pain": 190.0,
             "bias": "ירידה ודשדוש",
             "ai_confidence": 72,
-            "ai_range": "$190.29 – $224.29 (±8.2%)",
+            "ai_range": "$192.35 – $224.89 (±7.8%)",
             "ai_catalysts": [
               "מומנטום חיובי במניות האנרגיה והתשתיות לבינה מלאכותית",
               "תמיכה טכנית חזקה מעל ממוצעים נעים יומיים"
             ],
-            "ai_reasoning": "התחזית הרב-יומית לקראת פקיעת 24 בדצמבר נתמכת בסנטימנט חדשותי חיובי חזק המדגיש את היתרון של החברה באספקת חשמל למרכזי נתונים. מבנה המסחר היומי והיציבות מעל ממוצע 50 יומי תומכים בהמשך העליות לקენת סוף השבוע. (מותאם לפקיעת 2026-12-31: טווח אופציות ±8.2%, P/C 0.47)."
+            "ai_reasoning": "התחזית הרב-יומית לקראת פקיעת 24 בדצמבר נתמכת בסנטימנט חדשותי חיובי חזק המדגיש את היתרון של החברה באספקת חשמל למרכזי נתונים. מבנה המסחר היומי והיציבות מעל ממוצע 50 יומי תומכים בהמשך העליות לקენת סוף השבוע. (מותאם לפקיעת 2026-12-31: טווח אופציות ±7.8%, P/C 0.47)."
           }
         ],
-        "summary": "פקיעה 2026-12-24: Max Pain ב־$192.50, יחס Put/Call 0.93, תנועה משתמעת ±3.3% | חריגות: Call $212.5 (Vol 716 / OI 186), Put $210.0 (Vol 1,723 / OI 349), Put $205.0 (Vol 901 / OI 169)."
+        "summary": "פקיעה 2026-12-24: Max Pain ב־$192.50, יחס Put/Call 0.93, תנועה משתמעת ±3.2% | חריגות: Call $212.5 (Vol 743 / OI 186), Put $210.0 (Vol 1,832 / OI 349), Put $205.0 (Vol 927 / OI 169)."
       },
       "facts": [
+        {
+          "fact": "מניות אנרגיה מתחדשת ואגירה שכדאי לקנות לקראת זינוק שיא בהובלת בינה מלאכותית ב-2027",
+          "sentiment": "חיובי",
+          "source": "Yahoo",
+          "url": "https://finnhub.io/api/news?id=a697f642f5c2994dcc7fd0c1a4d3d5857aa4b45996a286c5add189fbddcb2652",
+          "time": "2026-12-23T14:40:00+00:00"
+        },
         {
           "fact": "מניות האנרגיה הסולארית ממשיכות לזנק. שיגעון האנרגיה הנקייה האחרון מציע לקح.",
           "sentiment": "חיובי",
@@ -5041,25 +5047,18 @@
           "time": "2026-12-23T06:17:25+00:00"
         },
         {
+          "fact": "בלום אנרגיה עולה 16% בשבוע, למרות עיכוב של 3 חודשים בצינור ג'ופיטר של אורקל. האם זה הזמן לקנות?",
+          "sentiment": "חיובי",
+          "source": "Yahoo",
+          "url": "https://finnhub.io/api/news?id=f6ab2f6b56e4f0dda9218b103683bb1037cb3f3ac28dd6c0cfc1e85d95f7f673",
+          "time": "2026-12-23T03:41:41+00:00"
+        },
+        {
           "fact": "שכחו מטורבינות גז: מניה זו מציעה נתיב מהיר יותר לחשמל במרכזי נתונים של בינה מלאכותית",
           "sentiment": "חיובי",
           "source": "Yahoo",
           "url": "https://finnhub.io/api/news?id=9418005bf09bffa910fe5e2b53afb96766a0428d477f33cd0fa7dc963b2a2e13",
           "time": "2026-12-23T03:35:02+00:00"
-        },
-        {
-          "fact": "5 מניות שהפכו 100 דולר בחודש ליותר מ-30,000 דולר בתוך 5 שנים",
-          "sentiment": "חיובי",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=87775d0186a04b0610977c4dcad3639016c595cbb6a53e9386098cec29fab65f",
-          "time": "2026-12-23T00:19:33+00:00"
-        },
-        {
-          "fact": "5 מניות שאינן טכנולוגיות שניצחו את אנבידיה במהלך 5 השנים האחרונות",
-          "sentiment": "חיובי",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=7fa603b91dd61acbe579da1b09a24c81ba15bfad53dc46e73b245fd48925b02d",
-          "time": "2026-12-23T00:17:18+00:00"
         },
         {
           "fact": "דיווח SEC 10-Q: 10-Q",
@@ -5082,9 +5081,6 @@
       ],
       "series": {
         "5m": [
-          203.76,
-          203.46,
-          204.33,
           207.69,
           209.34,
           207.66,
@@ -5100,8 +5096,11 @@
           208.18,
           207.25,
           207.12,
-          207.13,
-          207.4
+          207.05,
+          207.52,
+          208.29,
+          208.88,
+          208.62
         ],
         "1h": [
           198.35,
@@ -5123,7 +5122,7 @@
           203.83,
           203.76,
           207.39,
-          207.29
+          208.62
         ],
         "1D": [
           156.41,
@@ -5145,14 +5144,11 @@
           212.21,
           212.87,
           210.72,
-          207.29
+          208.62
         ]
       },
       "series_labels": {
         "5m": [
-          "16:10",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -5169,7 +5165,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -5220,23 +5219,23 @@
     {
       "symbol": "NVDA",
       "name": "NVIDIA Corporation",
-      "price": 135.54,
-      "changePct": -4.17,
-      "extPct": 0.0,
-      "extPrice": 135.54,
-      "volRatio": "0.05x",
+      "price": 135.82,
+      "changePct": -3.97,
+      "extPct": -0.01,
+      "extPrice": 135.8,
+      "volRatio": "0.03x",
       "category": "ירידה ודשדוש",
       "confidence": 72,
       "locked_since_utc": "2026-12-23T15:16:16.981452+00:00",
-      "support": 133.6065,
+      "support": 133.98,
       "resistance": 136.58,
       "target": "$134.00 / $133.00",
-      "rsi": 52.15,
-      "ema20": 135.4469,
-      "vwap": 135.4475,
+      "rsi": 45.95,
+      "ema20": 135.5887,
+      "vwap": 135.4328,
       "earnings_date": "2027-02-24",
       "sector_etf": "SMH",
-      "ema50_daily": 162.75,
+      "ema50_daily": 162.76,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 10,
@@ -5246,7 +5245,7 @@
         "תנודתי": 5
       },
       "model_used": "quant-only",
-      "reasoning": "המניה רושמת ירידה יומית של כ-3.95% ונסחרת תחת לחץ פוליטי לאחר שצ'אק שומר קרא למשרד המשפטים לבחון את עסקת הרכישה של Hugging Face בשווי 13 מיליארד דולר. מבנה המסחר מראה שהמחיר מתקרב לאזור התמיכה ומושפע מסנטימנט שלילי ברור. (עומס זמני ב־Gemini: HTTP 503)",
+      "reasoning": "המניה רושמת ירידה יומית של כ-3.95% ונסחרת תחת לחץ פוליטי לאחר שצ'אק שומר קרא למשרד המשפטים לבחון את עסקת הרכישה של Hugging Face בשווי 13 מיליארד דולר. מבנה המסחר מראה שהמחיר מתקרב לאזור התמיכה ומושפע מסנטימנט שלילי ברור. (עומס זמני ב־Gemini: JSONDecodeError)",
       "expiration_forecast": {
         "expiration_date": "2026-12-23",
         "category": "דשדוש",
@@ -5357,8 +5356,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 133.06,
-        "invalidation_above": 137.13,
+        "invalidation_below": 133.49,
+        "invalidation_above": 137.07,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-02-24 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -5372,16 +5371,16 @@
           "2026-12-28",
           "2026-12-30"
         ],
-        "iv_num": 25.2,
+        "iv_num": 18.2,
         "pc": "0.74",
-        "iv": "25.2%",
-        "implied": "±1.0%",
+        "iv": "18.2%",
+        "implied": "±0.9%",
         "maxPain": "$135.00",
         "unusual": [
-          "Call $136.0 (Vol 82,837 / OI 11,557)",
-          "Call $137.0 (Vol 67,393 / OI 7,227)",
-          "Put $135.0 (Vol 61,595 / OI 13,961)",
-          "Put $134.0 (Vol 53,507 / OI 8,692)"
+          "Call $136.0 (Vol 93,258 / OI 11,557)",
+          "Call $137.0 (Vol 71,577 / OI 7,227)",
+          "Put $135.0 (Vol 68,456 / OI 13,961)",
+          "Put $134.0 (Vol 56,367 / OI 8,692)"
         ],
         "weekly_expirations": [
           {
@@ -5389,8 +5388,8 @@
             "weekday": "יום ד'",
             "days": 0,
             "pc": 0.74,
-            "iv": 25.2,
-            "implied_pct": 1.0,
+            "iv": 18.2,
+            "implied_pct": 0.9,
             "max_pain": 135.0,
             "bias": "דשדוש",
             "ai_confidence": 70,
@@ -5407,12 +5406,12 @@
             "weekday": "יום ה'",
             "days": 1,
             "pc": 0.43,
-            "iv": 36.6,
+            "iv": 32.1,
             "implied_pct": 2.0,
             "max_pain": 133.0,
             "bias": "דשדוש",
             "ai_confidence": 70,
-            "ai_range": "$132.83 – $138.25 (±2.0%)",
+            "ai_range": "$133.1 – $138.54 (±2.0%)",
             "ai_catalysts": [
               "בדיקת עסקת Hugging Face על ידי הרגולטורים",
               "התנגדות סביב רמת 136-137 דולר באופציות",
@@ -5425,57 +5424,57 @@
             "weekday": "יום ב'",
             "days": 5,
             "pc": 0.47,
-            "iv": 33.0,
-            "implied_pct": 3.1,
+            "iv": 30.3,
+            "implied_pct": 3.2,
             "max_pain": 135.0,
             "bias": "דשדוש",
             "ai_confidence": 70,
-            "ai_range": "$131.34 – $139.74 (±3.1%)",
+            "ai_range": "$131.47 – $140.17 (±3.2%)",
             "ai_catalysts": [
               "בדיקת עסקת Hugging Face על ידי הרגולטורים",
               "התנגדות סביב רמת 136-137 דולר באופציות",
               "לחץ כללי בסקטור הטכנולוגיה והנאסד\"ק"
             ],
-            "ai_reasoning": "לקראת פקיעת האופציות ב-23 בדצמבר, המניה מתמודדת עם לחץ רגולטורי שלילי וירידות שערים במדדים המובילים. רמת ה-Max Pain ב-135.00 דולר לצד פעילות ערה בפוטינג מצביעה על נטייה להתרכזות סביב אזורים נמוכים יותר. (מותאם לפקיעת 2026-12-28: טווח אופציות ±3.1%, P/C 0.47)."
+            "ai_reasoning": "לקראת פקיעת האופציות ב-23 בדצמבר, המניה מתמודדת עם לחץ רגולטורי שלילי וירידות שערים במדדים המובילים. רמת ה-Max Pain ב-135.00 דולר לצד פעילות ערה בפוטינג מצביעה על נטייה להתרכזות סביב אזורים נמוכים יותר. (מותאם לפקיעת 2026-12-28: טווח אופציות ±3.2%, P/C 0.47)."
           },
           {
             "expiration": "2026-12-30",
             "weekday": "יום ד'",
             "days": 7,
             "pc": 0.88,
-            "iv": 40.2,
-            "implied_pct": 4.6,
+            "iv": 38.5,
+            "implied_pct": 4.4,
             "max_pain": 135.0,
             "bias": "דשדוש",
             "ai_confidence": 70,
-            "ai_range": "$129.31 – $141.77 (±4.6%)",
+            "ai_range": "$129.84 – $141.8 (±4.4%)",
             "ai_catalysts": [
               "בדיקת עסקת Hugging Face על ידי הרגולטורים",
               "התנגדות סביב רמת 136-137 דולר באופציות",
               "לחץ כללי בסקטור הטכנולוגיה והנאסד\"ק"
             ],
-            "ai_reasoning": "לקראת פקיעת האופציות ב-23 בדצמבר, המניה מתמודדת עם לחץ רגולטורי שלילי וירידות שערים במדדים המובילים. רמת ה-Max Pain ב-135.00 דולר לצד פעילות ערה בפוטינג מצביעה על נטייה להתרכזות סביב אזורים נמוכים יותר. (מותאם לפקיעת 2026-12-30: טווח אופציות ±4.6%, P/C 0.88)."
+            "ai_reasoning": "לקראת פקיעת האופציות ב-23 בדצמבר, המניה מתמודדת עם לחץ רגולטורי שלילי וירידות שערים במדדים המובילים. רמת ה-Max Pain ב-135.00 דולר לצד פעילות ערה בפוטינג מצביעה על נטייה להתרכזות סביב אזורים נמוכים יותר. (מותאם לפקיעת 2026-12-30: טווח אופציות ±4.4%, P/C 0.88)."
           },
           {
             "expiration": "2026-12-31",
             "weekday": "יום ה'",
             "days": 8,
             "pc": 0.5,
-            "iv": 44.4,
-            "implied_pct": 5.2,
+            "iv": 41.6,
+            "implied_pct": 5.3,
             "max_pain": 132.0,
             "bias": "דשדוש",
             "ai_confidence": 70,
-            "ai_range": "$128.49 – $142.59 (±5.2%)",
+            "ai_range": "$128.62 – $143.02 (±5.3%)",
             "ai_catalysts": [
               "בדיקת עסקת Hugging Face על ידי הרגולטורים",
               "התנגדות סביב רמת 136-137 דולר באופציות",
               "לחץ כללי בסקטור הטכנולוגיה והנאסד\"ק"
             ],
-            "ai_reasoning": "לקראת פקיעת האופציות ב-23 בדצמבר, המניה מתמודדת עם לחץ רגולטורי שלילי וירידות שערים במדדים המובילים. רמת ה-Max Pain ב-135.00 דולר לצד פעילות ערה בפוטינג מצביעה על נטייה להתרכזות סביב אזורים נמוכים יותר. (מותאם לפקיעת 2026-12-31: טווח אופציות ±5.2%, P/C 0.5)."
+            "ai_reasoning": "לקראת פקיעת האופציות ב-23 בדצמבר, המניה מתמודדת עם לחץ רגולטורי שלילי וירידות שערים במדדים המובילים. רמת ה-Max Pain ב-135.00 דולר לצד פעילות ערה בפוטינג מצביעה על נטייה להתרכזות סביב אזורים נמוכים יותר. (מותאם לפקיעת 2026-12-31: טווח אופציות ±5.3%, P/C 0.5)."
           }
         ],
-        "summary": "פקיעה 2026-12-23: Max Pain ב־$135.00, יחס Put/Call 0.74, תנועה משתמעת ±1.0% | חריגות: Call $136.0 (Vol 82,837 / OI 11,557), Call $137.0 (Vol 67,393 / OI 7,227), Put $135.0 (Vol 61,595 / OI 13,961), Put $134.0 (Vol 53,507 / OI 8,692)."
+        "summary": "פקיעה 2026-12-23: Max Pain ב־$135.00, יחס Put/Call 0.74, תנועה משתמעת ±0.9% | חריגות: Call $136.0 (Vol 93,258 / OI 11,557), Call $137.0 (Vol 71,577 / OI 7,227), Put $135.0 (Vol 68,456 / OI 13,961), Put $134.0 (Vol 56,367 / OI 8,692)."
       },
       "facts": [
         {
@@ -5534,9 +5533,6 @@
       ],
       "series": {
         "5m": [
-          133.98,
-          134.5,
-          134.72,
           135.99,
           136.15,
           135.37,
@@ -5553,7 +5549,10 @@
           135.77,
           135.73,
           135.5,
-          135.54
+          135.96,
+          135.89,
+          135.96,
+          135.8
         ],
         "1h": [
           133.73,
@@ -5575,7 +5574,7 @@
           134.15,
           133.98,
           135.58,
-          135.54
+          135.82
         ],
         "1D": [
           155.13,
@@ -5597,14 +5596,11 @@
           137.77,
           141.22,
           141.44,
-          135.54
+          135.82
         ]
       },
       "series_labels": {
         "5m": [
-          "16:25",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -5621,7 +5617,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -5672,54 +5671,54 @@
     {
       "symbol": "AAPL",
       "name": "Apple Inc.",
-      "price": 341.15,
-      "changePct": -0.25,
+      "price": 341.0,
+      "changePct": -0.3,
       "extPct": 0.0,
-      "extPrice": 341.15,
-      "volRatio": "0.1x",
+      "extPrice": 341.0,
+      "volRatio": "0.11x",
       "category": "דשדוש",
-      "confidence": 70,
+      "confidence": 65,
       "locked_since_utc": "2026-12-23T14:32:02.687478+00:00",
-      "support": 340.38,
-      "resistance": 342.96,
-      "target": "$341.50 / $343.00",
-      "rsi": 33.77,
-      "ema20": 341.5727,
-      "vwap": 341.9341,
+      "support": 340.7,
+      "resistance": 342.69,
+      "target": "$340.50 / $342.50",
+      "rsi": 32.44,
+      "ema20": 341.4252,
+      "vwap": 341.7639,
       "earnings_date": "2027-01-28",
       "sector_etf": "XLK",
       "ema50_daily": 341.92,
       "probs": {
         "עלייה": 15,
-        "עלייה ודשדוש": 20,
+        "עלייה ודשדוש": 15,
         "דשדוש": 45,
         "ירידה ודשדוש": 15,
-        "ירידה": 5,
+        "ירידה": 10,
         "תנודתי": 0
       },
-      "model_used": "quant-only",
-      "reasoning": "המניה נסחרת בסמוך לממוצעים הנעים בטווח השעתי ומציגה יציבות יחסית ללא תנודות חדות. המבנה הטכני מצביע על התכנסות סביב אזור 342 דולר בהיעדר טריגרים תוך-יומיים משמעותיים. (עומס זמני ב־Gemini: HTTP 503)",
+      "model_used": "gemini-flash-lite-latest",
+      "reasoning": "המניה נסחרת סביב רמת 341 דולר ללא סטייה משמעותית מממוצע נעז 20 שעתי, המשקף התכנסות טכנית בסמוך ל-VWAP. נפח המסחר הנמוך (0.11) וסביבת השוק הנוכחית תומכים בהמשך דשדוש בטווח הקצר.",
       "expiration_forecast": {
         "expiration_date": "2026-12-23",
         "category": "דשדוש",
-        "confidence": 72,
-        "expected_range": "$340.00 - $343.50",
+        "confidence": 68,
+        "expected_range": "$337.00 - $343.00",
         "catalysts": [
-          "ביקושים חזקים לאייפון ותחזיות חיוביות לשירותי ה-AI",
-          "יחס Put/Call נמוך של 0.45 התומך ביציבות מחיר"
+          "Max Pain ברמת $335.00",
+          "פעילות אופציות ערה סביב סטרייק $342.5 ו-$340.0"
         ],
-        "reasoning": "הציפיות החיוביות לטווח הארוך מושכות את המחיר כלפי מעלה, אך הקרבה לפקיעה המיידית ב-23 בדצמבר מרסנת את התנודתיות סביב אזור ה-Max Pain."
+        "reasoning": "לקראת פקיעת האופציות הקרובה, המניה מתאפיינת ביחס Put/Call נמוך של 0.45 ותנודתיות משתמעת מתונה של 0.4%. החדשות החיוביות על שילוב בוט Grok ב-iMessage לצד תמיכה איתנה תומכים בהתייצבות סביב רמות המחיר הנוכחיות."
       },
       "trend_brief": {
-        "bottom_line": "מניית אפל מתכנסת בדשדוש זהיר סביב אזור 341.63 דולר, כשהיא כלואה בין תמיכה ב-340.38 דולר לבין התנגדות ב-342.96 דולר לקראת פקיעת האופציות. למרות חדשות חיוביות ותחזיות ארוכות טווח, הפעילות נשמרת בתוך הטווח בגלל קרבה ל-Max Pain והיעדר מומנטום פריצה.",
-        "bull_case": "תרחיש עלייה נתמך ביחס Put/Call נמוך של 0.45 ובפעילות קולים ערה בסטרייקים של 342.5 ו-345.0 דולר, שיכולים לדחוף את המחיר לעבר ההתנגדות ב-342.96 דולר ומעלה.",
-        "bear_case": "תרחיש ירידה נתמך במדד RSI(14) של 44.77, שליליות קלה בסקטור הטכנולוגיה ופעילות פוטים ערה בסטרייק 340.0 דולר העלולה למשוך את המחיר מטה לעבר תמיכת 20 בר ב-340.38 דולר.",
-        "invalidation": "פריצה איתנה מחוץ לטווח של 340.38 דולר כלפי מטה או מעבר ל-342.96 דולר כלפי מעלה תבטל את תצורת הדשדוש הנוכחית.",
-        "invalidation_price": 340.38,
-        "invalidation_direction": "below",
-        "sanity_check": "",
+        "bottom_line": "אפל נסחרת בדשדוש הדוק סביב 341 דולר תחת ממוצעים נעים יורדים ו-VWAP ב-341.76, כאשר טווח הפקיעה הצפוי בין 337.00 ל-343.00 תומך באסטרטגיות מרווחים (Spreads) תוך שמירה על זהירות מהתנגדות קרובה.",
+        "bull_case": "פריצה והחזקה מעל אזור ההתנגדות ל-20 ברים ב-342.69 דולר בשילוב פעילות קולים ערנית בסטרייק 342.5 יכולות לדחוף את המניה לעבר גבול הטווח העליון ב-343.00 דולר.",
+        "bear_case": "שבירת התמיכה הקרובת ב-340.70 דולר וממוצע 20 יורד יחד עם נפח פוטים משמעותי בסטרייק 340.0 יגררו את המניה לעבר תמיכת המקס-פיין סביב 335.00–337.00 דולר.",
+        "invalidation": "סגירה מעל רמת ההתנגדות של 342.69 דולר תבטל את תרחיש הדשדוש ותאותת על מעבר למומנטום שורי קצר טווח.",
+        "invalidation_price": 342.69,
+        "invalidation_direction": "above",
+        "sanity_check": "אין מתח חריג: מחיר המסחר של 341.00 דולר תואם לחלוטין את ציפיות הדשדוש סביב ממוצעים שטוחים ביום הפקיעה.",
         "model_used": "gemini-flash-lite-latest",
-        "generated_at_utc": "2026-12-23T15:16:24.051861+00:00",
+        "generated_at_utc": "2026-12-23T16:16:45.045881+00:00",
         "_invalidation_broken": false
       },
       "active_paper_trade": {
@@ -5808,8 +5807,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 339.92,
-        "invalidation_above": 343.42,
+        "invalidation_below": 340.29,
+        "invalidation_above": 343.1,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-01-28 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -5823,16 +5822,16 @@
           "2026-12-28",
           "2026-12-30"
         ],
-        "iv_num": 14.4,
+        "iv_num": 11.8,
         "pc": "0.45",
-        "iv": "14.4%",
-        "implied": "±0.6%",
+        "iv": "11.8%",
+        "implied": "±0.4%",
         "maxPain": "$335.00",
         "unusual": [
-          "Call $342.5 (Vol 29,053 / OI 1,279)",
-          "Call $345.0 (Vol 25,377 / OI 1,351)",
-          "Put $340.0 (Vol 24,756 / OI 642)",
-          "Put $337.5 (Vol 11,432 / OI 67)"
+          "Call $342.5 (Vol 33,711 / OI 1,279)",
+          "Call $345.0 (Vol 27,077 / OI 1,351)",
+          "Put $340.0 (Vol 28,676 / OI 642)",
+          "Put $337.5 (Vol 12,112 / OI 67)"
         ],
         "weekly_expirations": [
           {
@@ -5840,124 +5839,124 @@
             "weekday": "יום ד'",
             "days": 0,
             "pc": 0.45,
-            "iv": 14.4,
-            "implied_pct": 0.6,
+            "iv": 11.8,
+            "implied_pct": 0.4,
             "max_pain": 335.0,
             "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$340.00 - $343.50",
+            "ai_confidence": 68,
+            "ai_range": "$337.00 - $343.00",
             "ai_catalysts": [
-              "ביקושים חזקים לאייפון ותחזיות חיוביות לשירותי ה-AI",
-              "יחס Put/Call נמוך של 0.45 התומך ביציבות מחיר"
+              "Max Pain ברמת 335 דולר",
+              "יחס Put/Call של 0.45"
             ],
-            "ai_reasoning": "הציפיות החיוביות לטווח הארוך מושכות את המחיר כלפי מעלה, אך הקרבה לפקיעה המיידית ב-23 בדצמבר מרסנת את התנודתיות סביב אזור ה-Max Pain."
+            "ai_reasoning": "התאמת המניה למדדי מקרו יציבים יחסית ופעילות ערה בחוזים לשנת 2026 מובילים להתכנסות סביב אזור 341 דולר. הנתונים הטכניים והאופציות מצביעים על נטייה להישאר בטווח צר לקראת הפקיעה היום."
           },
           {
             "expiration": "2026-12-24",
             "weekday": "יום ה'",
             "days": 1,
             "pc": 1.16,
-            "iv": 18.6,
+            "iv": 16.1,
             "implied_pct": 0.9,
             "max_pain": 337.5,
-            "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$338.08 – $344.22 (±0.9%)",
+            "bias": "ירידה ודשדוש",
+            "ai_confidence": 60,
+            "ai_range": "$335.00 - $341.00",
             "ai_catalysts": [
-              "ביקושים חזקים לאייפון ותחזיות חיוביות לשירותי ה-AI",
-              "יחס Put/Call נמוך של 0.45 התומך ביציבות מחיר"
+              "עלייה מתונה ב-IV ל-16.1%",
+              "לחץ אינפלציוני המשתקף בתשואות האג\"ח"
             ],
-            "ai_reasoning": "הציפיות החיוביות לטווח הארוך מושכות את המחיר כלפי מעלה, אך הקרבה לפקיעה המיידית ב-23 בדצמבר מרסנת את התנודתיות סביב אזור ה-Max Pain. (מותאם לפקיעת 2026-12-24: טווח אופציות ±0.9%, P/C 1.16)."
+            "ai_reasoning": "לקראת חג המולד, חששות מריבית ומדדי מארו שונים עלולים להפעיל לחץ מכירתי קל על השווקים. נתוני האופציות לתאריך זה מציגים ביצועים שליליים קלים עם דגש על סטייה מעטה כלפי מטה."
           },
           {
             "expiration": "2026-12-28",
             "weekday": "יום ב'",
             "days": 5,
             "pc": 0.42,
-            "iv": 16.3,
-            "implied_pct": 1.4,
+            "iv": 15.0,
+            "implied_pct": 1.3,
             "max_pain": 330.0,
             "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$336.37 – $345.93 (±1.4%)",
+            "ai_confidence": 62,
+            "ai_range": "$333.00 - $342.00",
             "ai_catalysts": [
-              "ביקושים חזקים לאייפון ותחזיות חיוביות לשירותי ה-AI",
-              "יחס Put/Call נמוך של 0.45 התומך ביציבות מחיר"
+              "Max Pain ברמת 330 דולר",
+              "תמיכת משקיעים מוסדיים איתנה"
             ],
-            "ai_reasoning": "הציפיות החיוביות לטווח הארוך מושכות את המחיר כלפי מעלה, אך הקרבה לפקיעה המיידית ב-23 בדצמבר מרסנת את התנודתיות סביב אזור ה-Max Pain. (מותאם לפקיעת 2026-12-28: טווח אופציות ±1.4%, P/C 0.42)."
+            "ai_reasoning": "היסטוריית האחזקות של באפט וביצועי אפל אל מול ה-S&P 500 מספקים רצפה חזקה למניה חרף חששות מאקרו רחבים. בטווח של מספר ימים צפוי דשדוש עם נטייה לשמירת רמות תמיכה."
           },
           {
             "expiration": "2026-12-30",
             "weekday": "יום ד'",
             "days": 7,
             "pc": 1.32,
-            "iv": 19.1,
+            "iv": 18.3,
             "implied_pct": 2.0,
             "max_pain": 330.0,
-            "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$334.33 – $347.97 (±2.0%)",
+            "bias": "ירידה ודשדוש",
+            "ai_confidence": 58,
+            "ai_range": "$330.00 - $340.00",
             "ai_catalysts": [
-              "ביקושים חזקים לאייפון ותחזיות חיוביות לשירותי ה-AI",
-              "יחס Put/Call נמוך של 0.45 התומך ביציבות מחיר"
+              "ע지ות IV לרמה של 18.3%",
+              "זהירות לקראת סוף השנה האזרחית"
             ],
-            "ai_reasoning": "הציפיות החיוביות לטווח הארוך מושכות את המחיר כלפי מעלה, אך הקרבה לפקיעה המיידית ב-23 בדצמבר מרסנת את התנודתיות סביב אזור ה-Max Pain. (מותאם לפקיעת 2026-12-30: טווח אופציות ±2.0%, P/C 1.32)."
+            "ai_reasoning": "התגברות החששות מהעלאות ריבית אפשריות ונתוני אינפלציה חמים עשויים להעיב על הסנטימנט הטכנולוגי הרחב. השפעות אלו מתבטאות בעלייה מסוימת בציפיות התנודתיות לפקיעה זו."
           },
           {
             "expiration": "2026-12-31",
             "weekday": "יום ה'",
             "days": 8,
             "pc": 1.01,
-            "iv": 20.9,
-            "implied_pct": 2.3,
+            "iv": 20.1,
+            "implied_pct": 2.2,
             "max_pain": 340.0,
             "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$333.3 – $349.0 (±2.3%)",
+            "ai_confidence": 63,
+            "ai_range": "$334.00 - $343.00",
             "ai_catalysts": [
-              "ביקושים חזקים לאייפון ותחזיות חיוביות לשירותי ה-AI",
-              "יחס Put/Call נמוך של 0.45 התומך ביציבות מחיר"
+              "Max Pain ב-340 דולר",
+              "חלון ראלי סנטה קלאוס בשווקים"
             ],
-            "ai_reasoning": "הציפיות החיוביות לטווח הארוך מושכות את המחיר כלפי מעלה, אך הקרבה לפקיעה המיידית ב-23 בדצמבר מרסנת את התנודתיות סביב אזור ה-Max Pain. (מותאם לפקיעת 2026-12-31: טווח אופציות ±2.3%, P/C 1.01)."
+            "ai_reasoning": "סיום השנה מלווה בדרך כלל באופטימיות עונתית מאוזנת, למרות רגישות לנתוני מקרו כמו תשואות אג\"ח ל-10 שנים. שילוב הגורמים הללו תומך בהתייצבות המניה קרוב לרמת 340 דולר."
           }
         ],
-        "summary": "פקיעה 2026-12-23: Max Pain ב־$335.00, יחס Put/Call 0.45, תנועה משתמעת ±0.6% | חריגות: Call $342.5 (Vol 29,053 / OI 1,279), Call $345.0 (Vol 25,377 / OI 1,351), Put $340.0 (Vol 24,756 / OI 642), Put $337.5 (Vol 11,432 / OI 67)."
+        "summary": "פקיעה 2026-12-23: Max Pain ב־$335.00, יחס Put/Call 0.45, תנועה משתמעת ±0.4% | חריגות: Call $342.5 (Vol 33,711 / OI 1,279), Call $345.0 (Vol 27,077 / OI 1,351), Put $340.0 (Vol 28,676 / OI 642), Put $337.5 (Vol 12,112 / OI 67)."
       },
       "facts": [
         {
-          "fact": "מה עשוי לדחוף את מניית אפל כלפי מעלה?",
+          "fact": "מאסק: הוספת בוט Grok ל-iMessage קלה מאוד; סוכן הבינה המלאכותית של SpaceX זמין כעת באייפון",
           "sentiment": "חיובי",
           "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=4fa937b2f9bcc95b4ca7b39d76dbfc56106a52f2f52aedcd6ef65818243dca6d",
-          "time": "2026-12-23T13:50:12+00:00"
+          "url": "https://finnhub.io/api/news?id=126b917ff9935b1a72e202a52e6127435fda8212f90fc5d4267c452385b288ab",
+          "time": "2026-12-23T15:33:54+00:00"
         },
         {
-          "fact": "מכירות האייפון ותחזיות הבינה המלאכותית של אפל שומרות על יורקווيل ביעד מחיר של 400 דולר",
+          "fact": "ההימור של באפט על אפל הפך 100,000 דולר ל-1.2 מיליון; האחזקה של ברקשייר עמדה על 76 מיליארד דולר בספירה האחרונה",
           "sentiment": "חיובי",
           "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=ab2b3d4fcf21947658ba4dbd2574c7266924959cd64a29c29b9cbc1ec1be2701",
-          "time": "2026-12-23T13:30:00+00:00"
+          "url": "https://finnhub.io/api/news?id=ecf7ff0c6bbdb3b8a63034b385b366c39c924808951774977cb3836252a149d2",
+          "time": "2026-12-23T15:22:08+00:00"
         },
         {
-          "fact": "מה מניע את התחזית השורית לגבי אפל לקראת 2027?",
-          "sentiment": "חיובי",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=14c659dbf8843d8106178a34226d736132c84725c68de1e7a3a0314b379540c7",
-          "time": "2026-12-23T13:10:14+00:00"
-        },
-        {
-          "fact": "אנתרופיק עולה במסחר המוקדם; שברון ואקסון מוביל יורדות מעט",
+          "fact": "מדד הפחד VIX: מה מדד הפחד של וול סטריט אומר למשקיעים היום",
           "sentiment": "ניטרלי",
           "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=fc8dac43ad800568069148dda2cf275b52ad70f90ca384c0339d8b1ad3f3366c",
-          "time": "2026-12-23T12:56:21+00:00"
+          "url": "https://finnhub.io/api/news?id=87e95ecd19ab6bd661081c3cbcda194b6371a184ba7a8f39b2db14c8f95cffed",
+          "time": "2026-12-23T15:07:42+00:00"
         },
         {
-          "fact": "דירוג מניות 'שבעת המופלאים' הטובות ביותר לקנייה לשנת 2027. הנה המניה במקום השני שלי.",
+          "fact": "מדד S&P 500: מה שמשקיעים צריכים לדעת על רקע החששות הגוברים מהעלת ריבית",
+          "sentiment": "שלילי",
+          "source": "Yahoo",
+          "url": "https://finnhub.io/api/news?id=a8143c509ced1418c609d147e205df348fed2fed705ac54b639b9d9308dcd40c",
+          "time": "2026-12-23T14:59:22+00:00"
+        },
+        {
+          "fact": "MoonPay משיקה כרטיס ויזה המבוסס על מטבע יציב עבור עסקים",
           "sentiment": "חיובי",
           "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=b0f98edf2ad0dd9a4d243f5090a540c47c1de5976baec3cb4fe709c6e6a220de",
-          "time": "2026-12-23T12:34:02+00:00"
+          "url": "https://finnhub.io/api/news?id=88df37ac92895557e9f8d7e502282a8c55c2b42b030522187b9e62fb371c3379",
+          "time": "2026-12-23T14:57:00+00:00"
         },
         {
           "fact": "דיווח SEC 8-K: דיווח 8-K רשמי",
@@ -5980,9 +5979,6 @@
       ],
       "series": {
         "5m": [
-          342.4,
-          342.49,
-          341.55,
           342.28,
           342.38,
           342.36,
@@ -5999,7 +5995,10 @@
           341.45,
           341.42,
           340.73,
-          341.15
+          341.13,
+          341.06,
+          340.97,
+          341.0
         ],
         "1h": [
           344.28,
@@ -6010,7 +6009,7 @@
           341.82,
           341.42,
           341.7,
-          341.6,
+          341.55,
           342.11,
           341.9,
           341.42,
@@ -6021,7 +6020,7 @@
           342.01,
           342.4,
           341.17,
-          341.15
+          341.0
         ],
         "1D": [
           354.07,
@@ -6043,14 +6042,11 @@
           328.73,
           337.76,
           342.01,
-          341.15
+          341.0
         ]
       },
       "series_labels": {
         "5m": [
-          "16:25",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -6067,7 +6063,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -6118,44 +6117,43 @@
     {
       "symbol": "TSLA",
       "name": "Tesla, Inc.",
-      "price": 391.2,
-      "changePct": -0.09,
-      "extPct": 0.0,
-      "extPrice": 391.2,
-      "volRatio": "0.12x",
-      "category": "ירידה ודשדוש",
-      "confidence": 68,
-      "locked_since_utc": "2026-12-23T12:35:01.527997+00:00",
+      "price": 390.58,
+      "changePct": -0.24,
+      "extPct": 0.01,
+      "extPrice": 390.61,
+      "volRatio": "0.09x",
+      "category": "דשדוש",
+      "confidence": 65,
+      "locked_since_utc": "2026-12-23T16:16:57.879183+00:00",
       "support": 385.18,
-      "resistance": 392.0,
-      "target": "$382.00 / $386.00",
-      "rsi": 70.29,
-      "ema20": 389.0922,
-      "vwap": 388.0278,
+      "resistance": 392.39,
+      "target": "$385.00 / $392.50",
+      "rsi": 69.71,
+      "ema20": 389.634,
+      "vwap": 388.4082,
       "earnings_date": "2027-01-27",
       "sector_etf": null,
-      "ema50_daily": 379.31,
+      "ema50_daily": 379.28,
       "probs": {
-        "עלייה": 10,
-        "עלייה ודשדוש": 15,
-        "דשדוש": 20,
-        "ירידה ודשדוש": 35,
-        "ירידה": 15,
-        "תנודתי": 5
+        "עלייה": 15,
+        "עלייה ודשדוש": 20,
+        "דשדוש": 35,
+        "ירידה ודשדוש": 20,
+        "ירידה": 10,
+        "תנודתי": 0
       },
-      "model_used": "quant-only",
-      "reasoning": "המניה נסחרת מתחת לממוצעים הנעים בטווח השעתי ומתחת ל־VWAP, מה שמעיד על לחץ מוכרים קל בתוך היום. מבנה המסחר מצביע על נטייה להמשך דשדוש שלילי עד סיום המסחר. (עומס זמני ב־Gemini: HTTP 503)",
+      "model_used": "gemini-flash-lite-latest",
+      "reasoning": "מחיר המניה נסחר סביב 390.58 דולר עם תנועה יומית מזערית של -0.24% ומתחת לממוצע נע 20 שעתי. המבנה השעתי והתמיכה ב־VWAP מצביעים על התכנסות סביב אזור ה־Max Pain של 392.50 דולר לפקיעה הקרובה.",
       "expiration_forecast": {
         "expiration_date": "2026-12-23",
         "category": "ירידה ודשדוש",
-        "confidence": 65,
-        "expected_range": "$380.00 - $392.50",
+        "confidence": 68,
+        "expected_range": "$385.00 - $395.00",
         "catalysts": [
-          "יחס פוט/קול של 1.38 ותמיכה ב־Max Pain סביב $392.50",
-          "חדשות משפטיות שליליות סביב תביעות Autopilot",
-          "ציפיות אנליסטים למסירות שיא מול חששות מאקרו"
+          "קרבה למוקד ה־Max Pain ב־$392.50",
+          "פעילות אופציות ערנית סביב סטריקים $390 ו־$385"
         ],
-        "reasoning": "למרות שרמת ה־Max Pain ממוקמת ב־$392.50, לחץ המכירות הנובע מהחדשות השליליות והסנטימנט הכללי בשוק טכנולוגיה (QQQ יורד) מכוונים לתנועה מתונה כלפי מטה או דשדוש סביב הרמות הנוכחיות."
+        "reasoning": "לקראת פקיעת האופציות ב־23 בדצמבר 2026, המניה נתמכת בפעילות גבוהה סביב רמות ה־390 וה־385 דולר. החדשות המעורבות סביב נתוני המסירות האפשריים לצד תביעות משפטיות שומרות על איזון ומגבילות את התנועה החדה."
       },
       "trend_brief": {
         "bottom_line": "המגמה הראשונית מציגה ירידה ודשדוש סביב רמת 388.98 דולר תחת לחץ טכני קל ופריצת תמיכה ליומית, תוך שמירה על טווח צר עד לפקיעה.",
@@ -6255,8 +6253,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 383.77,
-        "invalidation_above": 393.41,
+        "invalidation_below": 383.89,
+        "invalidation_above": 393.68,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -6270,16 +6268,16 @@
           "2026-12-28",
           "2026-12-30"
         ],
-        "iv_num": 8.9,
+        "iv_num": 22.3,
         "pc": "1.38",
-        "iv": "8.9%",
+        "iv": "22.3%",
         "implied": "±0.8%",
         "maxPain": "$392.50",
         "unusual": [
-          "Call $390.0 (Vol 78,857 / OI 1,431)",
-          "Call $395.0 (Vol 43,739 / OI 4,782)",
-          "Put $385.0 (Vol 73,214 / OI 5,022)",
-          "Put $387.5 (Vol 41,851 / OI 6,122)"
+          "Call $390.0 (Vol 86,164 / OI 1,431)",
+          "Call $395.0 (Vol 55,171 / OI 4,782)",
+          "Put $385.0 (Vol 77,767 / OI 5,022)",
+          "Put $387.5 (Vol 49,583 / OI 6,122)"
         ],
         "weekly_expirations": [
           {
@@ -6287,93 +6285,88 @@
             "weekday": "יום ד'",
             "days": 0,
             "pc": 1.38,
-            "iv": 8.9,
+            "iv": 22.3,
             "implied_pct": 0.8,
             "max_pain": 392.5,
-            "bias": "ירידה ודשדוש",
-            "ai_confidence": 65,
-            "ai_range": "$380.00 - $392.50",
+            "bias": "דשדוש",
+            "ai_confidence": 68,
+            "ai_range": "$385.00 - $395.00",
             "ai_catalysts": [
-              "יחס פוט/קול של 1.38 ותמיכה ב־Max Pain סביב $392.50",
-              "חדשות משפטיות שליליות סביב תביעות Autopilot",
-              "ציפיות אנליסטים למסירות שיא מול חששות מאקרו"
+              "מוקד Max Pain ב־$392.50",
+              "יחס Put/Call של 1.38"
             ],
-            "ai_reasoning": "למרות שרמת ה־Max Pain ממוקמת ב־$392.50, לחץ המכירות הנובע מהחדשות השליליות והסנטימנט הכללי בשוק טכנולוגיה (QQQ יורד) מכוונים לתנועה מתונה כלפי מטה או דשדוש סביב הרמות הנוכחיות."
+            "ai_reasoning": "התכנסות המחיר סביב רמת ה־390 דולר ביום הפקיעה משקפת את השפעת ה־Max Pain והפעילות הרבה באופציות. החדשות המעורבות על מסירות רכבים ותביעות משפטיות אינן מייצרות מומנטום חד כיווני."
           },
           {
             "expiration": "2026-12-24",
             "weekday": "יום ה'",
             "days": 1,
             "pc": 1.16,
-            "iv": 23.5,
+            "iv": 32.4,
             "implied_pct": 1.7,
             "max_pain": 380.0,
             "bias": "ירידה ודשדוש",
-            "ai_confidence": 65,
-            "ai_range": "$384.55 – $397.85 (±1.7%)",
+            "ai_confidence": 60,
+            "ai_range": "$380.00 - $390.00",
             "ai_catalysts": [
-              "יחס פוט/קול של 1.38 ותמיכה ב־Max Pain סביב $392.50",
-              "חדשות משפטיות שליליות סביב תביעות Autopilot",
-              "ציפיות אנליסטים למסירות שיא מול חששות מאקרו"
+              "Max Pain נמוך יותר ב־$380.00",
+              "עלייה מרומזת בסטיית תקן ל־32.4%"
             ],
-            "ai_reasoning": "למרות שרמת ה־Max Pain ממוקמת ב־$392.50, לחץ המכירות הנובע מהחדשות השליליות והסנטימנט הכללי בשוק טכנולוגיה (QQQ יורד) מכוונים לתנועה מתונה כלפי מטה או דשדוש סביב הרמות הנוכחיות. (מותאם לפקיעת 2026-12-24: טווח אופציות ±1.7%, P/C 1.16)."
+            "ai_reasoning": "המעבר לפקיעת יום ה' מציג ירידה של מוקד ה־Max Pain ל־380 דולר ועלייה בסטיית התקן המשתמעת. לחצים שליליים מצד חדשות משפטיות וסביבת תשואות אג\"ח של 5.02% עשויים להכביד מעט על המסחר."
           },
           {
             "expiration": "2026-12-28",
             "weekday": "יום ב'",
             "days": 5,
             "pc": 0.66,
-            "iv": 22.4,
-            "implied_pct": 2.5,
+            "iv": 27.3,
+            "implied_pct": 2.6,
             "max_pain": 385.0,
-            "bias": "ירידה ודשדוש",
-            "ai_confidence": 65,
-            "ai_range": "$381.42 – $400.98 (±2.5%)",
+            "bias": "דשדוש",
+            "ai_confidence": 62,
+            "ai_range": "$380.00 - $392.00",
             "ai_catalysts": [
-              "יחס פוט/קול של 1.38 ותמיכה ב־Max Pain סביב $392.50",
-              "חדשות משפטיות שליליות סביב תביעות Autopilot",
-              "ציפיות אנליסטים למסירות שיא מול חששות מאקרו"
+              "Max Pain ב־$385.00",
+              "יחס Put/Call נמוך של 0.66"
             ],
-            "ai_reasoning": "למרות שרמת ה־Max Pain ממוקמת ב־$392.50, לחץ המכירות הנובע מהחדשות השליליות והסנטימנט הכללי בשוק טכנולוגיה (QQQ יורד) מכוונים לתנועה מתונה כלפי מטה או דשדוש סביב הרמות הנוכחיות. (מותאם לפקיעת 2026-12-28: טווח אופציות ±2.5%, P/C 0.66)."
+            "ai_reasoning": "התאוששות קלה בציפיות לקראת סוף השנה ותחזיות מסירות חיוביות מצד UBS ודויטשה בנק תומכות בייצוב המחיר. מוקד ה־Max Pain ליום ב' הבא נקבע על 385 דולר עם נטייה לדשדוש."
           },
           {
             "expiration": "2026-12-30",
             "weekday": "יום ד'",
             "days": 7,
             "pc": 0.31,
-            "iv": 29.5,
+            "iv": 33.1,
             "implied_pct": 3.6,
             "max_pain": 387.5,
-            "bias": "ירידה ודשדוש",
-            "ai_confidence": 65,
-            "ai_range": "$377.12 – $405.28 (±3.6%)",
+            "bias": "דשדוש",
+            "ai_confidence": 60,
+            "ai_range": "$380.00 - $395.00",
             "ai_catalysts": [
-              "יחס פוט/קול של 1.38 ותמיכה ב־Max Pain סביב $392.50",
-              "חדשות משפטיות שליליות סביב תביעות Autopilot",
-              "ציפיות אנליסטים למסירות שיא מול חששות מאקרו"
+              "Max Pain ב־$387.50",
+              "תחזיות חיוביות על שנת שיא במסירות"
             ],
-            "ai_reasoning": "למרות שרמת ה־Max Pain ממוקמת ב־$392.50, לחץ המכירות הנובע מהחדשות השליליות והסנטימנט הכללי בשוק טכנולוגיה (QQQ יורד) מכוונים לתנועה מתונה כלפי מטה או דשדוש סביב הרמות הנוכחיות. (מותאם לפקיעת 2026-12-30: טווח אופציות ±3.6%, P/C 0.31)."
+            "ai_reasoning": "המבנה ארוך הטווח לקראת סוף דצמבר נתמך בדיווחים על פוטנציאל לשיא במסירות רכבים ברבעון. מדדי המאקרו ויחס Put/Call נמוך של 0.31 מצביעים על ציפייה להמשך התייצבות."
           },
           {
             "expiration": "2026-12-31",
             "weekday": "יום ה'",
             "days": 8,
             "pc": 0.86,
-            "iv": 32.0,
+            "iv": 35.3,
             "implied_pct": 4.1,
             "max_pain": 380.0,
-            "bias": "ירידה ודשדוש",
-            "ai_confidence": 65,
-            "ai_range": "$375.16 – $407.24 (±4.1%)",
+            "bias": "דשדוש",
+            "ai_confidence": 58,
+            "ai_range": "$375.00 - $390.00",
             "ai_catalysts": [
-              "יחס פוט/קול של 1.38 ותמיכה ב־Max Pain סביב $392.50",
-              "חדשות משפטיות שליליות סביב תביעות Autopilot",
-              "ציפיות אנליסטים למסירות שיא מול חששות מאקרו"
+              "Max Pain ב־$380.00",
+              "סטיית תקן גבוהה של 35.3% לסוף השנה"
             ],
-            "ai_reasoning": "למרות שרמת ה־Max Pain ממוקמת ב־$392.50, לחץ המכירות הנובע מהחדשות השליליות והסנטימנט הכללי בשוק טכנולוגיה (QQQ יורד) מכוונים לתנועה מתונה כלפי מטה או דשדוש סביב הרמות הנוכחיות. (מותאם לפקיעת 2026-12-31: טווח אופציות ±4.1%, P/C 0.86)."
+            "ai_reasoning": "מסחר סוף השנה מאופיין בסטיית תקן גבוהה יותר ובזהירות משקיעים סביב נתוני האינפלציה והשפעות רוחב השוק (SPY ו־QQQ יורדים). מוקד ה־Max Pain לסוף השנה נמצא ב־380 דולר."
           }
         ],
-        "summary": "פקיעה 2026-12-23: Max Pain ב־$392.50, יחס Put/Call 1.38, תנועה משתמעת ±0.8% | חריגות: Call $390.0 (Vol 78,857 / OI 1,431), Call $395.0 (Vol 43,739 / OI 4,782), Put $385.0 (Vol 73,214 / OI 5,022), Put $387.5 (Vol 41,851 / OI 6,122)."
+        "summary": "פקיעה 2026-12-23: Max Pain ב־$392.50, יחס Put/Call 1.38, תנועה משתמעת ±0.8% | חריגות: Call $390.0 (Vol 86,164 / OI 1,431), Call $395.0 (Vol 55,171 / OI 4,782), Put $385.0 (Vol 77,767 / OI 5,022), Put $387.5 (Vol 49,583 / OI 6,122)."
       },
       "facts": [
         {
@@ -6432,9 +6425,6 @@
       ],
       "series": {
         "5m": [
-          391.54,
-          388.14,
-          386.98,
           388.64,
           388.67,
           387.24,
@@ -6451,7 +6441,10 @@
           389.75,
           390.78,
           390.64,
-          391.2
+          391.74,
+          391.62,
+          390.97,
+          390.61
         ],
         "1h": [
           387.15,
@@ -6473,7 +6466,7 @@
           389.61,
           391.54,
           386.98,
-          391.2
+          390.58
         ],
         "1D": [
           384.68,
@@ -6495,14 +6488,11 @@
           376.03,
           393.33,
           391.54,
-          391.2
+          390.58
         ]
       },
       "series_labels": {
         "5m": [
-          "16:25",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -6519,7 +6509,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -6570,23 +6563,23 @@
     {
       "symbol": "MSFT",
       "name": "Microsoft Corporation",
-      "price": 455.93,
-      "changePct": -0.62,
-      "extPct": 0.01,
-      "extPrice": 455.95,
-      "volRatio": "0.44x",
+      "price": 456.2,
+      "changePct": -0.56,
+      "extPct": 0.0,
+      "extPrice": 456.2,
+      "volRatio": "0.13x",
       "category": "ירידה",
       "confidence": 72,
       "locked_since_utc": "2026-12-23T16:02:27.835772+00:00",
       "support": 454.6,
       "resistance": 460.3199,
       "target": "$452.00 / $450.00",
-      "rsi": 34.8,
-      "ema20": 456.7525,
-      "vwap": 456.9836,
+      "rsi": 42.44,
+      "ema20": 456.5974,
+      "vwap": 456.9243,
       "earnings_date": "2027-01-27",
       "sector_etf": "XLK",
-      "ema50_daily": 480.73,
+      "ema50_daily": 480.74,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 10,
@@ -6595,8 +6588,8 @@
         "ירידה": 32,
         "תנודתי": 8
       },
-      "model_used": "gemini-flash-lite-latest",
-      "reasoning": "המניה נסחרת מתחת לממוצעים הנעים בטווח השעתי וה־5 דקות, תוך שבירת אזורי תמיכה קצרי טווח. נתוני המאקרו והזהירות מצד הנהלת החברה סביב אתגרי סייבר ועלויות הבינה המלאכותית מעיבים על הסנטימנט.",
+      "model_used": "quant-only",
+      "reasoning": "המניה נסחרת מתחת לממוצעים הנעים בטווח השעתי וה־5 דקות, תוך שבירת אזורי תמיכה קצרי טווח. נתוני המאקרו והזהירות מצד הנהלת החברה סביב אתגרי סייבר ועלויות הבינה המלאכותית מעיבים על הסנטימנט. (עומס זמני ב־Gemini: HTTP 503)",
       "expiration_forecast": {
         "expiration_date": "2026-12-23",
         "category": "עלייה ודשדוש",
@@ -6706,8 +6699,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 453.63,
-        "invalidation_above": 461.29,
+        "invalidation_below": 453.73,
+        "invalidation_above": 461.19,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -6721,16 +6714,16 @@
           "2026-12-28",
           "2026-12-30"
         ],
-        "iv_num": 18.3,
+        "iv_num": 10.9,
         "pc": "0.57",
-        "iv": "18.3%",
-        "implied": "±0.6%",
+        "iv": "10.9%",
+        "implied": "±0.5%",
         "maxPain": "$450.00",
         "unusual": [
-          "Call $465.0 (Vol 6,217 / OI 1,976)",
-          "Call $460.0 (Vol 5,645 / OI 2,447)",
-          "Put $455.0 (Vol 7,615 / OI 407)",
-          "Put $452.5 (Vol 4,571 / OI 336)"
+          "Call $465.0 (Vol 6,480 / OI 1,976)",
+          "Call $460.0 (Vol 6,454 / OI 2,447)",
+          "Put $455.0 (Vol 8,556 / OI 407)",
+          "Put $452.5 (Vol 4,798 / OI 336)"
         ],
         "weekly_expirations": [
           {
@@ -6738,88 +6731,88 @@
             "weekday": "יום ד'",
             "days": 0,
             "pc": 0.57,
-            "iv": 18.3,
-            "implied_pct": 0.6,
+            "iv": 10.9,
+            "implied_pct": 0.5,
             "max_pain": 450.0,
-            "bias": "דשדוש",
-            "ai_confidence": 68,
+            "bias": "עלייה ודשדוש",
+            "ai_confidence": 65,
             "ai_range": "$450.00 - $460.00",
             "ai_catalysts": [
-              "Max Pain ב־$450.00",
-              "נפח מסחר גבוה באופציות פוט וקול סמוכות"
+              "מחירי Max Pain סביב $450.00",
+              "פעילות אופציות ערה ב־Puts וב־Calls סביב רמות אלו"
             ],
-            "ai_reasoning": "התכנסות המחיר סביב רמות מפתח של אופציות ליום הפקיעה יוצרת לחץ לאיזון סביב אזור $450-$460. נתוני השוק הרחב מצביעים על מסחר זהיר טרם נתוני האינפלציה."
+            "ai_reasoning": "לקראת מועד הפקיעה הקרוב, מחירי האופציות וריכוזי ה־Max Pain מרמזים על התכנסות סביב אזור ה־$450 עד $460. השפעת החדשות סביב איומי סייבר לצד היעדר קנת מגמה חדשה בטווח המיידי תומכים בהתייצבות מוגבלת."
           },
           {
             "expiration": "2026-12-24",
             "weekday": "יום ה'",
             "days": 1,
             "pc": 0.36,
-            "iv": 24.2,
-            "implied_pct": 1.2,
+            "iv": 19.4,
+            "implied_pct": 1.1,
             "max_pain": 445.0,
-            "bias": "דשדוש",
+            "bias": "עלייה ודשדוש",
             "ai_confidence": 65,
-            "ai_range": "$445.00 - $462.00",
+            "ai_range": "$451.18 – $461.22 (±1.1%)",
             "ai_catalysts": [
-              "Max Pain ב־$445.00",
-              "יחס Put/Call נמוך של 0.36"
+              "מחירי Max Pain סביב $450.00",
+              "פעילות אופציות ערה ב־Puts וב־Calls סביב רמות אלו"
             ],
-            "ai_reasoning": "לקראת חג המולד, נפחי המסחר צפויים להתכווץ והתנודתיות תישאר מתונה במסגרת טווח רחב במקצת. מבנה השוק היומי והציפיות המקרו-כלכליות תומכים בשמירה על רמות המחיר הנוכחיות."
+            "ai_reasoning": "לקראת מועד הפקיעה הקרוב, מחירי האופציות וריכוזי ה־Max Pain מרמזים על התכנסות סביב אזור ה־$450 עד $460. השפעת החדשות סביב איומי סייבר לצד היעדר קנת מגמה חדשה בטווח המיידי תומכים בהתייצבות מוגבלת. (מותאם לפקיעת 2026-12-24: טווח אופציות ±1.1%, P/C 0.36)."
           },
           {
             "expiration": "2026-12-28",
             "weekday": "יום ב'",
             "days": 5,
             "pc": 0.63,
-            "iv": 21.1,
+            "iv": 18.1,
             "implied_pct": 1.7,
             "max_pain": 435.0,
-            "bias": "ירידה ודשדוש",
-            "ai_confidence": 60,
-            "ai_range": "$435.00 - $455.00",
+            "bias": "עלייה ודשדוש",
+            "ai_confidence": 65,
+            "ai_range": "$448.44 – $463.96 (±1.7%)",
             "ai_catalysts": [
-              "Max Pain ב־$435.00",
-              "חששות סביב עלויות אבטחת מידע ו-AI"
+              "מחירי Max Pain סביב $450.00",
+              "פעילות אופציות ערה ב־Puts וב־Calls סביב רמות אלו"
             ],
-            "ai_reasoning": "אזהרות מנכ\"ל מיקרוסופט בנוגע ל'מס קבוע' על עסקים באבטחת מידע עשויות להפעיל לחץ שלילי מתמשך. מבנה האופציות לטווח הבינוני נוטה כלפי מטה לעבר רמות ה־Max Pain הנמוכות יותר."
+            "ai_reasoning": "לקראת מועד הפקיעה הקרוב, מחירי האופציות וריכוזי ה־Max Pain מרמזים על התכנסות סביב אזור ה־$450 עד $460. השפעת החדשות סביב איומי סייבר לצד היעדר קנת מגמה חדשה בטווח המיידי תומכים בהתייצבות מוגבלת. (מותאם לפקיעת 2026-12-28: טווח אופציות ±1.7%, P/C 0.63)."
           },
           {
             "expiration": "2026-12-30",
             "weekday": "יום ד'",
             "days": 7,
             "pc": 0.74,
-            "iv": 24.6,
+            "iv": 24.7,
             "implied_pct": 2.8,
             "max_pain": 440.0,
-            "bias": "ירידה ודשדוש",
-            "ai_confidence": 62,
-            "ai_range": "$440.00 - $458.00",
+            "bias": "עלייה ודשדוש",
+            "ai_confidence": 65,
+            "ai_range": "$443.43 – $468.97 (±2.8%)",
             "ai_catalysts": [
-              "Max Pain ב־$440.00",
-              "תשואות אג\"ח ממשלתיות רגישות ברקע"
+              "מחירי Max Pain סביב $450.00",
+              "פעילות אופציות ערה ב־Puts וב־Calls סביב רמות אלו"
             ],
-            "ai_reasoning": "המשך לחץ מכירות פוטנציאלי הנובע מסביבת ריבית ורגישות בנאסד\"ק עשוי לגרור את המניה כלפי מטה לבחינת תמיכות עמוקות יותר. נתוני המקרו והתשואות ממשיכים לשחק תפקיד מרכזי בהערכת השווי."
+            "ai_reasoning": "לקראת מועד הפקיעה הקרוב, מחירי האופציות וריכוזי ה־Max Pain מרמזים על התכנסות סביב אזור ה־$450 עד $460. השפעת החדשות סביב איומי סייבר לצד היעדר קנת מגמה חדשה בטווח המיידי תומכים בהתייצבות מוגבלת. (מותאם לפקיעת 2026-12-30: טווח אופציות ±2.8%, P/C 0.74)."
           },
           {
             "expiration": "2026-12-31",
             "weekday": "יום ה'",
             "days": 8,
             "pc": 0.48,
-            "iv": 27.7,
-            "implied_pct": 3.1,
+            "iv": 25.9,
+            "implied_pct": 3.0,
             "max_pain": 450.0,
-            "bias": "דשדוש",
-            "ai_confidence": 60,
-            "ai_range": "$445.00 - $460.00",
+            "bias": "עלייה ודשדוש",
+            "ai_confidence": 65,
+            "ai_range": "$442.51 – $469.89 (±3.0%)",
             "ai_catalysts": [
-              "Max Pain ב־$450.00",
-              "סגירת מסחר שנתית ופעילות איזון תיקים"
+              "מחירי Max Pain סביב $450.00",
+              "פעילות אופציות ערה ב־Puts וב־Calls סביב רמות אלו"
             ],
-            "ai_reasoning": "לקראת סוף השנה האזרחית, פעילות המוסדיים עשויה לכלול איזוני תיקים שיתמכו בהתכנסות סביב אזור ה־Max Pain של $450. המגמה הכללית תושפע מסנטימנט ענפי הטכנולוגיה ומצב השווקים הרחבים."
+            "ai_reasoning": "לקראת מועד הפקיעה הקרוב, מחירי האופציות וריכוזי ה־Max Pain מרמזים על התכנסות סביב אזור ה־$450 עד $460. השפעת החדשות סביב איומי סייבר לצד היעדר קנת מגמה חדשה בטווח המיידי תומכים בהתייצבות מוגבלת. (מותאם לפקיעת 2026-12-31: טווח אופציות ±3.0%, P/C 0.48)."
           }
         ],
-        "summary": "פקיעה 2026-12-23: Max Pain ב־$450.00, יחס Put/Call 0.57, תנועה משתמעת ±0.6% | חריגות: Call $465.0 (Vol 6,217 / OI 1,976), Call $460.0 (Vol 5,645 / OI 2,447), Put $455.0 (Vol 7,615 / OI 407), Put $452.5 (Vol 4,571 / OI 336)."
+        "summary": "פקיעה 2026-12-23: Max Pain ב־$450.00, יחס Put/Call 0.57, תנועה משתמעת ±0.5% | חריגות: Call $465.0 (Vol 6,480 / OI 1,976), Call $460.0 (Vol 6,454 / OI 2,447), Put $455.0 (Vol 8,556 / OI 407), Put $452.5 (Vol 4,798 / OI 336)."
       },
       "facts": [
         {
@@ -6878,9 +6871,6 @@
       ],
       "series": {
         "5m": [
-          458.59,
-          457.03,
-          457.93,
           460.17,
           459.11,
           458.9,
@@ -6897,7 +6887,10 @@
           456.61,
           456.02,
           455.48,
-          455.95
+          455.94,
+          456.08,
+          456.19,
+          456.2
         ],
         "1h": [
           459.72,
@@ -6919,7 +6912,7 @@
           458.71,
           458.59,
           455.0,
-          455.95
+          456.2
         ],
         "1D": [
           496.13,
@@ -6941,14 +6934,11 @@
           439.2,
           452.15,
           458.76,
-          455.93
+          456.2
         ]
       },
       "series_labels": {
         "5m": [
-          "16:25",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -6965,7 +6955,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -7016,44 +7009,44 @@
     {
       "symbol": "AMD",
       "name": "Advanced Micro Devices, Inc.",
-      "price": 475.27,
-      "changePct": -5.88,
+      "price": 476.52,
+      "changePct": -5.63,
       "extPct": 0.0,
-      "extPrice": 475.27,
-      "volRatio": "0.12x",
+      "extPrice": 476.52,
+      "volRatio": "0.22x",
       "category": "ירידה",
-      "confidence": 75,
+      "confidence": 76,
       "locked_since_utc": "2026-12-23T14:47:11.581759+00:00",
-      "support": 467.3965,
+      "support": 470.23,
       "resistance": 480.0,
-      "target": "$470.00 / $465.00",
-      "rsi": 51.41,
-      "ema20": 474.5605,
-      "vwap": 474.6805,
+      "target": "$470.00 / $466.00",
+      "rsi": 43.53,
+      "ema20": 475.1343,
+      "vwap": 474.7987,
       "earnings_date": "2027-02-02",
       "sector_etf": "SMH",
-      "ema50_daily": 483.74,
+      "ema50_daily": 483.79,
       "probs": {
         "עלייה": 5,
         "עלייה ודשדוש": 5,
         "דשדוש": 10,
-        "ירידה ודשדוש": 15,
+        "ירידה ודשדוש": 14,
         "ירידה": 60,
-        "תנודתי": 5
+        "תנודתי": 6
       },
-      "model_used": "quant-only",
-      "reasoning": "המניה רושמת ירידה יומית חדה של 5.57% על רקע סנטימנט שלילי רחב בסקטոր השבבים ודברי הנשיא על חוק השבבים מול סין. מבנה המסחר השעתי והתמיכה מתחת ל-VWAP תומכים בהמשך לחץ כלפי מטה לעבר רמות ה-Max Pain. (עומס זמני ב־Gemini: HTTP 503)",
+      "model_used": "gemini-flash-lite-latest",
+      "reasoning": "המניה רשמה ירידה יומית חדה של 5.63% ונסחרת בלחץ שלילי על רקע מגמות רוחביות בסקטור השבבים. מבנה השעות האחרונות והאינדיקטורים מצביעים על המשך מומנטום דובי לעבר אזורי התמיכה.",
       "expiration_forecast": {
         "expiration_date": "2026-12-23",
         "category": "דשדוש",
         "confidence": 72,
         "expected_range": "$465.00 - $478.00",
         "catalysts": [
-          "מחיקת ערך במניות שבבי הבינה המלאכותית",
-          "אזהרות רגולטוריות ופוליטיות על חוק השבבים מול סין",
-          "קרבה למועד פקיעה עם מוקדי Max Pain ב-$470"
+          "לחץ מכירות בסקטור השבבים",
+          "קרבה לנקודת ה-Max Pain ב-$470",
+          "מחזור מסחר גבוה באופציות פוט סמוכות"
         ],
-        "reasoning": "לקראת מועד הפקיעה הקרוב ב-23 בדצמבר, המניה מתמודדת עם לחצים מאקרו-כלכליים ורגולטוריים על סקטור השבבים וה-AI. רמת ה-Max Pain המרכזית ב-$470 מהווה מוקד משיכה למחיר המסחר הסופי."
+        "reasoning": "למרות עניין בחוזים השבועיים סביב רמות ה-$470-475, המומנטום השלילי הנוכחי והירידה החדה במחיר המניה מעידים על נטייה להתרכזות סביב אזורי התמיכה הנמוכים יותר עד לפקיעה."
       },
       "trend_brief": {
         "bottom_line": "למרות יומית חדה של 5.88%- שדוחפת את המחיר ל-475.27$, המגמה עד לפקיעה נותרת מתואמת עם דשדוש סביב מוקד ה-Max Pain ב-470$ בהשפעת לחץ בסקטור השבבים. אסטרטגיות מרווחים לטווח קצר נותרות מתאימות עקב שיווי משקל באופציות.",
@@ -7153,8 +7146,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 465.01,
-        "invalidation_above": 482.39,
+        "invalidation_below": 468.11,
+        "invalidation_above": 482.12,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-02-02 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -7168,16 +7161,16 @@
           "2026-12-28",
           "2026-12-30"
         ],
-        "iv_num": 36.5,
+        "iv_num": 19.9,
         "pc": "0.99",
-        "iv": "36.5%",
-        "implied": "±1.2%",
+        "iv": "19.9%",
+        "implied": "±1.1%",
         "maxPain": "$470.00",
         "unusual": [
-          "Call $480.0 (Vol 14,099 / OI 498)",
-          "Call $475.0 (Vol 8,734 / OI 3,825)",
-          "Put $470.0 (Vol 6,127 / OI 1,296)",
-          "Put $475.0 (Vol 4,350 / OI 860)"
+          "Call $480.0 (Vol 14,575 / OI 498)",
+          "Call $475.0 (Vol 8,949 / OI 3,825)",
+          "Put $470.0 (Vol 6,397 / OI 1,296)",
+          "Put $475.0 (Vol 4,643 / OI 860)"
         ],
         "weekly_expirations": [
           {
@@ -7185,129 +7178,124 @@
             "weekday": "יום ד'",
             "days": 0,
             "pc": 0.99,
-            "iv": 36.5,
-            "implied_pct": 1.2,
+            "iv": 19.9,
+            "implied_pct": 1.1,
             "max_pain": 470.0,
-            "bias": "דשדוש",
+            "bias": "ירידה",
             "ai_confidence": 72,
             "ai_range": "$465.00 - $478.00",
             "ai_catalysts": [
-              "מחיקת ערך במניות שבבי הבינה המלאכותית",
-              "אזהרות רגולטוריות ופוליטיות על חוק השבבים מול סין",
-              "קרבה למועד פקיעה עם מוקדי Max Pain ב-$470"
+              "פקיעה קרובה וקרבה ל-Max Pain",
+              "נפח מסחר גבוה בפוטים סמוכים"
             ],
-            "ai_reasoning": "לקראת מועד הפקיעה הקרוב ב-23 בדצמבר, המניה מתמודדת עם לחצים מאקרו-כלכליים ורגולטוריים על סקטור השבבים וה-AI. רמת ה-Max Pain המרכזית ב-$470 מהווה מוקד משיכה למחיר המסחר הסופי."
+            "ai_reasoning": "פקיעה זו מתאפיינת בקרבה רבה לערך ה-Max Pain ב-$470, אך לחץ המכירות היומי של 5.63% והסנטימנט השלילי בסקטור השבבים תומכים בהמשך היחלשות קלה או התבססות מתחת לרמות הפתיחה."
           },
           {
             "expiration": "2026-12-24",
             "weekday": "יום ה'",
             "days": 1,
             "pc": 0.9,
-            "iv": 50.4,
+            "iv": 39.8,
             "implied_pct": 2.5,
             "max_pain": 457.5,
             "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$463.39 – $487.15 (±2.5%)",
+            "ai_confidence": 68,
+            "ai_range": "$455.00 - $470.00",
             "ai_catalysts": [
-              "מחיקת ערך במניות שבבי הבינה המלאכותית",
-              "אזהרות רגולטוריות ופוליטיות על חוק השבבים מול סין",
-              "קרבה למועד פקיעה עם מוקדי Max Pain ב-$470"
+              "רמת תנודתיות משתמעת עולה",
+              "Max Pain נמוך יותר ב-$457.5"
             ],
-            "ai_reasoning": "לקראת מועד הפקיעה הקרוב ב-23 בדצמבר, המניה מתמודדת עם לחצים מאקרו-כלכליים ורגולטוריים על סקטור השבבים וה-AI. רמת ה-Max Pain המרכזית ב-$470 מהווה מוקד משיכה למחיר המסחר הסופי. (מותאם לפקיעת 2026-12-24: טווח אופציות ±2.5%, P/C 0.9)."
+            "ai_reasoning": "לקראת חג המולד, נפח המסחר עשוי להתכווץ והתנודתיות המשתמעת עולה ל-39.8%, מה שמוביל להערכה של התכנסות טווחים ודשדוש סביב רמות נמוכות יותר מהמחיר הנוכחי."
           },
           {
             "expiration": "2026-12-28",
             "weekday": "יום ב'",
             "days": 5,
             "pc": 0.83,
-            "iv": 41.6,
-            "implied_pct": 3.9,
+            "iv": 37.9,
+            "implied_pct": 3.8,
             "max_pain": 465.0,
             "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$456.73 – $493.81 (±3.9%)",
+            "ai_confidence": 65,
+            "ai_range": "$460.00 - $475.00",
             "ai_catalysts": [
-              "מחיקת ערך במניות שבבי הבינה המלאכותית",
-              "אזהרות רגולטוריות ופוליטיות על חוק השבבים מול סין",
-              "קרבה למועד פקיעה עם מוקדי Max Pain ב-$470"
+              "התאוששות פוטנציאלית לאחר ירידות חדות",
+              "יחס Put/Call נמוך יחסית של 0.83"
             ],
-            "ai_reasoning": "לקראת מועד הפקיעה הקרוב ב-23 בדצמבר, המניה מתמודדת עם לחצים מאקרו-כלכליים ורגולטוריים על סקטור השבבים וה-AI. רמת ה-Max Pain המרכזית ב-$470 מהווה מוקד משיכה למחיר המסחר הסופי. (מותאם לפקיעת 2026-12-28: טווח אופציות ±3.9%, P/C 0.83)."
+            "ai_reasoning": "פתיחת השבוע החדש עשויה להביא לניסיונות ייצוב אחרי גל המימושים האחרונות, כאשר יחס ה-PC תומך בציפייה לתנועה הצידית בטווח הבינוני."
           },
           {
             "expiration": "2026-12-30",
             "weekday": "יום ד'",
             "days": 7,
             "pc": 1.97,
-            "iv": 50.8,
-            "implied_pct": 5.8,
+            "iv": 49.7,
+            "implied_pct": 5.4,
             "max_pain": 477.5,
-            "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$447.7 – $502.84 (±5.8%)",
+            "bias": "תנודתי",
+            "ai_confidence": 70,
+            "ai_range": "$450.00 - $485.00",
             "ai_catalysts": [
-              "מחיקת ערך במניות שבבי הבינה המלאכותית",
-              "אזהרות רגולטוריות ופוליטיות על חוק השבבים מול סין",
-              "קרבה למועד פקיעה עם מוקדי Max Pain ב-$470"
+              "עלייה חדה בתנודתיות המשתמעת ל-49.7%",
+              "יחס Put/Call גבוה של 1.97"
             ],
-            "ai_reasoning": "לקראת מועד הפקיעה הקרוב ב-23 בדצמבר, המניה מתמודדת עם לחצים מאקרו-כלכליים ורגולטוריים על סקטור השבבים וה-AI. רמת ה-Max Pain המרכזית ב-$470 מהווה מוקד משיכה למחיר המסחר הסופי. (מותאם לפקיעת 2026-12-30: טווח אופציות ±5.8%, P/C 1.97)."
+            "ai_reasoning": "ריבוי הפוטים ביחס לקולס באופציות אלו לצד תנודתיות משתמעת גבוהה מעידים על אפשרות לתנועות שער חדות לכאן ולכאן לקראת סוף השנה האזרחית."
           },
           {
             "expiration": "2026-12-31",
             "weekday": "יום ה'",
             "days": 8,
             "pc": 0.91,
-            "iv": 52.0,
-            "implied_pct": 6.4,
+            "iv": 49.7,
+            "implied_pct": 6.3,
             "max_pain": 432.5,
-            "bias": "דשדוש",
-            "ai_confidence": 72,
-            "ai_range": "$444.85 – $505.69 (±6.4%)",
+            "bias": "תנודתי",
+            "ai_confidence": 67,
+            "ai_range": "$440.00 - $480.00",
             "ai_catalysts": [
-              "מחיקת ערך במניות שבבי הבינה המלאכותית",
-              "אזהרות רגולטוריות ופוליטיות על חוק השבבים מול סין",
-              "קרבה למועד פקיעה עם מוקדי Max Pain ב-$470"
+              "סגירת שנת המסחר ואירועי מקרו",
+              "Max Pain רחוק ב-$432.5"
             ],
-            "ai_reasoning": "לקראת מועד הפקיעה הקרוב ב-23 בדצמבר, המניה מתמודדת עם לחצים מאקרו-כלכליים ורגולטוריים על סקטור השבבים וה-AI. רמת ה-Max Pain המרכזית ב-$470 מהווה מוקד משיכה למחיר המסחר הסופי. (מותאם לפקיעת 2026-12-31: טווח אופציות ±6.4%, P/C 0.91)."
+            "ai_reasoning": "סוף השנה מלווה באי-ודאות סקטוריאלית, לחצי רגולציה על שבבי AI, ותנודתיות גבוהה שיכולה לייצר פערים משמעותיים ביחס למחיר הנוכחי."
           }
         ],
-        "summary": "פקיעה 2026-12-23: Max Pain ב־$470.00, יחס Put/Call 0.99, תנועה משתמעת ±1.2% | חריגות: Call $480.0 (Vol 14,099 / OI 498), Call $475.0 (Vol 8,734 / OI 3,825), Put $470.0 (Vol 6,127 / OI 1,296), Put $475.0 (Vol 4,350 / OI 860)."
+        "summary": "פקיעה 2026-12-23: Max Pain ב־$470.00, יחס Put/Call 0.99, תנועה משתמעת ±1.1% | חריגות: Call $480.0 (Vol 14,575 / OI 498), Call $475.0 (Vol 8,949 / OI 3,825), Put $470.0 (Vol 6,397 / OI 1,296), Put $475.0 (Vol 4,643 / OI 860)."
       },
       "facts": [
         {
-          "fact": "ההימור של רקספייס על בינה מלאכותית בסך 440 מיליון דולר עשוי להיות כרטיס הקאמבק שלה",
+          "fact": "AMD עשויה להزدכות בגדול גם אם לעולם לא תהפוך לאנבידיה הבאה",
           "sentiment": "חיובי",
           "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=f625d7bee9202288a69742216d174f5773ce3b447716a1bc009ea203fbb97b82",
-          "time": "2026-12-23T13:45:00+00:00"
+          "url": "https://finnhub.io/api/news?id=88256ab681e241054f5ff54684b63038156b0ba2919ca63c203c3eb63bbb6ea9",
+          "time": "2026-12-23T15:33:00+00:00"
         },
         {
-          "fact": "אזהרה לנבידיה: שומר מכנה את עסקי הגיפ' הגיפ' של הגיפ' בשווי 13 מיליארד דולר ניסיון להיות הכוח הדומיננטי היחיד",
-          "sentiment": "שלילי",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=fc7f0b4a8d368ad1031eb02e511402d378fe28707ef8111f7491ea51205490f9",
-          "time": "2026-12-23T13:42:45+00:00"
-        },
-        {
-          "fact": "טראמפ טוען שחוק השבבים מול סין עלול לגרום למניות השבבים \"ליפול באופן משמעותי ביותר\"",
-          "sentiment": "שלילי",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=de442e4b51a423b424cb5a7503cc4a4bbc88b9fd6dd144e96ae47619c3fd555a",
-          "time": "2026-12-23T13:33:15+00:00"
-        },
-        {
-          "fact": "מניות שבבי הבינה מלאכותית איבדו עד מחצית מערכן מאז אוקטובר, לפי מחקר",
-          "sentiment": "שלילי",
-          "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=7109459ab02cfa878b89d0826baf377f7c832e4fa45ee8c9297539cc843afcb3",
-          "time": "2026-12-23T12:35:26+00:00"
-        },
-        {
-          "fact": "האם מניית סופר מיקרו קומפיוטר היא קנייה כרגע?",
+          "fact": "״אני פשוט לא יכול לספק מספיק״: אינטל עלתה ב-52% בשנה. לממש רווחים או לקנות עוד?",
           "sentiment": "ניטרלי",
           "source": "Yahoo",
-          "url": "https://finnhub.io/api/news?id=19a44bcc47feea462ba6512b468aa210b6edd05090da23f0fce2edb2d4ac809c",
-          "time": "2026-12-23T12:20:16+00:00"
+          "url": "https://finnhub.io/api/news?id=8e874bad4e6408e2f9fdf9e4b979f0923d26be6d4ec787b4fd983c90b5bb8eb6",
+          "time": "2026-12-23T15:21:48+00:00"
+        },
+        {
+          "fact": "טראמפ על שבבי אנבידיה לסין: ״תמכרו להם כל דבר אחר״. הבית האסור העביר את המגבלות פה אחד. מי מרוויח?",
+          "sentiment": "ניטרלי",
+          "source": "Yahoo",
+          "url": "https://finnhub.io/api/news?id=b14cf254167616da87d16d8d711732e39f2023b9742d42f63aef0899aca43a5b",
+          "time": "2026-12-23T15:19:01+00:00"
+        },
+        {
+          "fact": "שוק המניות היום: הדאו, S&P 500 והנאסד״ק במוקד המסחר בבוקר",
+          "sentiment": "ניטרלי",
+          "source": "Yahoo",
+          "url": "https://finnhub.io/api/news?id=3cad8789e2930c9fd85cf31148278c561af310667abdcdf485c8113339a981d5",
+          "time": "2026-12-23T15:02:01+00:00"
+        },
+        {
+          "fact": "אנליסט טוען ש-OpenAI פגעה במניות השבבים יותר מהקונגרס. הנה הסיבה ש-AMD עשויה להרוויח",
+          "sentiment": "חיובי",
+          "source": "Yahoo",
+          "url": "https://finnhub.io/api/news?id=54d6b47f8f27b9fe7f0cf1da889a28e209870bdcd79ee0b09e3552ac26feafff",
+          "time": "2026-12-23T14:52:58+00:00"
         },
         {
           "fact": "דיווח SEC 8-K: 8-K",
@@ -7330,9 +7318,6 @@
       ],
       "series": {
         "5m": [
-          469.44,
-          471.46,
-          472.59,
           478.1,
           478.01,
           474.87,
@@ -7349,11 +7334,14 @@
           475.4,
           475.62,
           474.95,
-          475.27
+          476.02,
+          476.33,
+          476.84,
+          476.52
         ],
         "1h": [
           475.0,
-          479.27,
+          479.23,
           471.08,
           469.41,
           466.11,
@@ -7371,7 +7359,7 @@
           468.28,
           469.44,
           474.85,
-          475.27
+          476.52
         ],
         "1D": [
           413.27,
@@ -7393,14 +7381,11 @@
           507.18,
           512.84,
           504.94,
-          475.27
+          476.52
         ]
       },
       "series_labels": {
         "5m": [
-          "16:25",
-          "16:30",
-          "16:35",
           "16:40",
           "16:45",
           "16:50",
@@ -7417,7 +7402,10 @@
           "17:45",
           "17:50",
           "17:55",
-          "18:00"
+          "18:00",
+          "18:05",
+          "18:10",
+          "18:15"
         ],
         "1h": [
           "22/12 15:00",
@@ -7468,83 +7456,73 @@
   ],
   "alerts": [
     {
-      "id": "NBIS_1798041680118",
+      "id": "NBIS_1798042551309",
       "symbol": "NBIS",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $92.0 (Vol 785 / OI 56), Call $101.0 (Vol 735 / OI 156)",
-      "timestamp_utc": "2026-12-23T16:01:20.118532+00:00",
+      "detail": "Call $92.0 (Vol 933 / OI 56), Call $101.0 (Vol 737 / OI 156)",
+      "timestamp_utc": "2026-12-23T16:15:51.309042+00:00",
       "read": false
     },
     {
-      "id": "BE_1798041702358",
+      "id": "BE_1798042580422",
       "symbol": "BE",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $212.5 (Vol 716 / OI 186), Put $210.0 (Vol 1,723 / OI 349), Put $205.0 (Vol 901 / OI 169)",
-      "timestamp_utc": "2026-12-23T16:01:42.358165+00:00",
+      "detail": "Call $212.5 (Vol 743 / OI 186), Put $210.0 (Vol 1,832 / OI 349), Put $205.0 (Vol 927 / OI 169)",
+      "timestamp_utc": "2026-12-23T16:16:20.422830+00:00",
       "read": false
     },
     {
-      "id": "NVDA_1798041709119",
+      "id": "NVDA_1798042591132",
       "symbol": "NVDA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $136.0 (Vol 82,837 / OI 11,557), Call $137.0 (Vol 67,393 / OI 7,227), Put $135.0 (Vol 61,595 / OI 13,961), Put $134.0 (Vol 53,507 / OI 8,692)",
-      "timestamp_utc": "2026-12-23T16:01:49.119141+00:00",
+      "detail": "Call $136.0 (Vol 93,258 / OI 11,557), Call $137.0 (Vol 71,577 / OI 7,227), Put $135.0 (Vol 68,456 / OI 13,961), Put $134.0 (Vol 56,367 / OI 8,692)",
+      "timestamp_utc": "2026-12-23T16:16:31.132961+00:00",
       "read": false
     },
     {
-      "id": "AAPL_1798041716302",
+      "id": "AAPL_1798042607367",
       "symbol": "AAPL",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $342.5 (Vol 29,053 / OI 1,279), Call $345.0 (Vol 25,377 / OI 1,351), Put $340.0 (Vol 24,756 / OI 642), Put $337.5 (Vol 11,432 / OI 67)",
-      "timestamp_utc": "2026-12-23T16:01:56.302380+00:00",
+      "detail": "Call $342.5 (Vol 33,711 / OI 1,279), Call $345.0 (Vol 27,077 / OI 1,351), Put $340.0 (Vol 28,676 / OI 642), Put $337.5 (Vol 12,112 / OI 67)",
+      "timestamp_utc": "2026-12-23T16:16:47.367263+00:00",
       "read": false
     },
     {
-      "id": "TSLA_1798041724297",
+      "id": "TSLA_1798042617883",
       "symbol": "TSLA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $390.0 (Vol 78,857 / OI 1,431), Call $395.0 (Vol 43,739 / OI 4,782), Put $385.0 (Vol 73,214 / OI 5,022), Put $387.5 (Vol 41,851 / OI 6,122)",
-      "timestamp_utc": "2026-12-23T16:02:04.297947+00:00",
+      "detail": "Call $390.0 (Vol 86,164 / OI 1,431), Call $395.0 (Vol 55,171 / OI 4,782), Put $385.0 (Vol 77,767 / OI 5,022), Put $387.5 (Vol 49,583 / OI 6,122)",
+      "timestamp_utc": "2026-12-23T16:16:57.883392+00:00",
       "read": false
     },
     {
-      "id": "TSLA_1798041724297",
-      "symbol": "TSLA",
-      "type": "breakout",
-      "severity": "high",
-      "title": "טריגר כמותי: rsi_overbought",
-      "detail": "TSLA במחיר $391.2 | יחס נפח 0.12x",
-      "timestamp_utc": "2026-12-23T16:02:04.297962+00:00",
-      "read": false
-    },
-    {
-      "id": "MSFT_1798041747840",
+      "id": "MSFT_1798042622674",
       "symbol": "MSFT",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $465.0 (Vol 6,217 / OI 1,976), Call $460.0 (Vol 5,645 / OI 2,447), Put $455.0 (Vol 7,615 / OI 407), Put $452.5 (Vol 4,571 / OI 336)",
-      "timestamp_utc": "2026-12-23T16:02:27.840512+00:00",
+      "detail": "Call $465.0 (Vol 6,480 / OI 1,976), Call $460.0 (Vol 6,454 / OI 2,447), Put $455.0 (Vol 8,556 / OI 407), Put $452.5 (Vol 4,798 / OI 336)",
+      "timestamp_utc": "2026-12-23T16:17:02.674016+00:00",
       "read": false
     },
     {
-      "id": "AMD_1798041772466",
+      "id": "AMD_1798042637782",
       "symbol": "AMD",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $480.0 (Vol 14,099 / OI 498), Call $475.0 (Vol 8,734 / OI 3,825), Put $470.0 (Vol 6,127 / OI 1,296), Put $475.0 (Vol 4,350 / OI 860)",
-      "timestamp_utc": "2026-12-23T16:02:52.466852+00:00",
+      "detail": "Call $480.0 (Vol 14,575 / OI 498), Call $475.0 (Vol 8,949 / OI 3,825), Put $470.0 (Vol 6,397 / OI 1,296), Put $475.0 (Vol 4,643 / OI 860)",
+      "timestamp_utc": "2026-12-23T16:17:17.782175+00:00",
       "read": false
     }
   ]
