@@ -2,7 +2,7 @@
   "options_entry": {
     "mode": "FREE",
     "provider_label": "Free Engine (Finnhub + Black-Scholes)",
-    "generated_at_utc": "2026-12-30T21:31:30.415370+00:00",
+    "generated_at_utc": "2026-12-30T21:46:18.268211+00:00",
     "items": [
       {
         "symbol": "NBIS",
@@ -20,11 +20,11 @@
         "theta": -0.46,
         "vwap": 89.18,
         "vol_ratio": 1.0,
-        "entry_score": 4,
+        "entry_score": 3,
         "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · RSI מאוזן (48) · מרווח Bid-Ask רחב",
+        "momentum_note": "ממתין לחציית VWAP · מרווח Bid-Ask רחב",
         "ai_summary_he": "המתן לתזמון: סטרייק $90.0 לפקיעת 2026-12-31 במחיר Limit סביב $0.70.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$87.675."
+        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$87.73."
       },
       {
         "symbol": "BE",
@@ -42,9 +42,9 @@
         "theta": -1.005,
         "vwap": 209.53,
         "vol_ratio": 1.0,
-        "entry_score": 3,
+        "entry_score": 4,
         "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · מרווח Bid-Ask רחב",
+        "momentum_note": "ממתין לחציית VWAP · RSI מאוזן (56) · מרווח Bid-Ask רחב",
         "ai_summary_he": "המתן לתזמון: סטרייק $207.5 לפקיעת 2026-12-31 במחיר Limit סביב $1.71.",
         "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מעל $210.6."
       },
@@ -64,9 +64,9 @@
         "theta": -0.399,
         "vwap": 136.98,
         "vol_ratio": 1.0,
-        "entry_score": 5,
+        "entry_score": 4,
         "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · RSI מאוזן (54)",
+        "momentum_note": "ממתין לחציית VWAP",
         "ai_summary_he": "המתן לתזמון: סטרייק $138.0 לפקיעת 2026-12-31 במחיר Limit סביב $0.63.",
         "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$135.62."
       },
@@ -130,11 +130,11 @@
         "theta": -0.849,
         "vwap": 462.31,
         "vol_ratio": 1.0,
-        "entry_score": 3,
+        "entry_score": 4,
         "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · RSI קיצוני (72)",
+        "momentum_note": "ממתין לחציית VWAP",
         "ai_summary_he": "המתן לתזמון: סטרייק $465.0 לפקיעת 2026-12-31 במחיר Limit סביב $1.29.",
-        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$458.74."
+        "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$458.92."
       },
       {
         "symbol": "AMD",
@@ -144,23 +144,23 @@
         "expiration": "2026-12-31",
         "days_out": 1,
         "strike": 477.5,
-        "limit_price": 3.22,
-        "fair_price": 2.34,
-        "spread_pct": 12.7,
-        "delta": 0.341,
-        "gamma": 0.0352,
-        "theta": -1.932,
+        "limit_price": 3.37,
+        "fair_price": 2.51,
+        "spread_pct": 17.9,
+        "delta": 0.348,
+        "gamma": 0.034,
+        "theta": -2.031,
         "vwap": 477.32,
         "vol_ratio": 1.0,
-        "entry_score": 4,
+        "entry_score": 3,
         "signal": "המתן לתזמון",
-        "momentum_note": "ממתין לחציית VWAP · RSI מאוזן (46) · מרווח Bid-Ask רחב",
-        "ai_summary_he": "המתן לתזמון: סטרייק $477.5 לפקיעת 2026-12-31 במחיר Limit סביב $3.22.",
+        "momentum_note": "ממתין לחציית VWAP · מרווח Bid-Ask רחב",
+        "ai_summary_he": "המתן לתזמון: סטרייק $477.5 לפקיעת 2026-12-31 במחיר Limit סביב $3.37.",
         "ai_exit_plan_he": "יעד מימוש 50%-60% מהרווח; יציאה אם המחיר שובר מתחת ל-$470.5."
       }
     ]
   },
-  "generated_at_utc": "2026-12-30T21:31:30.415382+00:00",
+  "generated_at_utc": "2026-12-30T21:46:18.268231+00:00",
   "session_policy": "after_hours",
   "token_usage": {
     "date": "2026-12-30",
@@ -5048,13 +5048,13 @@
     "XLV": -0.56
   },
   "scheduler_logs": [
-    "[21:31] NBIS: מחיר $88.2 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[21:31] BE: מחיר $210.36 | הפעלת Gemini (critical_trigger:rsi_overbought)",
-    "[21:31] NVDA: מחיר $136.67 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[21:31] AAPL: מחיר $339.98 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
-    "[21:31] TSLA: מחיר $387.54 | הפעלת Gemini (critical_trigger:rsi_overbought)",
-    "[21:31] MSFT: מחיר $462.17 | הפעלת Gemini (critical_trigger:rsi_overbought)",
-    "[21:31] AMD: מחיר $473.05 | הפעלת Gemini (scheduled_checkpoint_with_delta)"
+    "[21:45] NBIS: מחיר $88.2 | הפעלת Gemini (critical_trigger:rsi_oversold)",
+    "[21:45] BE: מחיר $210.36 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[21:45] NVDA: מחיר $136.67 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[21:46] AAPL: מחיר $339.98 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[21:46] TSLA: מחיר $387.54 | הפעלת Gemini (critical_trigger:rsi_overbought)",
+    "[21:46] MSFT: מחיר $462.17 | הפעלת Gemini (scheduled_checkpoint_with_delta)",
+    "[21:46] AMD: מחיר $473.05 | הפעלת Gemini (scheduled_checkpoint_with_delta)"
   ],
   "next_fomc": {
     "date": "2027-01-27",
@@ -5092,17 +5092,17 @@
       "name": "Nebius Group N.V.",
       "price": 88.2,
       "changePct": -3.19,
-      "extPct": -0.01,
-      "extPrice": 88.19,
+      "extPct": -0.06,
+      "extPrice": 88.15,
       "volRatio": "0.0x",
       "category": "ירידה",
       "confidence": 75,
       "locked_since_utc": "2026-12-30T18:46:14.412499+00:00",
-      "support": 87.675,
+      "support": 87.73,
       "resistance": 88.93,
       "target": "$86.00 / $84.50",
-      "rsi": 48.47,
-      "ema20": 88.2158,
+      "rsi": 21.59,
+      "ema20": 88.1986,
       "vwap": 89.177,
       "earnings_date": "2027-02-11",
       "sector_etf": "XLK",
@@ -5224,14 +5224,15 @@
         }
       ],
       "risk_manager": {
-        "risk_score": 32,
-        "risk_level": "נמוך",
-        "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 87.44,
-        "invalidation_above": 89.16,
+        "risk_score": 42,
+        "risk_level": "בינוני",
+        "recommended_max_risk": "עד 2% מהתיק",
+        "invalidation_below": 87.55,
+        "invalidation_above": 89.11,
         "warnings": [
           "IV מוגבר (60.1%) — יש להרחיק את נקודת ה-Breakeven.",
-          "מועד דוח רבעוני קרוב: 2027-02-11 — הימנע מספרד צמוד לפני דוח."
+          "מועד דוח רבעוני קרוב: 2027-02-11 — הימנע מספרד צמוד לפני דוח.",
+          "RSI (21.59) במכירת יתר — סיכון לתיקון חד כלפי מעלה (Short Squeeze)."
         ]
       },
       "event_risk": null,
@@ -5351,9 +5352,6 @@
       ],
       "series": {
         "5m": [
-          88.17,
-          88.01,
-          87.86,
           88.01,
           88.28,
           88.24,
@@ -5370,7 +5368,10 @@
           88.1,
           88.15,
           88.2,
-          88.19
+          88.18,
+          88.2,
+          88.11,
+          88.15
         ],
         "1h": [
           90.68,
@@ -5392,7 +5393,7 @@
           87.6,
           88.36,
           88.18,
-          88.19
+          88.15
         ],
         "1D": [
           102.32,
@@ -5419,9 +5420,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:55",
-          "22:00",
-          "22:05",
           "22:10",
           "22:15",
           "22:20",
@@ -5438,7 +5436,10 @@
           "23:15",
           "23:20",
           "23:25",
-          "23:30"
+          "23:30",
+          "23:35",
+          "23:40",
+          "23:45"
         ],
         "1h": [
           "29/12 20:30",
@@ -5491,8 +5492,8 @@
       "name": "Bloom Energy Corporation",
       "price": 210.36,
       "changePct": 0.89,
-      "extPct": -0.19,
-      "extPrice": 209.95,
+      "extPct": -0.38,
+      "extPrice": 209.56,
       "volRatio": "0.0x",
       "category": "ירידה ודשדוש",
       "confidence": 74,
@@ -5500,8 +5501,8 @@
       "support": 207.17,
       "resistance": 210.6,
       "target": "$205.00 / $202.40",
-      "rsi": 76.05,
-      "ema20": 209.2781,
+      "rsi": 56.31,
+      "ema20": 209.4151,
       "vwap": 209.5283,
       "earnings_date": "2027-02-04",
       "sector_etf": null,
@@ -5602,15 +5603,14 @@
         }
       ],
       "risk_manager": {
-        "risk_score": 42,
-        "risk_level": "בינוני",
-        "recommended_max_risk": "עד 2% מהתיק",
-        "invalidation_below": 206.5,
-        "invalidation_above": 211.27,
+        "risk_score": 32,
+        "risk_level": "נמוך",
+        "recommended_max_risk": "עד 2%–3% מהתיק",
+        "invalidation_below": 206.63,
+        "invalidation_above": 211.14,
         "warnings": [
           "IV מוגבר (55.1%) — יש להרחיק את נקודת ה-Breakeven.",
-          "מועד דוח רבעוני קרוב: 2027-02-04 — הימנע מספרד צמוד לפני דוח.",
-          "RSI (76.05) בקניית יתר — סיכון למימוש מהיר."
+          "מועד דוח רבעוני קרוב: 2027-02-04 — הימנע מספרד צמוד לפני דוח."
         ]
       },
       "event_risk": null,
@@ -5728,9 +5728,6 @@
       ],
       "series": {
         "5m": [
-          208.16,
-          208.48,
-          207.63,
           207.65,
           207.29,
           207.98,
@@ -5747,7 +5744,10 @@
           209.92,
           209.94,
           209.69,
-          209.95
+          209.95,
+          209.94,
+          209.96,
+          209.56
         ],
         "1h": [
           209.9,
@@ -5769,7 +5769,7 @@
           207.36,
           208.88,
           210.39,
-          209.95
+          209.56
         ],
         "1D": [
           225.79,
@@ -5796,9 +5796,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:50",
-          "21:55",
-          "22:00",
           "22:05",
           "22:10",
           "22:15",
@@ -5815,7 +5812,10 @@
           "23:10",
           "23:15",
           "23:20",
-          "23:25"
+          "23:25",
+          "23:30",
+          "23:35",
+          "23:40"
         ],
         "1h": [
           "29/12 20:30",
@@ -5868,8 +5868,8 @@
       "name": "NVIDIA Corporation",
       "price": 136.67,
       "changePct": -2.46,
-      "extPct": -0.17,
-      "extPrice": 136.44,
+      "extPct": -0.41,
+      "extPrice": 136.11,
       "volRatio": "0.0x",
       "category": "ירידה ודשדוש",
       "confidence": 74,
@@ -5877,8 +5877,8 @@
       "support": 135.62,
       "resistance": 136.99,
       "target": "$135.00 / $136.00",
-      "rsi": 54.0,
-      "ema20": 136.3741,
+      "rsi": 31.68,
+      "ema20": 136.3326,
       "vwap": 136.9831,
       "earnings_date": "2027-02-24",
       "sector_etf": "SMH",
@@ -5963,8 +5963,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 135.32,
-        "invalidation_above": 137.29,
+        "invalidation_below": 135.33,
+        "invalidation_above": 137.28,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-02-24 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -5984,7 +5984,7 @@
         "implied": "±0.3%",
         "maxPain": "$140.00",
         "unusual": [
-          "Call $138.0 (Vol 251,450 / OI 3,266)",
+          "Call $138.0 (Vol 251,475 / OI 3,266)",
           "Call $137.0 (Vol 246,620 / OI 1,436)",
           "Put $136.0 (Vol 255,769 / OI 8,505)",
           "Put $137.0 (Vol 219,507 / OI 6,499)"
@@ -6081,7 +6081,7 @@
             "ai_reasoning": "לקראת פקיעת האופציות הקרובה, הלחץ מהחדשות השליליות והמסחר מתחת לממוצעים היומיים מצביעים על נטייה לדשדוש שלילי סביב רמות התמיכה הנמוכות, למרות משיכה תיאורטית של ה-Max Pain כלפי מעלה. (מותאם לפקיעת 2027-01-08: טווח אופציות ±6.2%, P/C 0.75)."
           }
         ],
-        "summary": "פקיעה 2026-12-30: Max Pain ב־$140.00, יחס Put/Call 0.65, תנועה משתמעת ±0.3% | חריגות: Call $138.0 (Vol 251,450 / OI 3,266), Call $137.0 (Vol 246,620 / OI 1,436), Put $136.0 (Vol 255,769 / OI 8,505), Put $137.0 (Vol 219,507 / OI 6,499)."
+        "summary": "פקיעה 2026-12-30: Max Pain ב־$140.00, יחס Put/Call 0.65, תנועה משתמעת ±0.3% | חריגות: Call $138.0 (Vol 251,475 / OI 3,266), Call $137.0 (Vol 246,620 / OI 1,436), Put $136.0 (Vol 255,769 / OI 8,505), Put $137.0 (Vol 219,507 / OI 6,499)."
       },
       "facts": [
         {
@@ -6140,9 +6140,6 @@
       ],
       "series": {
         "5m": [
-          136.02,
-          135.85,
-          135.79,
           135.9,
           136.12,
           136.34,
@@ -6159,7 +6156,10 @@
           136.47,
           136.48,
           136.45,
-          136.44
+          136.44,
+          136.39,
+          136.17,
+          136.11
         ],
         "1h": [
           139.53,
@@ -6181,7 +6181,7 @@
           135.51,
           136.28,
           136.57,
-          136.44
+          136.11
         ],
         "1D": [
           151.72,
@@ -6208,9 +6208,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:55",
-          "22:00",
-          "22:05",
           "22:10",
           "22:15",
           "22:20",
@@ -6227,7 +6224,10 @@
           "23:15",
           "23:20",
           "23:25",
-          "23:30"
+          "23:30",
+          "23:35",
+          "23:40",
+          "23:45"
         ],
         "1h": [
           "29/12 20:30",
@@ -6280,7 +6280,7 @@
       "name": "Apple Inc.",
       "price": 339.98,
       "changePct": -1.0,
-      "extPct": 0.0,
+      "extPct": -0.0,
       "extPrice": 339.98,
       "volRatio": "0.0x",
       "category": "ירידה ודשדוש",
@@ -6289,8 +6289,8 @@
       "support": 338.52,
       "resistance": 340.59,
       "target": "$337.00 / $335.50",
-      "rsi": 69.16,
-      "ema20": 339.6,
+      "rsi": 68.05,
+      "ema20": 339.6886,
       "vwap": 340.1595,
       "earnings_date": "2027-01-28",
       "sector_etf": "XLK",
@@ -6394,8 +6394,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 338.1,
-        "invalidation_above": 341.01,
+        "invalidation_below": 338.15,
+        "invalidation_above": 340.96,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-01-28 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -6566,9 +6566,6 @@
       ],
       "series": {
         "5m": [
-          338.69,
-          338.72,
-          338.73,
           338.68,
           338.91,
           339.19,
@@ -6585,6 +6582,9 @@
           340.03,
           340.11,
           339.98,
+          339.98,
+          339.92,
+          339.92,
           339.98
         ],
         "1h": [
@@ -6634,9 +6634,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:55",
-          "22:00",
-          "22:05",
           "22:10",
           "22:15",
           "22:20",
@@ -6653,7 +6650,10 @@
           "23:15",
           "23:20",
           "23:25",
-          "23:30"
+          "23:30",
+          "23:35",
+          "23:40",
+          "23:45"
         ],
         "1h": [
           "29/12 20:30",
@@ -6706,8 +6706,8 @@
       "name": "Tesla, Inc.",
       "price": 387.54,
       "changePct": 0.86,
-      "extPct": -0.02,
-      "extPrice": 387.47,
+      "extPct": -0.07,
+      "extPrice": 387.25,
       "volRatio": "0.0x",
       "category": "ירידה ודשדוש",
       "confidence": 68,
@@ -6715,8 +6715,8 @@
       "support": 383.64,
       "resistance": 388.35,
       "target": "$380.00 / $383.00",
-      "rsi": 72.38,
-      "ema20": 386.4404,
+      "rsi": 70.25,
+      "ema20": 386.6693,
       "vwap": 386.1829,
       "earnings_date": "2027-01-27",
       "sector_etf": null,
@@ -6817,14 +6817,13 @@
         }
       ],
       "risk_manager": {
-        "risk_score": 30,
+        "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 383.07,
-        "invalidation_above": 388.92,
+        "invalidation_below": 383.18,
+        "invalidation_above": 388.81,
         "warnings": [
-          "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח.",
-          "RSI (72.38) בקניית יתר — סיכון למימוש מהיר."
+          "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
         ]
       },
       "event_risk": null,
@@ -6887,7 +6886,7 @@
             "weekday": "יום ב'",
             "days": 5,
             "pc": 0.87,
-            "iv": 32.2,
+            "iv": 34.0,
             "implied_pct": 3.3,
             "max_pain": 385.0,
             "bias": "ירידה ודשדוש",
@@ -6993,9 +6992,6 @@
       ],
       "series": {
         "5m": [
-          385.0,
-          384.28,
-          384.0,
           384.13,
           385.85,
           386.15,
@@ -7012,7 +7008,10 @@
           387.3,
           387.59,
           387.56,
-          387.47
+          387.55,
+          387.41,
+          387.26,
+          387.25
         ],
         "1h": [
           383.33,
@@ -7034,7 +7033,7 @@
           382.52,
           385.79,
           387.41,
-          387.47
+          387.25
         ],
         "1D": [
           424.59,
@@ -7061,9 +7060,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:55",
-          "22:00",
-          "22:05",
           "22:10",
           "22:15",
           "22:20",
@@ -7080,7 +7076,10 @@
           "23:15",
           "23:20",
           "23:25",
-          "23:30"
+          "23:30",
+          "23:35",
+          "23:40",
+          "23:45"
         ],
         "1h": [
           "29/12 20:30",
@@ -7133,17 +7132,17 @@
       "name": "Microsoft Corporation",
       "price": 462.17,
       "changePct": 0.07,
-      "extPct": -0.06,
-      "extPrice": 461.88,
+      "extPct": -0.08,
+      "extPrice": 461.8,
       "volRatio": "0.0x",
       "category": "דשדוש",
       "confidence": 65,
       "locked_since_utc": "2026-12-30T16:46:56.322422+00:00",
-      "support": 458.74,
+      "support": 458.92,
       "resistance": 463.97,
       "target": "$459.50 / $461.50",
-      "rsi": 72.11,
-      "ema20": 460.9129,
+      "rsi": 68.55,
+      "ema20": 461.1317,
       "vwap": 462.3144,
       "earnings_date": "2027-01-27",
       "sector_etf": "XLK",
@@ -7244,14 +7243,13 @@
         }
       ],
       "risk_manager": {
-        "risk_score": 30,
+        "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 457.8,
-        "invalidation_above": 464.91,
+        "invalidation_below": 458.12,
+        "invalidation_above": 464.77,
         "warnings": [
-          "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח.",
-          "RSI (72.11) בקניית יתר — סיכון למימוש מהיר."
+          "מועד דוח רבעוני קרוב: 2027-01-27 — הימנע מספרד צמוד לפני דוח."
         ]
       },
       "event_risk": null,
@@ -7420,9 +7418,6 @@
       ],
       "series": {
         "5m": [
-          459.76,
-          459.6,
-          459.43,
           459.16,
           459.44,
           459.85,
@@ -7439,7 +7434,10 @@
           461.09,
           461.06,
           461.59,
-          461.88
+          461.88,
+          461.7,
+          461.76,
+          461.8
         ],
         "1h": [
           460.6,
@@ -7461,7 +7459,7 @@
           458.57,
           460.01,
           461.76,
-          461.88
+          461.8
         ],
         "1D": [
           476.54,
@@ -7488,9 +7486,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:50",
-          "21:55",
-          "22:00",
           "22:05",
           "22:10",
           "22:15",
@@ -7507,7 +7502,10 @@
           "23:10",
           "23:15",
           "23:20",
-          "23:25"
+          "23:25",
+          "23:30",
+          "23:35",
+          "23:40"
         ],
         "1h": [
           "29/12 20:30",
@@ -7560,8 +7558,8 @@
       "name": "Advanced Micro Devices, Inc.",
       "price": 473.05,
       "changePct": -0.82,
-      "extPct": -0.06,
-      "extPrice": 472.79,
+      "extPct": -0.17,
+      "extPrice": 472.25,
       "volRatio": "0.0x",
       "category": "ירידה ודשדוש",
       "confidence": 72,
@@ -7569,8 +7567,8 @@
       "support": 470.5,
       "resistance": 476.09,
       "target": "$469.00 / $472.00",
-      "rsi": 46.5,
-      "ema20": 472.8514,
+      "rsi": 32.07,
+      "ema20": 472.7307,
       "vwap": 477.3214,
       "earnings_date": "2027-02-02",
       "sector_etf": "SMH",
@@ -7654,8 +7652,8 @@
         "risk_score": 20,
         "risk_level": "נמוך",
         "recommended_max_risk": "עד 2%–3% מהתיק",
-        "invalidation_below": 469.34,
-        "invalidation_above": 477.25,
+        "invalidation_below": 469.56,
+        "invalidation_above": 477.03,
         "warnings": [
           "מועד דוח רבעוני קרוב: 2027-02-02 — הימנע מספרד צמוד לפני דוח."
         ]
@@ -7826,9 +7824,6 @@
       ],
       "series": {
         "5m": [
-          472.35,
-          471.46,
-          471.08,
           471.25,
           472.74,
           473.27,
@@ -7845,7 +7840,10 @@
           472.6,
           472.88,
           472.66,
-          472.79
+          472.89,
+          472.61,
+          472.25,
+          472.25
         ],
         "1h": [
           475.74,
@@ -7867,7 +7865,7 @@
           470.25,
           473.22,
           472.25,
-          472.79
+          472.25
         ],
         "1D": [
           457.75,
@@ -7894,9 +7892,6 @@
       },
       "series_labels": {
         "5m": [
-          "21:55",
-          "22:00",
-          "22:05",
           "22:10",
           "22:15",
           "22:20",
@@ -7913,7 +7908,10 @@
           "23:15",
           "23:20",
           "23:25",
-          "23:30"
+          "23:30",
+          "23:35",
+          "23:40",
+          "23:45"
         ],
         "1h": [
           "29/12 20:30",
@@ -7964,103 +7962,93 @@
   ],
   "alerts": [
     {
-      "id": "NBIS_1798666264251",
+      "id": "NBIS_1798667149996",
       "symbol": "NBIS",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $90.0 (Vol 2,005 / OI 520), Call $92.0 (Vol 1,463 / OI 127), Put $95.0 (Vol 6,700 / OI 2,209), Put $86.0 (Vol 1,093 / OI 439)",
-      "timestamp_utc": "2026-12-30T21:31:04.251268+00:00",
+      "timestamp_utc": "2026-12-30T21:45:49.996265+00:00",
       "read": false
     },
     {
-      "id": "BE_1798666267971",
+      "id": "NBIS_1798667149996",
+      "symbol": "NBIS",
+      "type": "breakout",
+      "severity": "high",
+      "title": "טריגר כמותי: rsi_oversold",
+      "detail": "NBIS במחיר $88.2 | יחס נפח 0.0x",
+      "timestamp_utc": "2026-12-30T21:45:49.996271+00:00",
+      "read": false
+    },
+    {
+      "id": "BE_1798667154204",
       "symbol": "BE",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $215.0 (Vol 3,233 / OI 1,472), Call $210.0 (Vol 2,460 / OI 984), Put $210.0 (Vol 1,517 / OI 584), Put $160.0 (Vol 1,411 / OI 369)",
-      "timestamp_utc": "2026-12-30T21:31:07.971484+00:00",
+      "timestamp_utc": "2026-12-30T21:45:54.204883+00:00",
       "read": false
     },
     {
-      "id": "BE_1798666267971",
-      "symbol": "BE",
-      "type": "breakout",
-      "severity": "high",
-      "title": "טריגר כמותי: rsi_overbought",
-      "detail": "BE במחיר $210.36 | יחס נפח 0.0x",
-      "timestamp_utc": "2026-12-30T21:31:07.971493+00:00",
-      "read": false
-    },
-    {
-      "id": "NVDA_1798666272848",
+      "id": "NVDA_1798667158898",
       "symbol": "NVDA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
-      "detail": "Call $138.0 (Vol 251,450 / OI 3,266), Call $137.0 (Vol 246,620 / OI 1,436), Put $136.0 (Vol 255,769 / OI 8,505), Put $137.0 (Vol 219,507 / OI 6,499)",
-      "timestamp_utc": "2026-12-30T21:31:12.848856+00:00",
+      "detail": "Call $138.0 (Vol 251,475 / OI 3,266), Call $137.0 (Vol 246,620 / OI 1,436), Put $136.0 (Vol 255,769 / OI 8,505), Put $137.0 (Vol 219,507 / OI 6,499)",
+      "timestamp_utc": "2026-12-30T21:45:58.898636+00:00",
       "read": false
     },
     {
-      "id": "AAPL_1798666278266",
+      "id": "AAPL_1798667163608",
       "symbol": "AAPL",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $340.0 (Vol 70,995 / OI 1,594), Call $342.5 (Vol 51,832 / OI 3,114), Put $340.0 (Vol 83,770 / OI 3,035), Put $337.5 (Vol 60,999 / OI 3,461)",
-      "timestamp_utc": "2026-12-30T21:31:18.266633+00:00",
+      "timestamp_utc": "2026-12-30T21:46:03.608298+00:00",
       "read": false
     },
     {
-      "id": "TSLA_1798666282306",
+      "id": "TSLA_1798667168232",
       "symbol": "TSLA",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $390.0 (Vol 168,050 / OI 11,516), Call $387.5 (Vol 156,997 / OI 4,023), Put $382.5 (Vol 146,617 / OI 2,296), Put $385.0 (Vol 139,588 / OI 3,366)",
-      "timestamp_utc": "2026-12-30T21:31:22.306576+00:00",
+      "timestamp_utc": "2026-12-30T21:46:08.232302+00:00",
       "read": false
     },
     {
-      "id": "TSLA_1798666282306",
+      "id": "TSLA_1798667168232",
       "symbol": "TSLA",
       "type": "breakout",
       "severity": "high",
       "title": "טריגר כמותי: rsi_overbought",
       "detail": "TSLA במחיר $387.54 | יחס נפח 0.0x",
-      "timestamp_utc": "2026-12-30T21:31:22.306585+00:00",
+      "timestamp_utc": "2026-12-30T21:46:08.232309+00:00",
       "read": false
     },
     {
-      "id": "MSFT_1798666286266",
+      "id": "MSFT_1798667173267",
       "symbol": "MSFT",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $465.0 (Vol 30,762 / OI 1,466), Call $467.5 (Vol 15,907 / OI 130), Put $460.0 (Vol 20,836 / OI 1,617), Put $457.5 (Vol 17,457 / OI 130)",
-      "timestamp_utc": "2026-12-30T21:31:26.266112+00:00",
+      "timestamp_utc": "2026-12-30T21:46:13.267016+00:00",
       "read": false
     },
     {
-      "id": "MSFT_1798666286266",
-      "symbol": "MSFT",
-      "type": "breakout",
-      "severity": "high",
-      "title": "טריגר כמותי: rsi_overbought",
-      "detail": "MSFT במחיר $462.17 | יחס נפח 0.0x",
-      "timestamp_utc": "2026-12-30T21:31:26.266121+00:00",
-      "read": false
-    },
-    {
-      "id": "AMD_1798666290128",
+      "id": "AMD_1798667177815",
       "symbol": "AMD",
       "type": "options",
       "severity": "high",
       "title": "פעילות אופציות חריגה (Vol >= 2x OI)",
       "detail": "Call $480.0 (Vol 25,003 / OI 135), Call $490.0 (Vol 24,172 / OI 575), Put $470.0 (Vol 16,778 / OI 1,404), Put $475.0 (Vol 14,291 / OI 472)",
-      "timestamp_utc": "2026-12-30T21:31:30.128601+00:00",
+      "timestamp_utc": "2026-12-30T21:46:17.815282+00:00",
       "read": false
     }
   ]
